@@ -1,0 +1,33 @@
+% Versão vetorial editável. Sem ambiente figure, legenda ou label.
+\begingroup\hyphenpenalty=10000\exhyphenpenalty=10000
+\definecolor{dBlue}{HTML}{24618A}
+\definecolor{dGreen}{HTML}{287D70}
+\definecolor{dGold}{HTML}{AA7526}
+\definecolor{dPurple}{HTML}{76528E}
+\begin{tikzpicture}[font=\small,>=Stealth,
+box/.style={draw,rounded corners=2pt,line width=.7pt,align=center,inner sep=6pt},
+arr/.style={->,line width=.8pt,draw=black!65},
+note/.style={align=center,font=\footnotesize,text=black!75}]
+\node[note,text width=13cm] at (5,1.4) {\textbf{A — Super-resolução}};
+\node[box,draw=dBlue,fill=dBlue!6,text width=3.6cm,minimum height=1.5cm] (a0) at (0,0.0) {\textbf{Observação degradada}\\[4pt]Campo em grade grosseira};
+\node[box,draw=dPurple,fill=dPurple!6,text width=3.6cm,minimum height=1.5cm] (b0) at (5,0.0) {\textbf{Reconstrução espacial}};
+\node[box,draw=dGreen,fill=dGreen!6,text width=3.6cm,minimum height=1.5cm] (c0) at (10,0.0) {\textbf{Observação original}\\[4pt]Mesmo campo em grade fina};
+\draw[arr] (a0) -- (b0);
+\draw[arr] (b0) -- (c0);
+\node[note,text width=13cm] at (5,-1.3) {Informação do próprio alvo já está parcialmente presente na entrada.};
+\node[note,text width=13cm] at (5,-2.4) {\textbf{B — Estimação entre fontes}};
+\node[box,draw=dBlue,fill=dBlue!6,text width=3.6cm,minimum height=1.5cm] (a1) at (0,-3.8) {\textbf{Modelo ou reanálise}\\[4pt]Variáveis atmosféricas};
+\node[box,draw=dPurple,fill=dPurple!6,text width=3.6cm,minimum height=1.5cm] (b1) at (5,-3.8) {\textbf{Relação condicional}};
+\node[box,draw=dGreen,fill=dGreen!6,text width=3.6cm,minimum height=1.5cm] (c1) at (10,-3.8) {\textbf{Referência local}\\[4pt]Fonte independente};
+\draw[arr] (a1) -- (b1);
+\draw[arr] (b1) -- (c1);
+\node[note,text width=13cm] at (5,-5.1) {ERA5--Sumaré: preditores atmosféricos e produto de refletividade.};
+\node[note,text width=13cm] at (5,-6.199999999999999) {\textbf{C — Nowcasting}};
+\node[box,draw=dBlue,fill=dBlue!6,text width=3.6cm,minimum height=1.5cm] (a2) at (0,-7.6) {\textbf{Histórico observado}\\[4pt]Campos até o instante $t$};
+\node[box,draw=dPurple,fill=dPurple!6,text width=3.6cm,minimum height=1.5cm] (b2) at (5,-7.6) {\textbf{Evolução temporal}};
+\node[box,draw=dGreen,fill=dGreen!6,text width=3.6cm,minimum height=1.5cm] (c2) at (10,-7.6) {\textbf{Campo futuro}\\[4pt]Instante $t+\Delta t$};
+\draw[arr] (a2) -- (b2);
+\draw[arr] (b2) -- (c2);
+\node[note,text width=13cm] at (5,-8.9) {Antecedência explícita; entradas disponíveis na emissão.};
+\end{tikzpicture}
+\endgroup

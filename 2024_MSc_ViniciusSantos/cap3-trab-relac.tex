@@ -1,0 +1,205 @@
+\chapter{Trabalhos relacionados}
+\label{chap_trab_relacionados}
+
+Este capítulo apresenta uma revisão crítica dos trabalhos relacionados à estimação de campos meteorológicos em escala local, com ênfase nas evidências relevantes para a geração de refletividade do Radar Sumaré condicionada por variáveis da reanálise ERA5. A análise considera quais propriedades dos campos foram reproduzidas, quais informações estavam disponíveis aos modelos e sob quais condições os resultados foram obtidos. Seu objetivo é estabelecer a relação entre as contribuições da literatura e as perguntas de pesquisa apresentadas no capítulo \ref{cap:introducao}, delimitando os aspectos que permanecem sujeitos à investigação no problema ERA5--Sumaré.
+
+A Seção \ref{sec:escopo-comparacao} apresenta o escopo e os critérios de comparação dos estudos. A Seção \ref{sec:tradicional} discute a passagem do downscaling tradicional ao aprendizado profundo, enquanto a Seção \ref{sec:deep-learning} examina o papel da informação condicionante nas diferentes tarefas de geração. A Seção \ref{sec:nowcasting-generativo} compara as evidências de desempenho dos modelos generativos, e a Seção \ref{sec:corrdiff-nvidia} analisa o CorrDiff e abordagens de difusão relacionadas. A Seção \ref{sec:generalizacao-preditores} discute generalização temporal e contribuição dos preditores. Por fim, a Seção \ref{sec:limitacoes-relacionados} sintetiza as questões ainda abertas, e a Seção \ref{sec:posicionamento} delimita a lacuna científica e o posicionamento desta dissertação.
+
+
+\section{Escopo e critérios de comparação da literatura}
+\label{sec:escopo-comparacao}
+
+A literatura examinada reúne tarefas que produzem campos meteorológicos de maior detalhamento espacial, mas diferem na informação fornecida ao modelo e no significado da saída. A super-resolução pode partir de uma versão degradada do próprio campo observado. O pós-processamento utiliza previsões sujeitas a erros de intensidade e localização. A emulação regional procura reproduzir campos de um modelo numérico de maior resolução. O nowcasting, por sua vez, utiliza observações anteriores para estimar a evolução futura. Essas diferenças condicionam a dificuldade dos problemas e o alcance das conclusões.
+
+A seleção discutida neste capítulo constitui uma revisão narrativa com comparação estruturada. Foram considerados trabalhos que oferecem fundamentos para o condicionamento por estados atmosféricos, a geração de campos espaciais e a avaliação de saídas determinísticas ou probabilísticas. A proximidade com a dissertação é examinada pela formulação do problema, pela natureza dos dados e pelas evidências produzidas, sem pressupor equivalência entre experimentos realizados em domínios distintos.
+
+A comparação utiliza cinco dimensões. A primeira é a origem dos preditores, distinguindo observações degradadas, sequências de radar, previsões numéricas e reanálises. A segunda é a natureza do alvo, que pode corresponder a observações, produtos derivados ou saídas de simulações. A terceira é a relação temporal entre entrada e saída. A quarta compreende as referências de comparação e o protocolo de separação dos dados. A quinta envolve os resultados determinísticos, probabilísticos e espaciais apresentados.
+
+Essas dimensões permitem distinguir a caracterização de um experimento de sua evidência de desempenho. A resolução da grade e o horizonte temporal descrevem a tarefa. A demonstração de ganho exige resultados associados a métricas, referências e conjuntos de avaliação identificados. Da mesma forma, uma melhora na distribuição marginal não estabelece, isoladamente, uma melhora na localização dos sistemas, e a diversidade entre amostras não comprova sua calibração probabilística.
+
+A relação com as perguntas de pesquisa segue essa distinção. A QP1 trata da informação disponível no ERA5 para caracterizar a ocorrência e as propriedades agregadas dos ecos. A QP2 examina a organização espacial. A QP3 aborda a generalização temporal. A QP4 considera a contribuição das famílias de preditores. A QP5 investiga o ganho da geração residual em relação às referências de comparação. O capítulo procura identificar quais evidências da literatura contribuem para essas questões e quais condições impedem sua resposta direta no domínio estudado.
+
+
+\section{Do downscaling tradicional ao aprendizado profundo}
+\label{sec:tradicional}
+
+O downscaling relaciona informação atmosférica de escala mais ampla a condições locais. Na abordagem dinâmica, o detalhamento decorre da integração de um modelo regional, considerando condições de contorno e características do domínio. Na abordagem estatística, relações estimadas entre preditores e variáveis locais representam essa ligação. Maraun e Widmann \cite{maraun2018statistical} discutem as hipóteses dessas relações, a correção de viés e a geração estocástica de condições meteorológicas.
+
+A distinção entre correção de viés e representação da variabilidade é relevante para a presente investigação. Um método pode aproximar médias ou frequências observadas sem reproduzir adequadamente a distribuição espacial de cada situação. Também pode gerar variabilidade plausível sem demonstrar que essa variabilidade depende de maneira informativa dos preditores. A avaliação deve, portanto, examinar tanto o comportamento estatístico das saídas quanto sua correspondência com as condições que lhes deram origem.
+
+O Statistical DownScaling Model, SDSM, de Wilby, Dawson e Barrow \cite{wilby2002sdsm}, combina regressão e geração estocástica para produzir condições locais a partir de preditores de grande escala. Sua contribuição para esta revisão está na explicitação de uma relação condicional e na separação entre componente estimável e variabilidade gerada. O foco em variáveis locais e cenários diários, entretanto, limita sua utilização como evidência sobre a reconstrução de campos bidimensionais de refletividade.
+
+O aprendizado profundo amplia a capacidade de representar relações não lineares e dependências espaciais. Vandal et al. \cite{vandal2017deepsd} apresentam o DeepSD, utilizando refinamento convolucional em múltiplos estágios para precipitação diária sobre os Estados Unidos continentais, de uma grade de um grau para uma de um oitavo de grau. O estudo exemplifica a adaptação de métodos de super-resolução ao downscaling climático. A agregação diária e a formação dos pares de treinamento precisam acompanhar a interpretação de sua pertinência para um produto radar quase instantâneo.
+
+A passagem para arquiteturas mais expressivas mantém a questão fundamental sobre a informação disponível na entrada. A capacidade de ajustar relações complexas não determina, por si, quais estruturas locais são recuperáveis. Quando os preditores descrevem principalmente o ambiente de grande escala, diferentes configurações de eco podem ser compatíveis com condições atmosféricas semelhantes. Essa possibilidade deve ser investigada empiricamente, considerando também as limitações do modelo e dos dados.
+
+No ERA5--Sumaré, os canais condicionantes não incluem uma imagem de refletividade em baixa resolução. A tarefa envolve relações entre escalas e entre variáveis distintas. Por esse motivo, interpolar os canais ERA5 constitui uma operação de harmonização geométrica, mas não fornece uma referência direta de refletividade. As referências de avaliação precisam produzir o mesmo alvo e respeitar a informação disponível no experimento.
+
+A Figura \ref{fig:resumo-abordagens} organiza as famílias metodológicas consideradas. Sua função é contextualizar os mecanismos utilizados. A comparação de desempenho depende dos resultados e protocolos discutidos nas seções seguintes.
+
+\begin{figure}[htbp]
+    \centering
+    \input{imagens/cap3/figura_3_1_abordagens}
+    \caption[Organização conceitual das abordagens de downscaling, destacando famílias metodológicas, mecanismos e exemplos. A representação estocástica pode ocorrer em diferentes famílias.]{ A classificação contextualiza os métodos e não estabelece uma hierarquia de desempenho.}
+    \label{fig:resumo-abordagens}
+\end{figure}
+
+
+\section{Geração de campos meteorológicos e informação condicionante}
+\label{sec:deep-learning}
+
+A informação condicionante determina quais aspectos do alvo estão diretamente disponíveis e quais precisam ser inferidos. Essa diferença é central para comparar trabalhos que utilizam arquiteturas semelhantes. Uma imagem degradada conserva parte da posição e da extensão das estruturas observadas. Uma previsão numérica pode apresentar deslocamentos em relação à observação. Variáveis termodinâmicas e dinâmicas descrevem condições ambientais associadas à formação dos sistemas, mas não fornecem necessariamente sua configuração local.
+
+Leinonen, Nerini e Berne \cite{leinonen2021stochastic} investigam a super-resolução estocástica de campos atmosféricos com uma rede adversarial generativa recorrente. Os experimentos incluem precipitação medida por radar e espessura óptica de nuvens derivada de satélite. A geração de sequências de maior resolução a partir de versões de baixa resolução permite avaliar múltiplas realizações compatíveis com informação espacial e temporal previamente disponível.
+
+Essa formulação oferece uma referência para a representação de soluções alternativas, mas conserva uma ligação direta entre entrada e alvo. No ERA5--Sumaré, a configuração do eco não é fornecida por uma versão degradada do próprio radar. Consequentemente, resultados de super-resolução não estabelecem quanto da localização e da extensão dos ecos pode ser inferido dos canais atmosféricos selecionados.
+
+Harris et al. \cite{harris2022generative} aproximam a discussão de um problema entre fontes distintas ao utilizar previsões numéricas como entrada e radar como referência. O estudo examina GANs e VAE-GANs por meio de CRPS pontual e agregado, espectros e histogramas de postos. Os resultados indicam desempenho competitivo com métodos de pós-processamento pontual, acompanhado da produção de campos espacialmente coerentes. Essa combinação é relevante porque exige representar detalhes e lidar com discrepâncias entre previsão e observação.
+
+A aplicação de Harris et al. também delimita a contribuição pretendida nesta dissertação. A aprendizagem de relações entre informação meteorológica e radar possui antecedentes. A questão específica aqui é avaliar a informação contida no conjunto de preditores ERA5, sua relação com o produto de refletividade Sumaré e a contribuição adicional da difusão residual sob um protocolo comum.
+
+O nowcasting introduz outra condição de informação. O Pysteps, apresentado por Pulkkinen et al. \cite{pulkkinen2019pysteps}, reúne métodos de extrapolação e previsão estocástica que exploram observações recentes. O histórico de radar permite estimar deslocamentos e fornece uma configuração inicial dos sistemas. Essa informação ajuda a explicar por que o desempenho em nowcasting não pode ser transferido diretamente para uma estimação contemporânea condicionada apenas por variáveis atmosféricas.
+
+Nesta dissertação, a relação temporal é definida pelo pareamento entre o horário ERA5 e uma observação radar contemporânea, com tolerância de até 120 segundos, conforme o contrato apresentado no capítulo ~\ref{cap:dados}. O experimento investiga a geração condicional do produto radar nesse pareamento. A avaliação de antecedência futura exigiria outro protocolo, com definição do instante de emissão e da disponibilidade das entradas.
+
+A Figura \ref{fig:alvos-tarefas} sintetiza essas diferenças. Ela permite interpretar a proximidade dos trabalhos pela informação fornecida ao modelo e pela relação com o alvo.
+
+\begin{figure}[htbp]
+    \centering
+    \input{imagens/cap3/figura_3_2_tarefas}
+    \caption[Comparação entre super-resolução de uma observação degradada, estimação entre fontes e nowcasting.]{ Os painéis distinguem a origem das entradas, sua relação com o alvo e a presença de antecedência temporal. A investigação ERA5--Sumaré situa-se na estimação entre fontes, com pareamento contemporâneo e tolerância temporal de até 120 segundos, conforme o contrato de dados do capítulo~\ref{cap:dados}}
+    \label{fig:alvos-tarefas}
+\end{figure} 
+
+
+\section{Evidências de desempenho dos modelos generativos}
+\label{sec:nowcasting-generativo}
+
+A avaliação dos modelos generativos exige distinguir erro pontual, propriedades espaciais e adequação probabilística. Essas dimensões podem responder de maneiras diferentes à introdução de uma componente estocástica. A análise crítica deve identificar o benefício demonstrado por cada resultado e evitar que uma melhora específica seja interpretada como superioridade em todos os critérios.
+
+O RainNet, de Ayzel, Scheffer e Heistermann \cite{ayzel2020rainnet}, constitui uma referência determinística para essa discussão. O estudo examina a suavização das previsões ao longo do horizonte temporal. Esse comportamento mostra a necessidade de acompanhar medidas agregadas de erro com avaliações da estrutura dos campos, sobretudo quando a aplicação depende de núcleos localizados de maior intensidade.
+
+Ravuri et al. \cite{ravuri2021skilful} apresentam o DGMR para geração de previsões condicionadas por observações anteriores de radar, em horizontes de 5 a 90 minutos. Na avaliação por especialistas, o modelo foi preferido em 89\% dos casos em relação a dois métodos concorrentes. Esse resultado oferece evidência de utilidade percebida dentro do protocolo adotado, mas não corresponde a uma taxa de acerto nem substitui medidas de calibração. Para esta dissertação, sua principal implicação é a necessidade de distinguir a qualidade das realizações da adequação probabilística do conjunto.
+
+Zhang et al. \cite{zhang2023nowcastnet} apresentam o NowcastNet, combinando componentes de evolução física e geração aprendida para precipitação intensa, com horizontes de até três horas. A incorporação da evolução temporal aproxima a formulação da dinâmica dos campos. Entretanto, a disponibilidade de radar anterior permanece uma diferença decisiva em relação ao condicionamento ERA5--Sumaré. O estudo contribui para a discussão de estrutura e intensidade, sem resolver diretamente a informação recuperável a partir de reanálise contemporânea.
+
+No caso de Harris et al. \cite{harris2022generative}, a avaliação conjunta de probabilidades e espectros oferece um princípio relevante para a QP5. Um gerador deve ser examinado tanto pela representação das distribuições quanto pela coerência espacial de suas saídas. Mesmo assim, a semelhança de um espectro não estabelece correspondência na localização dos ecos de cada amostra.
+
+Tomasi, Franch e Cristoforetti \cite{tomasi2025downscaling} apresentam um exemplo de resultados dependentes da métrica. No downscaling de temperatura e vento do ERA5 para campos COSMO-CLM, a variabilidade do viés médio espacial de temperatura permanece dentro de 1~$^\circ$C para U-Net e GAN e é reduzida para menos de 0,5~$^\circ$C com difusão residual. Contudo, U-Net e GAN apresentam os melhores resultados em várias outras métricas determinísticas. O benefício observado no viés não implica superioridade uniforme nem permite antecipar o comportamento em refletividade.
+
+Esses estudos motivam três níveis complementares de análise. O primeiro considera ocorrência de eco, fração de área e distribuição de classes. O segundo examina posição, extensão e organização espacial. O terceiro avalia as probabilidades produzidas pelo conjunto de realizações. A comparação entre regressão e difusão deverá identificar em quais desses níveis ocorre ganho e quais limitações permanecem.
+
+A avaliação de classes elevadas também exige informar o suporte amostral. Uma métrica calculada sobre poucos eventos tem alcance diferente de uma medida agregada sobre todo o período. A interpretação deve considerar a frequência dos casos, sua dependência temporal e sua distribuição entre regimes, evitando que resultados médios ocultem comportamentos relevantes para os eventos menos frequentes.
+
+
+\section{CorrDiff e abordagens de difusão relacionadas}
+\label{sec:corrdiff-nvidia}
+\label{sec:difusao-meteorologia}
+
+Os modelos de difusão representam distribuições por meio da aprendizagem de processos de remoção de ruído, conforme a formulação de Ho, Jain e Abbeel \cite{ho2020denoising}. Na aplicação condicional, a informação atmosférica orienta a geração. Para esta revisão, o interesse está nas evidências de que essa formulação acrescenta informação útil às estimativas determinísticas e nos limites observados em sua avaliação.
+
+Leinonen et al. \cite{leinonen2023latent} investigam difusão latente para nowcasting e comparam sua abordagem com DGMR e Pysteps. Os resultados discutem diversidade, representação da incerteza e desempenho dependente dos limiares de verificação. A geração em espaço comprimido acrescenta outra dimensão à análise, pois sua qualidade depende também da representação aprendida pelo codificador e pelo decodificador.
+
+Tomasi, Franch e Cristoforetti \cite{tomasi2025downscaling} utilizam difusão latente residual para reproduzir temperatura e vento de simulações COSMO-CLM a partir de ERA5. O alvo é numérico, o que aproxima o estudo da emulação regional. Para o ERA5--Sumaré, essa proximidade é metodológica. A mudança para um produto observacional quantizado requer verificar novamente o comportamento do modelo e das métricas.
+
+Mardani et al. \cite{mardani2025corrdiff} apresentam o CorrDiff, que combina regressão e geração residual por difusão. O estudo utiliza ERA5 como condicionamento e campos WRF de maior resolução sobre Taiwan, incluindo refletividade derivada do modelo. A avaliação considera 205 instantes de 2021 e ensembles de 32 membros. Os resultados mostram ganho probabilístico em relação às referências determinísticas, acompanhado de pequena degradação do MAE em relação à U-Net. A variância da refletividade é subestimada em escalas superiores a 100~km e superestimada entre 10 e 50~km, indicando limitações espaciais apesar dos ganhos obtidos.
+
+A decomposição adotada pode ser representada por
+\begin{equation}
+\widehat{Y}^{(k)}
+=
+\mu_{\theta}(X)
++
+R_{\phi}^{(k)}(X),
+\label{eq:corrdiff-decomposicao}
+\end{equation}
+em que $X$ reúne os preditores, $\mu_{\theta}(X)$ corresponde à estimativa de regressão e $R_{\phi}^{(k)}(X)$ representa uma realização residual. Essa composição ocorre no espaço de treinamento. Quando o alvo é transformado, a avaliação em sua escala de representação exige a inversão correspondente.
+
+A Figura \ref{fig:formulacoes-generativas} situa essa decomposição entre as formulações generativas discutidas. O esquema destaca por que a comparação com a regressão isolada é necessária para identificar o efeito da etapa residual.
+
+\begin{figure}[htbp]
+    \centering
+    \input{imagens/cap3/figura_3_3_formulacoes_generativas}
+    \caption[Esquemas simplificados da geração adversarial condicional, da difusão latente e da difusão residual durante a inferência.] {$X$ representa o condicionamento, $z$ representa a aleatoriedade de amostragem e $k$ identifica uma realização. Na formulação residual, a saída combina regressão e realização estocástica no espaço de treinamento. Os esquemas contextualizam as diferenças de formulação sem estabelecer equivalência de desempenho.}
+    \label{fig:formulacoes-generativas}
+\end{figure}
+
+Para a QP5, a decomposição fornece uma comparação controlável entre duas saídas produzidas sob o mesmo condicionamento. A análise deverá verificar se a difusão acrescenta ganho probabilístico e espacial à regressão. A inversão de transformações não lineares também precisa ser considerada, pois a transformação inversa de uma média não coincide, em geral, com a média das realizações transformadas inversamente.
+
+A diferença entre refletividade simulada e produto observacional altera o significado dos erros. No primeiro caso, a referência incorpora as hipóteses do modelo numérico e do procedimento de obtenção da refletividade. No segundo, incorpora características da observação e do produto arquivado. No Sumaré, a quantização, os limiares de exibição e a validade dos pixels delimitam a informação acessível ao aprendizado.
+
+A arquitetura residual também não garante que toda a variabilidade não explicada seja incerteza física irredutível. Os resíduos podem incorporar informação ausente nos preditores, limitações da regressão, erros de pareamento e características do produto. A interpretação das realizações exige considerar essas possibilidades conjuntamente. Assim, o CorrDiff fornece uma formulação experimental pertinente, cuja adequação ao ERA5--Sumaré depende da avaliação local.
+
+
+\section{Generalização temporal e contribuição dos preditores}
+\label{sec:generalizacao-preditores}
+
+A generalização temporal é uma condição necessária para interpretar a informação aprendida a partir do ERA5. Uma avaliação pode ser favorecida pela semelhança entre observações próximas ou pela presença de recortes do mesmo campo em partições distintas. Roberts et al. \cite{roberts2017cross} discutem como dependências espaciais e temporais afetam a avaliação de modelos e a escolha de estratégias de validação.
+
+No ERA5--Sumaré, a identidade temporal da observação deve preceder a distribuição dos patches entre as partições. Recortes sobrepostos não constituem observações independentes. Mesmo mantendo todos os patches de um horário na mesma partição, a proximidade entre horários pode preservar dependência meteorológica. O protocolo precisa considerar a unidade de separação e o tipo de generalização que se pretende avaliar.
+
+A separação temporal também não elimina a necessidade de examinar a composição dos períodos. Diferenças de desempenho entre anos podem refletir alterações na frequência dos regimes, na intensidade dos eventos ou na cobertura observacional. A existência de um período de teste temporalmente separado permite medir o desempenho nesse período, enquanto a explicação de eventuais mudanças exige análises adicionais.
+
+Essas considerações delimitam a QP3. A investigação deverá relacionar o desempenho à sazonalidade, à disponibilidade do acervo e à composição dos eventos. A interpretação de uma degradação como mudança de distribuição precisa ser sustentada por evidências sobre os dados, sem atribuir automaticamente a diferença a uma única causa.
+
+A contribuição dos preditores introduz uma questão complementar. O desempenho de um modelo com todos os canais não identifica quanto cada família acrescenta. Temperatura, umidade e vento podem conter informação complementar ou redundante, e sua utilidade pode variar entre regimes. A literatura examinada fundamenta o uso de condicionamento multivariado, mas seus resultados agregados não substituem essa análise no conjunto de variáveis e no alvo adotados.
+
+A QP4 será examinada por experimentos controlados de agrupamento e retirada de canais. A comparação deve preservar as partições, as regras de avaliação e condições de treinamento comparáveis. A retirada de uma família exige o treinamento da configuração correspondente, permitindo avaliar o desempenho alcançado com a informação restante.
+
+Os resultados das ablações serão interpretados como evidência de contribuição preditiva sob o protocolo adotado. Uma pequena perda após retirar determinado grupo pode indicar redundância com outros canais. Uma perda elevada pode mostrar sua utilidade para o modelo, mas não estabelece, isoladamente, uma relação causal entre essa família e o fenômeno observado. Essa distinção preserva o alcance das conclusões sobre o condicionamento.
+
+A referência climatológica sazonal complementa essas análises. Sua comparação com modelos condicionados ajuda a examinar se o ERA5 acrescenta informação além das frequências sazonais estimadas no treinamento. Esse contraste é relevante para a QP1 e deve acompanhar a avaliação de arquiteturas mais complexas, para que a interpretação do ganho permaneça associada à informação utilizada.
+
+
+\section{Síntese comparativa e questões ainda abertas}
+\label{sec:limitacoes-relacionados}
+\label{sec:reanalise-radar}
+
+Os trabalhos examinados oferecem evidências complementares sobre geração de campos meteorológicos. A super-resolução investiga o detalhamento de estruturas parcialmente presentes na entrada. O nowcasting explora sua evolução a partir de observações recentes. O pós-processamento relaciona previsões e observações. A emulação regional aprende relações com campos produzidos por modelos de maior resolução. A combinação dessas contribuições fundamenta a investigação ERA5--Sumaré, mas suas diferenças precisam permanecer explícitas.
+
+A Tabela \ref{tab:trabalhos_relacionados_radar} reúne as características dos estudos segundo a tarefa, entradas, origem do alvo e formulação. O quadro funciona como referência para a comparação. A análise das questões ainda abertas decorre da relação entre essas características, os resultados discutidos e as perguntas da dissertação.
+
+\begin{center} \small \begin{longtable}{@{} >{\raggedright\arraybackslash}p{0.12\linewidth} >{\raggedright\arraybackslash}p{0.14\linewidth} >{\raggedright\arraybackslash}p{0.16\linewidth} >{\raggedright\arraybackslash}p{0.18\linewidth} >{\raggedright\arraybackslash}p{0.14\linewidth} >{\raggedright\arraybackslash}p{0.22\linewidth} @{}} \caption{Comparação de trabalhos representativos de downscaling, super-resolução, nowcasting e modelos generativos aplicados à previsão e síntese de campos meteorológicos.} \label{tab:trabalhos_relacionados_radar} \\ \toprule Trabalho & Tarefa & Entrada & Alvo e origem & Formulação & Contribuição à revisão \\ \midrule \endfirsthead \caption[]{Comparação de trabalhos representativos de downscaling, super-resolução, nowcasting e modelos generativos aplicados à previsão e síntese de campos meteorológicos (continuação).} \\ \toprule Trabalho & Tarefa & Entrada & Alvo e origem & Formulação & Contribuição à revisão \\ \midrule \endhead \bottomrule \endfoot SDSM\\ Wilby et al. (2002) & Downscaling estatístico & Preditores de grande escala & Variáveis locais observadas & Regressão + geração estocástica & Relações condicionais e cenários locais \\ DeepSD\\ Vandal et al. (2017) & Downscaling de precipitação diária & Precipitação grosseira e informação auxiliar & Precipitação em grade fina de referência & Redes convolucionais de super-resolução & Refinamento espacial aprendido \\ Leinonen et al. (2021) & Super-resolução estocástica temporal & Sequências degradadas do próprio campo & Precipitação radar e espessura óptica de nuvens & GAN recorrente & Diversidade e consistência temporal \\ Harris et al. (2022) & Downscaling de previsões & Previsão numérica e informação auxiliar & Precipitação derivada de radar & GAN e VAE--GAN & Relação entre fontes independentes \\ RainNet\\ Ayzel et al. (2020) & Nowcasting & Histórico de precipitação radar & Precipitação futura derivada de radar & Rede convolucional & Referência determinística e suavização espacial \\ DGMR\\ Ravuri et al. (2021) & Nowcasting probabilístico & Histórico de precipitação radar & Precipitação futura derivada de radar & Modelo generativo adversarial & Realizações futuras condicionadas \\ NowcastNet\\ Zhang et al. (2023) & Nowcasting de precipitação extrema & Histórico de precipitação radar & Precipitação futura derivada de radar & Evolução física + geração aprendida & Estrutura e evolução de eventos intensos \\ Leinonen et al.\\ (2023, preprint) & Nowcasting probabilístico & Histórico de precipitação radar & Precipitação futura derivada de radar & Difusão latente & Diversidade, calibração e custo de geração \\ Tomasi et al. (2025) & Downscaling regional & Reanálise ERA5 & Temperatura e vento simulados por COSMO & Difusão latente & ERA5 condicionado a uma referência simulada \\ CorrDiff\\ Mardani et al. (2025) & Downscaling multivariado e síntese de canal & Reanálise ERA5 & Campos de refletividade derivados de WRF & Regressão + difusão residual & Decomposição média--resíduo e origem simulada do alvo \\ \end{longtable} \end{center}
+
+Em relação à QP1, os trabalhos mostram possibilidades de geração condicionada, mas o desempenho global não isola a informação sobre ocorrência, área de eco e classes de refletividade. Permanece necessário verificar se os preditores selecionados acrescentam capacidade discriminativa à climatologia sazonal e se esse ganho persiste em períodos separados do treinamento.
+
+Para a QP2, a recuperação de distribuições e espectros oferece evidência sobre propriedades dos campos, mas não determina sua correspondência espacial em cada observação. Um modelo pode reproduzir frequências de intensidade e escalas características com erros de posição. A investigação deverá distinguir a identificação de condições favoráveis à presença de ecos da capacidade de representar sua configuração local.
+
+Quanto à QP3, os protocolos temporais da literatura demonstram resultados nos respectivos conjuntos de teste. A transferência para o Sumaré depende da cobertura e da composição do acervo local. Assim, a questão em aberto envolve a estabilidade das relações aprendidas em períodos separados e a interpretação dessa estabilidade à luz dos regimes e das condições de observação.
+
+A QP4 decorre da diferença entre utilizar vários preditores e identificar sua contribuição incremental. Resultados obtidos com o conjunto completo não permitem atribuir o desempenho às famílias de variáveis. As ablações precisam ser examinadas juntamente com possíveis redundâncias e com o comportamento por regime.
+
+Para a QP5, os resultados revisados sustentam a possibilidade de ganhos generativos, mas também mostram sua dependência da métrica e da variável. A comparação local deverá estabelecer se a difusão melhora as probabilidades e a representação espacial em relação à regressão. A maior diversidade e a aparência detalhada das realizações precisam ser acompanhadas de evidências de adequação ao alvo.
+
+A natureza do produto Sumaré atravessa essas cinco questões. O ERA5 fornece uma descrição retrospectiva da atmosfera por modelagem e assimilação \cite{hersbach2020era5}. O radar fornece um produto observacional cuja interpretação depende do instrumento e do processamento \cite{fabry2015radar}. Na dissertação, o alvo preserva a quantização do produto arquivado. A ausência de eco exibido, codificada como zero, deve permanecer distinta de um valor físico de 0~dBZ e de uma observação desconhecida.
+
+Essas condições não constituem deficiências universais dos trabalhos anteriores. Elas delimitam o alcance das evidências disponíveis para responder às perguntas formuladas. A lacuna decorre da necessidade de examinar conjuntamente informação condicionante, organização espacial, estabilidade temporal e ganho residual no problema definido.
+
+
+\section{Lacuna científica e posicionamento desta dissertação}
+\label{sec:posicionamento}
+
+Esta dissertação investiga em que medida variáveis atmosféricas da reanálise ERA5 permitem estimar propriedades agregadas e espaciais do produto de refletividade do Radar Sumaré e qual contribuição a difusão residual acrescenta à regressão determinística. O estudo utiliza o CorrDiff como referência metodológica e adota pareamento contemporâneo entre as fontes, conforme o contrato de dados.
+
+A lacuna delimitada pela revisão consiste na necessidade de uma avaliação conjunta dessas relações sob condições observacionais e experimentais explícitas. Os estudos examinados sustentam a viabilidade de diferentes formas de geração meteorológica, mas a transferência de seus resultados não determina quanto da ocorrência, da distribuição das classes e da organização espacial do produto Sumaré é recuperável a partir do condicionamento selecionado.
+
+A investigação distingue a informação sobre o regime meteorológico da informação sobre a configuração local dos ecos. Essa distinção permite examinar a hipótese de que os preditores sejam mais informativos para propriedades agregadas do que para a localização detalhada. Um eventual baixo desempenho espacial, entretanto, deverá ser interpretado considerando limitações dos dados, do condicionamento e do aprendizado, sem ser tomado isoladamente como demonstração de indeterminação física.
+
+A construção e a caracterização do dataset fornecem a base para essa análise. A decodificação do produto, a harmonização espacial, o pareamento temporal e a máscara de validade estabelecem o significado das amostras. A documentação desses procedimentos permite relacionar as conclusões ao conteúdo efetivamente observado e identificar condições de cobertura ou representação que afetem sua interpretação.
+
+A avaliação experimental articula três comparações. A primeira examina o ganho dos modelos condicionados em relação à climatologia sazonal estimada no treinamento. A segunda avalia a contribuição das famílias de preditores por configurações controladas. A terceira compara a regressão com o sistema acrescido de difusão residual. As partições temporais e a avaliação por regimes permitem investigar a estabilidade desses resultados.
+
+O benefício generativo será examinado pela relação entre probabilidades, intensidades e organização espacial. As conclusões deverão indicar onde há evidência favorável à difusão, onde a regressão apresenta desempenho semelhante ou superior e quais condições restringem a interpretação. A possibilidade de resultados distintos entre métricas integra a pergunta experimental e precisa permanecer explícita na discussão.
+
+A Figura \ref{fig:posicionamento} sintetiza a relação entre as contribuições metodológicas da literatura e os componentes da investigação. O esquema é interpretado à luz das perguntas de pesquisa e das comparações estabelecidas neste capítulo.
+
+\begin{figure}[htbp]
+    \centering
+    \input{imagens/cap3/figura_3_4_posicionamento}
+    \caption[Relação entre as contribuições metodológicas da literatura e os componentes da investigação ERA5--Sumaré.]{ A construção dos dados sustenta a avaliação da informação condicionante, da organização espacial e do ganho da difusão residual. O alcance das conclusões depende das comparações e dos protocolos temporais definidos na dissertação.}
+    \label{fig:posicionamento}
+\end{figure}
+
+A contribuição científica pretendida é produzir evidências sobre as capacidades e os limites dessa estimação condicional, distinguindo o efeito do condicionamento atmosférico do benefício associado à geração residual. O uso de uma arquitetura existente permite concentrar a investigação nessas relações, com critérios de avaliação vinculados às perguntas e hipóteses do capítulo~\ref{cap:introducao}.
+
+Os capítulos seguintes apresentam a construção dos dados, sua caracterização e o protocolo experimental necessário à investigação. A interpretação final deverá permanecer vinculada ao produto radar utilizado, aos períodos avaliados e à informação disponível nos preditores. Qualquer extensão para previsão futura ou utilização operacional exigirá uma formulação adicional que considere antecedência e disponibilidade das entradas.

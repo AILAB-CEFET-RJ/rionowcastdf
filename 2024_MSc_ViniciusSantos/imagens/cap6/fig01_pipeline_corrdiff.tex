@@ -1,0 +1,26 @@
+% Versão vetorial editável. Sem ambiente figure, legenda ou label.
+\begingroup\hyphenpenalty=10000\exhyphenpenalty=10000
+\definecolor{dBlue}{HTML}{24618A}
+\definecolor{dGreen}{HTML}{287D70}
+\definecolor{dGold}{HTML}{AA7526}
+\definecolor{dPurple}{HTML}{76528E}
+\begin{tikzpicture}[font=\small,>=Stealth,
+box/.style={draw,rounded corners=2pt,line width=.7pt,align=center,inner sep=6pt},
+arr/.style={->,line width=.8pt,draw=black!65},
+note/.style={align=center,font=\footnotesize,text=black!75}]
+\node[box,draw=dBlue,fill=dBlue!6,text width=4.2cm,minimum height=2cm] (x) at (0,0) {\textbf{Entradas ERA5}\\[4pt]12 canais; Zarr auditado\\C07: +8 derivados (train-only)};
+\node[box,draw=dGreen,fill=dGreen!6,text width=5.3cm,minimum height=2cm] (c) at (6,0) {\textbf{Condicionamento}\\[4pt]C00: 12 canais; C07: 20 canais\\Patches $32\times32$};
+\draw[arr] (x) -- (c);
+\node[box,draw=dPurple,fill=dPurple!6,text width=4.2cm,minimum height=2cm] (r) at (0,-3) {\textbf{Regressão}\\[4pt]CorrDiffRegressionUNet\\$\widehat\mu(X)$};
+\node[box,draw=dPurple,fill=dPurple!6,text width=5.3cm,minimum height=2cm] (d) at (6,-3) {\textbf{Difusão residual}\\[4pt]EDMPrecondSuperResolution\\$R(X,\varepsilon)$};
+\draw[arr] (c.south) -- (d.north);
+\draw[arr] (c.south west)--(r.north east);\draw[arr] (r) -- (d);
+\node[box,draw=dGreen,fill=dGreen!6,text width=11.3cm,minimum height=1.6cm] (g) at (3,-6) {\textbf{Geração}\\[4pt]$\widehat Y=\widehat\mu(X)+R(X,\varepsilon)$; escala código/50};
+\draw[arr] (r.south) -- (g.north west);
+\draw[arr] (d.south) -- (g.north east);
+\node[box,draw=dBlue,fill=dBlue!6,text width=4.2cm,minimum height=1.8cm] (rad) at (0,-9) {\textbf{Radar Sumaré}\\[4pt]Alvo e máscara};
+\node[box,draw=dGold,fill=dGold!6,text width=5.3cm,minimum height=1.8cm] (v) at (6,-9) {\textbf{Validação}\\[4pt]Pixels válidos; sem ajuste nos testes de 2023 e 2024};
+\draw[arr] (rad) -- (v);
+\draw[arr] (g.south) -- (v.north);
+\end{tikzpicture}
+\endgroup

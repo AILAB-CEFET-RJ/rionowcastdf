@@ -1,0 +1,31 @@
+% Versão vetorial editável. Sem ambiente figure, legenda ou label.
+\begingroup\hyphenpenalty=10000\exhyphenpenalty=10000
+\definecolor{dBlue}{HTML}{24618A}
+\definecolor{dGreen}{HTML}{287D70}
+\definecolor{dGold}{HTML}{AA7526}
+\definecolor{dPurple}{HTML}{76528E}
+\begin{tikzpicture}[font=\small,>=Stealth,
+box/.style={draw,rounded corners=2pt,line width=.7pt,align=center,inner sep=6pt},
+arr/.style={->,line width=.8pt,draw=black!65},
+note/.style={align=center,font=\footnotesize,text=black!75}]
+\node[box,draw=dBlue,fill=dBlue!6,text width=3.8cm,minimum height=1.8cm] (t0) at (0,0) {\textbf{ERA5 Parquets}\\[4pt]12 canais completos e finitos; coordenadas únicas};
+\node[box,draw=dGreen,fill=dGreen!6,text width=3.8cm,minimum height=1.8cm] (b0) at (0,-2.8) {\textbf{Interpolação bilinear}\\[4pt]$12\times70\times84$; sem extrapolação};
+\draw[arr] (t0) -- (b0);
+\node[box,draw=dBlue,fill=dBlue!6,text width=3.8cm,minimum height=1.8cm] (t1) at (5,0) {\textbf{Radar PNG}\\[4pt]Inventário, horário e SHA256; paleta e alpha};
+\node[box,draw=dGreen,fill=dGreen!6,text width=3.8cm,minimum height=1.8cm] (b1) at (5,-2.8) {\textbf{Decodificação e amostragem}\\[4pt]Alvo e máscara $70\times84$; pixel nativo mais próximo};
+\draw[arr] (t1) -- (b1);
+\node[box,draw=dBlue,fill=dBlue!6,text width=3.8cm,minimum height=1.8cm] (t2) at (10,0) {\textbf{Contratos congelados}\\[4pt]Geometria, tempo e códigos; manifesto e normalização};
+\node[box,draw=dGreen,fill=dGreen!6,text width=3.8cm,minimum height=1.8cm] (b2) at (10,-2.8) {\textbf{Pareamento nearest2}\\[4pt]Um PNG; $\pm120$ s; mesma partição};
+\draw[arr] (t2) -- (b2);
+\node[box,draw=dPurple,fill=dPurple!6,text width=13cm,minimum height=1.7cm] (z) at (5,-5.6) {\textbf{Dataset de referência Zarr}\\[4pt]99.098 horários $\times48$ = 4.756.704 patches\\Entrada $[N,12,32,32]$; alvo e máscara $[N,1,32,32]$\\Proveniência: $t,s,\Delta t,(r,c)$ e SHA256};
+\draw[arr] (b0.south) -- (z.north);
+\draw[arr] (b1.south) -- (z.north);
+\draw[arr] (b2.south) -- (z.north);
+\node[box,draw=dGreen,fill=dGreen!6,text width=13cm,minimum height=1.4cm] (l) at (5,-8) {\textbf{Leitor compartilhado}\\[4pt]Normalizar a entrada uma vez; recortar a grade e recompor os campos};
+\draw[arr,<->] (z)--(l);\node[box,draw=dBlue,fill=dBlue!6,text width=5.7cm,minimum height=2.7cm] (a) at (1.3,-11) {\textbf{Auditoria integral}\\[4pt]\texttt{reference-integrity-v2}\\Fontes, cache, campos, patches e normalização\\99.098 horários; 75.682 conteúdos PNG distintos\\Integridade aprovada};
+\node[box,draw=dBlue,fill=dBlue!6,text width=5.7cm,minimum height=2.7cm] (b) at (8.7,-11) {\textbf{Verificação amostral}\\[4pt]\texttt{shared-reference-reader-v1}\\3 horários por partição: 12 horários, 576 patches\\5.880 pontos/horário; sobreposição máxima 25\\Leitura e recomposição aprovadas};
+\draw[arr] (z.west) -- ++(-.5,0) |- (a.west);
+\draw[arr] (l.south) -- (b.north);
+\node[note,text width=13cm] at (5,-13.3) {Suporte: \texttt{provisional\_geometric\_region}.\\Validade espacial efetiva não confirmada; \texttt{production\_ready=false}.};
+\end{tikzpicture}
+\endgroup

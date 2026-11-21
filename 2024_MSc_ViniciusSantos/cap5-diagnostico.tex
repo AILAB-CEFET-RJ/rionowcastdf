@@ -1,0 +1,575 @@
+\chapter{Caracterização estatística e diagnóstico do problema ERA5--Radar}\label{cap:diagnostico}
+
+Este capítulo caracteriza as distribuições e as estruturas temporais e espaciais do conjunto ERA5--Radar Sumaré, cuja construção foi apresentada no Capítulo~\ref{cap:dados}. O objetivo é identificar o
+desbalanceamento do alvo, as associações com os preditores e as diferenças entre períodos que fundamentam os experimentos de geração condicionada contemporânea. Os resultados derivam das análises
+documentadas no repositório do projeto \citep{rionowcast2026metodo}.
+
+A Seção~\ref{sec:distribuicao} apresenta as distribuições dos preditores e do alvo. As Seções~\ref{sec:derivadas} e~\ref{sec:associacoes} caracterizam as variáveis derivadas e suas associações com a
+ocorrência e a intensidade dos ecos. A sazonalidade, o ciclo diurno e a dependência temporal são examinados nas Seções~\ref{sec:sazonalidade}, \ref{sec:diurno} e~\ref{sec:temporal}. As
+Seções~\ref{sec:espacial}, \ref{sec:associacoes-espaciais} e~\ref{sec:escalas} descrevem a organização espacial e a variabilidade sob agregação. As Seções~\ref{sec:multivariada} e~\ref{sec:regimes}
+investigam a estrutura multivariada e os regimes estatísticos, enquanto a Seção~\ref{sec:shift} compara as distribuições entre partições. Por fim, a Seção~\ref{sec:sintese} discute os modelos de
+referência e as implicações experimentais.
+
+\section{Distribuição, suporte observacional e desbalanceamento}\label{sec:distribuicao}
+
+\subsection{População estatística e unidade de análise}\label{populauxe7uxe3o-estatuxedstica-e-unidade-de-anuxe1lise}
+
+Os diagnósticos utilizam pontos únicos da grade por horário, após a recomposição dos patches descrita no Capítulo~\ref{cap:dados}. Assim, a sobreposição dos recortes não altera o peso espacial das
+observações. As análises horárias abrangem o conjunto de treinamento completo, enquanto os diagnósticos baseados em campos amostrados utilizam 512 horas, salvo indicação específica. A
+Tabela~\ref{tab:divisao-conjuntos} registra os intervalos efetivamente observados, cuja composição é relevante para as comparações sazonais; a Figura~\ref{fig:cobertura-mensal} apresenta a
+disponibilidade mensal.
+
+\begin{center}
+\begin{longtable}{@{}p{0.22\textwidth}rp{0.55\textwidth}@{}}
+\caption{Horários disponíveis e intervalos efetivamente observados por partição. Os intervalos não pressupõem disponibilidade contínua.}
+\label{tab:divisao-conjuntos} \\
+\toprule
+Conjunto & Horários & Intervalo observado em UTC \\
+\midrule
+\endfirsthead
+\toprule
+Conjunto & Horários & Intervalo observado em UTC \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Treino & 75.319 & 17/01/2011 18h a 29/12/2020 23h \\
+Validação & 14.425 & 03/01/2021 00h a 29/12/2022 23h \\
+Teste principal & 4.931 & 03/01/2023 00h a 30/09/2023 23h \\
+Teste de estresse & 4.423 & 01/04/2024 00h a 31/12/2024 23h \\
+\end{longtable}
+\end{center}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1.0\linewidth]{imagens/cap5/figura_5_01_cobertura_temporal.png}
+    \caption[Cobertura mensal: horários selecionados divididos pelos horários esperados no contrato, excluídas as janelas de purga (288 horas no total).]{ O início de 2011 é parcial. }
+    \label{fig:cobertura-mensal}
+\end{figure}
+
+Pontos vizinhos e horários próximos podem pertencer às mesmas estruturas meteorológicas. As contagens, portanto, não equivalem a tamanhos amostrais de observações independentes. Os resultados são
+tratados como descrições das populações examinadas, relacionando cada medida à escala e ao processo de amostragem \citep{wilks2019}.
+
+Adotando a codificação e a máscara definidas no Capítulo~\ref{cap:dados}, sejam \(C_t(s)\) o código do alvo e \(M_t(s)\) sua validade na posição \(s\) e no horário \(t\). A frequência da classe \(c\)
+é estimada por
+
+\[
+\widehat p_c=\frac{\sum_t\sum_s M_t(s)\,\mathbf{1}\{C_t(s)=c\}}
+{\sum_t\sum_s M_t(s)}.
+\]
+
+O denominador contabiliza pontos válidos por horário, doravante denominados observações de pixel-hora, com peso igual por ponto da grade. A razão entre contagens acumuladas atribui maior peso aos
+horários com mais pontos válidos; a média das frações horárias atribui peso igual a cada horário. Essas medidas também diferem de uma estimativa ponderada por área geográfica.
+
+\subsection{Predominância da ausência de eco}\label{predominuxe2ncia-da-ausuxeancia-de-eco}
+
+Das 580.372.367 observações válidas de pixel-hora, 572.499.807 correspondem à ausência de eco exibido (98,6435\%) e 7.872.560 apresentam eco (1,3565\%). A Figura~\ref{fig:distribuicao-alvo} mostra
+esse desbalanceamento. O problema combina, assim, a representação de uma ocorrência espacial esparsa com a estimação das classes de intensidade nas regiões com eco.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1.0\linewidth]{imagens/cap5/figura_5_02_distribuicao_alvo.png}
+    \caption[Frequências deduplicadas por ponto da grade e horário.]{No painel (b), classes exatas obtidas por diferenças entre contagens cumulativas; denominador: pixels com eco de cada partição.
+Código 0 significa sem eco exibido, não refletividade medida de 0 dBZ.}
+    \label{fig:distribuicao-alvo}
+\end{figure}
+
+Na amostra de 512 horas utilizada na caracterização univariada do treino, foram avaliados 2.998.907 pixels válidos do alvo. A mediana e o percentil 95 da distribuição que inclui a categoria sem eco
+são zero; o percentil 99 é 20. Condicionando a análise aos 37.944 pixels com eco, a mediana passa a 25, o percentil 95 a 40 e o percentil 99 a 45. A média dos códigos entre os ecos é 27,12. Essa
+última estatística descreve a codificação das classes exibidas: não representa refletividade linear média nem precipitação média.
+
+A frequência de eco por pixel válido é 1,3256\% no treino, 1,3958\% na validação, 1,5837\% no teste principal e 1,5003\% no teste de estresse. Essas diferenças devem ser contextualizadas pela seleção
+temporal de cada conjunto. A agregação de todos os conjuntos é útil para caracterizar o acervo, mas não deve substituir a distribuição de treino na estimação de parâmetros utilizados pelos modelos.
+
+A predominância da classe sem eco torna insuficiente avaliar a utilidade de um modelo apenas pelo erro médio global. No caso de perdas quadráticas, reduzir pequenos erros em uma população majoritária
+pode coexistir com baixa capacidade de representar eventos. A literatura sobre avaliação sob desbalanceamento também recomenda examinar explicitamente o comportamento sobre a classe de interesse
+\citep{saito2015}. As consequências empíricas desse problema aparecem nos modelos de referência discutidos ao final do capítulo.
+
+\subsection{Distribuições dos preditores e qualidade numérica}\label{distribuiuxe7uxf5es-dos-preditores-e-qualidade-numuxe9rica}
+
+As estatísticas integrais do treino mostram média de 35,03 e desvio-padrão de 11,28 kg m$^{-2}$ para \texttt{tcwv}, e média de 295,89 K e desvio-padrão de 3,51 K para a temperatura a dois metros. A
+umidade
+relativa em 500 hPa apresenta média de 33,52\% e desvio-padrão de 30,91 pontos percentuais. Na amostra univariada, sua mediana é 18,60\%, com assimetria positiva de aproximadamente 0,759. A separação
+entre média e mediana evidencia que a descrição por um único valor central é incompleta.
+
+A padronização estabelece uma escala numérica comum, mas preserva a assimetria e as caudas dessas distribuições. Sua consistência foi verificada conforme descrito no Capítulo~\ref{cap:dados}.
+
+No treino, \texttt{r\_850} varia de aproximadamente $-0{,}80\%$ a $113{,}33\%$, e \texttt{r\_500}, de $-6{,}11\%$ a $128{,}70\%$. Foram contabilizadas, respectivamente, 5.499.756 e 3.216.742
+ocorrências fora de 0\% a 100\%. Esses valores participam das estatísticas aqui apresentadas, conforme a decisão de preservação descrita no Capítulo~\ref{cap:dados}. A atribuição de sua origem aos
+arquivos anteriores à interpolação permanece sem confirmação específica; eventuais tratamentos devem ser avaliados separadamente.
+
+\section{Representações físicas e variáveis derivadas}\label{sec:derivadas}
+
+Foram calculadas oito variáveis derivadas: três módulos de vento, duas diferenças de temperatura, uma diferença de umidade relativa e duas diferenças vetoriais de vento entre níveis. A caracterização
+utiliza 512 horas de treino e 3.010.560 posições de grade por variável, sem repetição por patches.
+
+O módulo do vento em um nível \(p\) é definido por \(V_p=\sqrt{u_p^2+v_p^2}\). Para dois níveis \(a\) e \(b\), a diferença vetorial é \(D_{a,b}=\sqrt{(u_b-u_a)^2+(v_b-v_a)^2}\). Essa expressão mede
+uma diferença de velocidade em m/s; não é uma derivada vertical em relação à altura. De modo semelhante, \(T_{500}-T_{850}\) é um contraste térmico em kelvin, e não uma taxa de variação por unidade de
+distância vertical.
+
+\begin{center}
+\begin{longtable}{lrrl}
+\caption{Estatísticas descritivas das variáveis derivadas calculadas a partir dos campos meteorológicos do ERA5, apresentando média amostral, desvio-padrão e unidades correspondentes para o período
+analisado.}
+\label{tab:variaveis-derivadas-estatisticas} \\
+\toprule
+Variável derivada & Média amostral & Desvio-padrão & Unidade \\
+\midrule
+\endfirsthead
+\caption[]{Estatísticas descritivas das variáveis derivadas utilizadas como preditoras (continuação).} \\
+\toprule
+Variável derivada & Média amostral & Desvio-padrão & Unidade \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Módulo do vento a 10 m & 2,97 & 2,18 & m/s \\
+Módulo em 850 hPa & 4,73 & 2,74 & m/s \\
+Módulo em 500 hPa & 10,46 & 6,29 & m/s \\
+Temperatura 500--850 hPa & -23,45 & 2,87 & K \\
+Temperatura 850 hPa--2 m & -7,18 & 2,86 & K \\
+Umidade relativa 500--850 hPa & -40,70 & 31,76 & pontos percentuais \\
+Diferença vetorial 10 m--850 hPa & 4,65 & 3,02 & m/s \\
+Diferença vetorial 850--500 hPa & 10,05 & 5,74 & m/s \\
+\end{longtable}
+\end{center}
+
+O maior módulo médio do vento em 500 hPa e o contraste negativo de umidade relativa caracterizam a amostra selecionada. A Tabela~\ref{tab:variaveis-derivadas-estatisticas} reúne esses resultados. As
+variáveis derivadas explicitam relações entre canais, mas seu ganho preditivo precisa ser avaliado nas ablações.
+
+Como essas grandezas são funções dos canais originais, sua inclusão modifica a representação dos preditores sem acrescentar novas observações. Pode facilitar o aprendizado de relações ou ampliar
+redundâncias, o que requer comparações com o mesmo particionamento, orçamento computacional e política de normalização.
+
+\section{Associações ERA5--radar e ambientes associados a extremos}\label{sec:associacoes}
+
+\subsection{Relações entre estatísticas horárias}\label{relauxe7uxf5es-entre-estatuxedsticas-horuxe1rias}
+
+A análise conjunta utiliza as 75.319 horas de treino. Para cada preditor, considera-se a média espacial horária dos valores finitos na grade reconstruída. Os descritores do radar são a fração de
+pontos válidos com eco, o código médio sobre o suporte válido e o código máximo. Os suportes das médias ERA5 e radar não são idênticos por construção: a primeira abrange os pontos finitos do preditor,
+e a segunda respeita a máscara do alvo. Essa distinção deve acompanhar a interpretação.
+
+Pearson quantifica associação linear; Spearman, calculado sobre postos, descreve associação monotônica. As duas medidas são utilizadas descritivamente, considerando a discretização do alvo e a
+dependência temporal, sem interpretação causal.
+
+Para a fração horária de eco, \texttt{r\_500} apresenta Pearson de 0,429 e Spearman de 0,412; \texttt{tcwv}, Pearson de 0,363 e Spearman de 0,482; e \texttt{r\_850}, Pearson de 0,207 e Spearman de
+0,355. A componente meridional do vento em 500 hPa apresenta associação negativa, com Pearson de −0,206. Para o código máximo, a correlação de Pearson com \texttt{tcwv} é 0,424. As associações
+completas entre os canais do ERA5 e o alvo do radar estão sumarizadas na Figura \ref{fig:associacoes-era5-radar}.
+
+As variáveis de umidade apresentam associação com a ocorrência e a extensão dos ecos, mas as correlações entre médias do domínio não determinam sua localização. A diferença entre Pearson e Spearman
+para \texttt{tcwv} pode refletir a forma das relações condicionais, misturas sazonais, extremos ou heterogeneidade de variância; isoladamente, não identifica um mecanismo específico.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1.0\linewidth]{imagens/cap5/figura_5_05_associacoes_era5_radar.png}
+    \caption[Correlações de Pearson e Spearman entre preditores agregados por horário e atributos do radar nos 75.319 horários de treino.]{ Associações descritivas, sem interpretação causal ou teste de
+significância.}
+    \label{fig:associacoes-era5-radar}
+\end{figure}
+
+\subsection{Frequências de excedência e definição de evento}\label{frequuxeancias-de-exceduxeancia-e-definiuxe7uxe3o-de-evento}
+
+Para um limiar \(u\), define-se \(I_{t,u}(s)=\mathbf{1}\{C_t(s)\geq u\}\) sobre posições válidas. A frequência por pixel-hora é dada pela razão entre contagens de excedência e pontos válidos. A
+frequência horária utiliza o evento \(E_{t,u}=\mathbf{1}\{\sum_s M_t(s)I_{t,u}(s)>0\}\). Esse evento indica a presença de pelo menos um pixel acima do limiar no domínio; não é uma identificação de
+tempestades independentes.
+
+\begin{center}
+\begin{longtable}{p{2.3cm} p{3.3cm} p{2.8cm} p{2.5cm} p{2.8cm}}
+\caption{Frequência de ocorrência de ecos de radar acima de diferentes limiares de refletividade, considerando excedências em pixels válidos e em registros horários ao longo do conjunto de dados.}
+\label{tab:frequencia_limiares_refletividade} \\
+\toprule
+Limiar exibido & \centering\arraybackslash\textit{pixels}-hora com excedência & \centering\arraybackslash Frequência por pixel válido (\%) & \centering\arraybackslash Horas com algum pixel &
+\centering\arraybackslash Frequência horária (\%) \\
+\midrule
+\endfirsthead
+\caption[]{Frequência de ocorrência de ecos de radar acima de diferentes limiares de refletividade (continuação).} \\
+\toprule
+Limiar exibido & \centering\arraybackslash\textit{pixels}-hora com excedência & \centering\arraybackslash Frequência por pixel válido (\%) & \centering\arraybackslash Horas com algum pixel &
+\centering\arraybackslash Frequência horária (\%) \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+≥20 dBZ & 7.872.560 & 1,356467 & 54.727 & 55,225 \\
+≥25 dBZ & 4.570.235 & 0,787466 & 39.386 & 39,744 \\
+≥30 dBZ & 2.703.502 & 0,465822 & 32.356 & 32,651 \\
+≥35 dBZ & 1.280.392 & 0,220616 & 25.133 & 25,362 \\
+≥40 dBZ & 488.175 & 0,084114 & 17.978 & 18,142 \\
+≥45 dBZ & 98.909 & 0,017042 & 9.094 & 9,177 \\
+≥50 dBZ & 736 & 0,000127 & 499 & 0,504 \\
+\end{longtable}
+\end{center}
+
+A tabela reúne os quatro conjuntos para descrição do acervo. Ela mostra que um evento pode ser raro por pixel e relativamente frequente por horário. Para ≥45 dBZ, por exemplo, a frequência é de
+0,0170\% por pixel válido e 9,177\% por horário. Não há contradição: a segunda medida considera milhares de oportunidades espaciais de ocorrência em cada horário.
+
+A classe de 50 dBZ reúne apenas 736 observações de pixel-hora em 499 horas; no teste de estresse, há uma ocorrência em uma única hora. Esse suporte limita a estabilidade de sua avaliação isolada.
+Neste capítulo, o termo extremo designa a excedência dos limiares escolhidos, sem ajuste de distribuições de valores extremos ou estimação de períodos de retorno.
+
+\subsection{Contrastes padronizados}\label{contrastes-padronizados}
+
+Para comparar ambientes de treino com e sem evento, utiliza-se a diferença padronizada de médias:
+
+\[
+\mathrm{SMD}_{j,u}=\frac{\overline X_{j,E_u=1}-\overline X_{j,E_u=0}}
+{\sqrt{(s^2_{j,E_u=1}+s^2_{j,E_u=0})/2}}.
+\]
+
+O cálculo utiliza variâncias com divisor populacional em cada grupo. A diferença padronizada permite comparar variáveis em unidades distintas \citep{austin2009}; aqui, descreve a separação entre
+ambientes com e sem evento.
+
+No treino, as 7.578 horas com pelo menos um pixel ≥45 dBZ apresentam SMD de 0,972 para \texttt{tcwv}, 0,642 para \texttt{r\_500}, 0,610 para \texttt{t2m} e 0,563 para \texttt{v10}. Para ≥40 dBZ, o
+contraste de \texttt{tcwv} é 0,952. Esses resultados apoiam a relevância dos ambientes mais úmidos na separação estatística dos grupos analisados. Não autorizam remover os demais canais, pois
+associações marginais não capturam contribuições condicionais nem interações.
+
+Para ≥50 dBZ, o SMD de \texttt{tcwv} diminui para 0,356. Essa redução, em um grupo de 463 horas de treino, não deve ser interpretada como reversão simples do mecanismo físico. A baixa ocupação
+espacial, a codificação em classes, a composição dos episódios e possíveis particularidades do produto precisam ser examinadas em exemplos antes de propor uma explicação meteorológica.
+
+A Figura~\ref{fig:extremos} reúne as frequências de excedência e os contrastes padronizados dos ambientes associados aos ecos intensos.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1.0\linewidth]{imagens/cap5/figura_5_06_extremos.png}
+    \caption[Frequências por pixel e por horário com denominadores distintos.]{ SMD calculado no treinamento. O limiar 50 reúne apenas 736 pixels e 499 horários no conjunto completo; no teste de estresse, um pixel em um horário. Essa escassez limita inferências.}
+    \label{fig:extremos}
+\end{figure}
+
+\section{Sazonalidade e disponibilidade temporal}\label{sec:sazonalidade}
+
+A sazonalidade é examinada por grupos trimestrais: DJF (dezembro--fevereiro), MAM (março--maio), JJA (junho--agosto) e SON (setembro--novembro). As frequências são condicionadas à disponibilidade e à
+elegibilidade das observações em cada partição. Sua interpretação como frequências de todo o calendário dependeria do mecanismo de ausência de dados, que não foi identificado como aleatório neste
+estudo \citep{rubin1976}.
+
+No treino, a frequência de eco por pixel válido é de 2,041\% em DJF, 1,237\% em MAM, 0,541\% em JJA e 1,411\% em SON. A razão DJF/JJA é de aproximadamente 3,78, indicando maior ocupação espacial por
+ecos nos horários observados em DJF.
+
+As contagens de horários de treino são 18.564 em DJF, 20.283 em MAM, 16.694 em JJA e 19.778 em SON. A divisão pelo número de pontos válidos corrige a diferença direta de exposição, mas não elimina
+possíveis efeitos da ausência de determinados dias ou episódios.
+
+No teste principal, SON contém apenas setembro de 2023; no teste de estresse, DJF contém apenas dezembro de 2024. Essa composição parcial impede interpretar os contrastes entre partições como
+comparações de estações completas. Comparações por meses comuns constituem uma extensão ainda não incorporada aos resultados.
+
+A Figura~\ref{fig:sazonalidade} apresenta as taxas sazonais e a disponibilidade de horários no treinamento.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.7\linewidth]{imagens/cap5/figura_5_07_sazonalidade.png}
+    \caption[Taxas calculadas por soma de pixels de evento / soma de pixels válidos no grupo, usando apenas treino.]{O painel inferior documenta a exposição desigual. Estações: DJF, MAM, JJA e SON.}
+    \label{fig:sazonalidade}
+\end{figure}
+
+\section{Ciclo diurno}\label{sec:diurno}
+
+O ciclo diurno foi calculado em UTC e em hora local, segundo a conversão histórica descrita no Capítulo~\ref{cap:dados}. A interpretação a seguir utiliza a hora local.
+
+No treino, a menor frequência de eco por pixel válido ocorre às 10h locais (0,766\%) e a maior às 18h (2,239\%), com diferença de aproximadamente 1,47 ponto percentual. Os grupos reúnem,
+respectivamente, 2.925 e 3.131 horários selecionados.
+
+O máximo no fim da tarde é compatível com modulação diurna, mas não permite atribuição exclusiva ao aquecimento local ou à convecção. A composição de regimes, a sazonalidade e a duração dos sistemas
+também podem influenciar o perfil. A identificação desses mecanismos requer análises estratificadas e exame de episódios.
+
+A Figura~\ref{fig:ciclo-diurno} apresenta as curvas por limiar e a disponibilidade por hora local. Os máximos e mínimos são características descritivas dessas curvas.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.7\linewidth]{imagens/cap5/figura_5_08_ciclo_diurno.png}
+    \caption[Taxas calculadas por soma de pixels de evento / soma de pixels válidos no grupo, usando apenas treino.]{O painel inferior documenta a exposição desigual. Conversão para America/Sao\_Paulo
+com as regras históricas de fuso, sem impor deslocamento UTC fixo.}
+    \label{fig:ciclo-diurno}
+\end{figure}
+
+\section{Dependência temporal e persistência}\label{sec:temporal}
+
+A dependência temporal foi estimada com pares separados exatamente por 1, 3, 6, 12 e 24 horas, dentro de cada conjunto. Lacunas não foram preenchidas, e posições consecutivas de uma tabela não foram
+tratadas como horários consecutivos. Define-se \(F_t\) como a fração de pixels válidos com eco ≥20 dBZ. A correlação entre \(F_{t-\ell}\) e \(F_t\) descreve a persistência da ocupação espacial do
+domínio.
+
+No treino, essa correlação é 0,895 em 1 h, 0,587 em 3 h, 0,298 em 6 h, 0,128 em 12 h e 0,135 em 24 h. O número de pares varia com a defasagem, de 73.804 em 1 h a 69.867 em 12 h, alcançando 71.433 em
+24 h. A mudança do conjunto de pares contribui para as diferenças entre estimativas e deve ser reportada junto às curvas.
+
+Para o evento binário \(E_t=\mathbf{1}\{F_t>0\}\), o coeficiente phi é a correlação de Pearson entre os indicadores. Se a tabela de contingência possui contagens \(a\) para ocorrência nos dois
+horários, \(b\) para ocorrência apenas no anterior, \(c\) apenas no atual e \(d\) em nenhum, então:
+
+\[
+\phi=\frac{ad-bc}{\sqrt{(a+b)(c+d)(a+c)(b+d)}}.
+\]
+
+A razão de risco é definida operacionalmente por:
+
+\[
+RR(\ell)=\frac{P(E_t=1\mid E_{t-\ell}=1)}{P(E_t=1\mid E_{t-\ell}=0)}.
+\]
+
+Em 1 h, o treino apresenta phi de 0,566 e razão de risco de 3,493. A ocorrência no horário anterior está associada a probabilidade aproximadamente 3,49 vezes maior de ocorrência no atual, entre os
+pares observados. Isso não representa um efeito causal. Em 24 h, phi é 0,270 e a razão de risco, 1,712. Uma eventual contribuição do ciclo diurno ou de episódios duradouros é uma hipótese de
+interpretação, não uma decomposição já demonstrada.
+
+A persistência de campo constitui um diagnóstico distinto: utiliza \(Y_{t-\ell}(s)\) como estimativa de \(Y_t(s)\) na interseção das máscaras. Na validação, para 1 h, foram avaliados 500 pares
+horários e 2.919.607 pares válidos de \textit{pixels}. O MAE foi 0,008377 e o RMSE, calculado a partir do MSE, 0,06403, ambos na escala código/50. A partir de 7.381 acertos, 24.179 omissões e 25.766
+falsos alarmes, obtém-se CSI de 0,1288 para ≥20 dBZ.
+
+A correlação elevada da fração de eco, portanto, coexiste com CSI espacial modesto. A extensão agregada pode persistir mesmo quando a localização dos ecos se altera. Esse contraste é relevante para a
+avaliação generativa: reproduzir estatísticas do domínio não garante reproduzir a configuração espacial do alvo. Como os pares avaliados também variam por horizonte, diferenças entre métricas de
+persistência não devem ser interpretadas como uma curva de degradação em uma população perfeitamente fixa.
+
+As estimativas não incluem intervalos de confiança que incorporem a dependência temporal. Uma extensão por reamostragem em blocos exige justificar o comprimento dos blocos e considerar sazonalidade e
+lacunas \citep{kunsch1989}.
+
+A Figura \ref{fig:dependencia-temporal} ilustra a dependência temporal nos pares de horários disponíveis em cada defasagem, enquanto que a Figura \ref{fig:persistencia} contempla o diagnóstico de
+persistência em pares amostrados de treino e validação.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{imagens/cap5/figura_5_09_dependencia_temporal.png}
+    \caption[Dependência temporal nos pares de horários disponíveis em cada defasagem.]{Pearson relaciona frações horárias de eco; $\phi$ e razão de risco descrevem o evento de presença de pelo menos
+    um
+pixel ≥20. A razão compara P(evento atual | evento anterior) a P(evento atual | ausência anterior); o quarto painel registra a quantidade de pares. Ausências e fronteiras alteram o suporte entre
+defasagens.}
+    \label{fig:dependencia-temporal}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{imagens/cap5/figura_5_10_persistencia.png}
+    \caption[Diagnóstico de persistência em pares amostrados de treino e validação.]{$\mathrm{RMSE}=\sqrt{\mathrm{MSE}}$ e $\mathrm{CSI}=H/(H+M+F)$; erros no alvo C/50. O suporte varia com a defasagem,
+    portanto as curvas não isolam
+exclusivamente o efeito do horizonte.}
+    \label{fig:persistencia}
+\end{figure}
+
+\section{Organização espacial dos ecos}\label{sec:espacial}
+
+A estrutura espacial foi caracterizada em 512 campos horários de treino reconstruídos, utilizando semivariogramas direcionais e componentes conexas. O semivariograma empírico agrega diferenças
+quadráticas entre pontos válidos separados pelo vetor \(h\):
+
+\[
+\widehat\gamma(h)=\frac{1}{2N(h)}\sum_{(t,s)\in\mathcal P(h)}[Y_t(s+h)-Y_t(s)]^2,
+\]
+
+em que \(\mathcal P(h)\) reúne pares com máscara válida nas duas posições e \(N(h)\) é o número desses pares. A semivariância expressa dissimilaridade em função da separação espacial, conceito central
+da estatística espacial
+\citep{cressie1993}. Neste caso, ela é calculada sobre códigos/50, não sobre refletividade linear.
+
+Nas direções norte--sul e leste--oeste, a semivariância aumenta entre as separações de 1 e 16 pontos. Em 1 ponto, os valores são aproximadamente 0,000552 e 0,000489; em 16 pontos, 0,002580 e 0,002584.
+A proximidade no maior afastamento amostrado não demonstra isotropia, nem permite fixar um alcance de correlação sem ajuste e exame adicional. A grade angular também impede interpretar diretamente
+separações iguais em seus eixos como distâncias físicas iguais.
+
+A morfologia foi calculada com conectividade de quatro vizinhos, para limiares de 20, 30, 40 e 45 dBZ. Na amostra, a média de componentes por campo diminui de 7,70 no limiar de 20 dBZ para 0,45 no de
+45 dBZ. A maior componente observada no primeiro limiar ocupa 1.106 pontos; no limiar de 45 dBZ, 35 pontos. Os valores dependem da conectividade escolhida, da discretização e da máscara.
+
+No limiar de 20 dBZ, a média é de 5,27 componentes adjacentes à máscara inválida, frente a 7,70 componentes totais. Regiões não observadas podem interromper objetos ou limitar sua extensão aparente,
+afetando a interpretação das contagens e dimensões. As componentes representam conjuntos conexos de pixels, sem identificação automática de células convectivas ou tempestades rastreadas.
+
+A Figura~\ref{fig:estrutura-espacial} apresenta a semivariância e as medidas morfológicas dos ecos.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{imagens/cap5/figura_5_11_estrutura_espacial.png}
+    \caption[Semivariância e morfologia nos 512 campos amostrados.]{Distâncias e áreas em unidades da grade: não há conversão para km ou km². A distribuição do painel (b) inclui campos sem componentes,
+com máximo zero. Contatos com borda e máscara podem se sobrepor e não devem ser somados como classes exclusivas.}
+    \label{fig:estrutura-espacial}
+\end{figure}
+
+\section{Distribuição espacial das associações ERA5--radar}\label{sec:associacoes-espaciais}
+
+As relações locais foram estimadas por correlação temporal entre cada canal ERA5 e o alvo em cada posição da grade. Essa operação difere da correlação espacial dentro de uma imagem e da correlação
+entre médias horárias do domínio. O cálculo utiliza 512 horas de treino, máscara pareada e disponibilidade de variância em ambas as variáveis.
+
+As correlações possuem valores definidos em 5.452 das 5.880 posições para cada canal. A ausência de valor nas demais posições não deve ser representada como correlação zero: pode decorrer de
+insuficiência de suporte ou variância nula. Entre as posições com correlação definida, a mediana é 0,148 para \texttt{r\_500}, 0,125 para \texttt{tcwv}, 0,063 para \texttt{r\_850} e −0,073 para
+\texttt{v\_500}.
+
+As correlações locais são menores que aquelas entre estatísticas agregadas do domínio. O contraste pode refletir a distinção entre ambiente de grande escala e localização dos ecos, mas também envolve
+amostras diferentes: a análise horária utiliza todo o treino, enquanto os mapas utilizam 512 horas. A diferença não pode ser atribuída exclusivamente à escala espacial.
+
+Os mapas são diagnósticos descritivos, sem testes de significância local. Uma análise inferencial precisaria considerar o suporte disponível, a dependência entre posições e a multiplicidade das
+comparações \citep{wilks2016}.
+
+A Figura~\ref{fig:correlacoes-por-ponto} apresenta as correlações locais e o suporte amostral correspondente.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1.0\linewidth]{imagens/cap5/figura_5_12_correlacoes_por_ponto.png}
+    \caption[Correlações temporais ponto a ponto para quatro canais e suporte em pares na amostra de 512 horários de treino.]{ Cinza indica correlação indefinida, inclusive quando não há variância
+suficiente; não representa correlação zero. Os mapas são apresentados em índices da grade. }
+    \label{fig:correlacoes-por-ponto}
+\end{figure}
+
+\section{Variabilidade em diferentes escalas de agregação}\label{sec:escalas}
+
+A separação operacional de escalas utiliza blocos não sobrepostos de lados 1, 2, 4, 8 e 16 pontos, incluindo blocos menores nas bordas. Para cada bloco \(B\), calcula-se a média dos valores válidos e
+seu suporte \(n_B\). A variância espacial das médias de blocos é então ponderada por esse suporte:
+
+\[
+V_L(t)=\frac{\sum_B n_B[\overline Y_B-\overline Y_t]^2}{\sum_B n_B},
+\qquad
+\overline Y_B=\frac{\sum_{s\in B}M_t(s)Y_t(s)}{n_B}.
+\]
+
+A média de \(V_L(t)\) sobre os campos amostrados diminui de 0,003539 na escala 1 para 0,003063 na escala 2, 0,002542 na escala 4, 0,001968 na escala 8 e 0,001403 na escala 16. Entre as escalas 1 e 16,
+a redução descritiva é de aproximadamente 60,3\%. A média temporal dessas variâncias confere o mesmo peso a cada campo, enquanto cada variância espacial utiliza o suporte dos blocos como peso.
+
+A redução quantifica a perda de contraste quando o campo é representado por médias de regiões maiores. É um diagnóstico da variabilidade que um produto agregado deixa de expressar. Contudo, parte
+dessa redução é consequência matemática da agregação e não constitui, por si só, prova de uma escala física característica ou de previsibilidade das pequenas escalas.
+
+O resultado motiva a avaliação conjunta das propriedades agregadas e dos detalhes espaciais do campo gerado. A redução da variância sob agregação, entretanto, não demonstra que os detalhes possam ser
+recuperados deterministicamente a partir dos preditores.
+
+A Figura~\ref{fig:escalas-espaciais} apresenta a variância média e sua razão em relação à escala de um ponto. Os quantis indicam dispersão entre campos.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.7\linewidth]{imagens/cap5/figura_5_13_escalas_espaciais.png}
+    \caption[Variância espacial após agregação em blocos por campo, resumida nos 512 campos amostrados.]{ A faixa P25–P75 descreve heterogeneidade entre campos, não intervalo de confiança. A razão do painel (b) é entre médias de variâncias, não média das razões individuais.}
+    \label{fig:escalas-espaciais}
+\end{figure}
+
+\section{Estrutura multivariada dos preditores}\label{sec:multivariada}
+
+A análise de componentes principais foi ajustada às médias horárias dos 12 canais ERA5 nas 75.319 horas de treino. Cada coluna foi centralizada e dividida pelo desvio-padrão dessas médias horárias.
+Essa padronização é específica da PCA e não deve ser confundida com a normalização de pixels utilizada pelo treinamento do modelo.
+
+A PCA constrói combinações lineares ortogonais que representam sucessivamente parcelas da variância dos preditores \citep{jolliffe2016}. Sendo \(\lambda_k\) a variância associada à componente \(k\), a
+fração explicada é \(\lambda_k/\sum_j\lambda_j\). Essa quantidade descreve os preditores, sem utilizar o radar como objetivo supervisionado.
+
+A primeira componente explica 27,84\% da variância e a segunda 21,97\%, totalizando 49,80\%. As quatro primeiras acumulam 75,61\%; as sete primeiras, 90,74\%; e as oito primeiras, 94,14\%. Há,
+portanto, concentração de variância em um subespaço de dimensão menor que 12, embora duas componentes sejam insuficientes para representar a maior parte da variabilidade disponível.
+
+Os maiores coeficientes em magnitude da primeira componente correspondem a \texttt{t\_850} e \texttt{t2m}, aproximadamente 0,486 e 0,418. Na segunda, destaca-se \texttt{tcwv}, com magnitude de 0,444,
+além de componentes do vento e umidade. São coeficientes dos autovetores, e não correlações entre variáveis e componentes; o sinal global de cada autovetor é arbitrário.
+
+A concentração de variância não comprova que componentes de menor variância sejam irrelevantes para ecos intensos. Um preditor ou combinação com pequena contribuição à variância total pode conter
+informação associada a eventos raros. Consequentemente, a PCA fundamenta a discussão de redundância, mas a seleção de canais deve ser examinada em experimentos supervisionados controlados.
+
+A Figura~\ref{fig:pca} apresenta a variância individual e acumulada e os coeficientes das quatro primeiras componentes.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1.0\linewidth]{imagens/cap5/figura_5_14_pca.png}
+    \caption[PCA das médias horárias padronizadas usando treino.]{ As primeiras quatro componentes explicam aproximadamente 75,61 \% da variância; sete explicam 90,74\%. O painel (c) contém coeficientes
+dos autovetores, não correlações entre variável e componente. O sinal de cada componente é arbitrário. }
+    \label{fig:pca}
+\end{figure}
+
+\section{Regimes estatísticos do ambiente meteorológico}\label{sec:regimes}
+
+Foram identificados cinco agrupamentos por K-means a partir das médias horárias padronizadas do ERA5. A média e o desvio-padrão da padronização foram estimados no treino; os centroides foram ajustados
+em uma amostra de 20.000 horas desse conjunto. Em seguida, as horas dos demais conjuntos foram atribuídas aos centroides sem novo ajuste.
+
+O agrupamento minimiza as distâncias quadráticas aos centroides e utiliza diretamente os 12 preditores padronizados. O radar não participa do ajuste; sua ocorrência é caracterizada posteriormente em
+cada grupo.
+
+A Tabela~\ref{tab:regimes_refletividade} caracteriza a ocorrência de ecos nos agrupamentos do treinamento.
+
+\begin{center}
+\begin{longtable}{p{2.0cm}p{2.5cm}p{3.5cm}p{3.5cm}}
+\caption[Estatísticas de ocorrência de ecos para os diferentes regimes identificados pelo agrupamento]{, considerando a frequência de ecos com refletividade igual ou superior a 20 dBZ e a ocorrência de
+ecos intensos iguais ou superiores a 40 dBZ.}
+\label{tab:regimes_refletividade} \\
+\toprule
+Regime & Horários & Eco $\geq$ 20 dBZ por pixel válido (\%) & Horas com algum pixel $\geq$ 40 dBZ (\%) \\
+\midrule
+\endfirsthead
+\caption[]{Estatísticas de ocorrência de ecos para os diferentes regimes identificados pelo agrupamento (continuação).} \\
+\toprule
+Regime & Horários & Eco $\geq$ 20 dBZ por pixel válido (\%) & Horas com algum pixel $\geq$ 40 dBZ (\%) \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+0 & 12.446 & 0,985 & 20,62 \\
+1 & 19.259 & 4,005 & 38,17 \\
+2 & 16.726 & 0,314 & 15,48 \\
+3 & 15.210 & 0,296 & 9,71 \\
+4 & 11.678 & 0,109 & 4,71 \\
+\end{longtable}
+\end{center}
+
+Os contrastes indicam que a representação multivariada separa ambientes com ocupações espaciais e frequências de ecos fortes distintas. A ordem das taxas por pixel não coincide necessariamente com a
+ordem das frequências de evento forte por horário, pois as medidas respondem a aspectos diferentes dos campos.
+
+Os identificadores 0--4 são arbitrários, e o número de grupos corresponde à configuração adotada, sem demonstração de otimalidade. Sua interpretação como sistemas meteorológicos exige examinar os
+centroides em unidades físicas, a composição sazonal, exemplos sinóticos e a estabilidade do agrupamento.
+
+A Figura~\ref{fig:regimes} apresenta a composição dos agrupamentos e as frequências de eco associadas.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1.0\linewidth]{imagens/cap5/figura_5_15_regimes.png}
+    \caption[Cinco agrupamentos ajustados em 20.000 horários de treino, com padronização estimada nos 75.319 horários de treino.]{Rótulos numéricos não identificam automaticamente sistemas
+meteorológicos. Eco por pixel e evento maior que 40dBz por horário usam denominadores diferentes. Partições posteriores são apenas projetadas no ajuste de treino.}
+    \label{fig:regimes}
+\end{figure}
+
+\section{Estabilidade temporal e mudanças de distribuição}\label{sec:shift}
+
+A comparação entre treino, validação e testes utiliza duas medidas complementares. O deslocamento padronizado da média de um canal no conjunto \(S\) é:
+
+\[
+\Delta_j^{(S)}=\frac{\overline X_j^{(S)}-\overline X_j^{(\mathrm{treino})}}
+{s_j^{(\mathrm{treino})}}.
+\]
+
+Seu denominador utiliza apenas o desvio-padrão do treino e, portanto, difere do SMD entre grupos de evento empregado na Seção~\ref{sec:associacoes}. A estatística de Kolmogorov--Smirnov é
+\(D_j^{(S)}=\sup_x|\widehat F_j^{(S)}(x)-\widehat F_j^{(\mathrm{treino})}(x)|\), que considera a maior separação entre funções de distribuição empíricas. Não são apresentados valores-p, devido à
+dependência temporal; os números são tratados como medidas descritivas.
+
+Na validação, destacam-se deslocamentos de +0,244 para \texttt{u\_500}, −0,230 para \texttt{t2m} e −0,207 para \texttt{t\_850}. No teste principal, \texttt{r\_500} apresenta deslocamento de +0,158. No
+teste de estresse, \texttt{t\_500} apresenta +0,390, \texttt{u\_500} +0,282 e \texttt{r\_500} −0,173; as estatísticas KS correspondentes são aproximadamente 0,162, 0,146 e 0,148.
+
+Os resultados mostram diferenças nas distribuições das médias horárias dos preditores. Não identificam, isoladamente, uma mudança na relação condicional entre ERA5 e radar. A distinção entre mudanças
+marginais e mudanças na relação entre entrada e saída é central à discussão de dataset shift \citep{moreno2012}. A denominação operacional ``teste de estresse'' também não demonstra que todas as suas
+observações estejam fora do suporte do treino.
+
+Há três explicações potencialmente combinadas para os contrastes: variação meteorológica entre anos, composição sazonal desigual e mecanismos de seleção ou disponibilidade do produto. As tabelas
+atuais permitem descrever as diferenças, mas não separar integralmente essas contribuições. A ausência de outubro--dezembro no teste principal e de janeiro--março no teste de estresse exige especial
+atenção. Uma comparação futura por meses comuns e regimes pode reduzir parte dessa confusão, sem substituir a avaliação nos conjuntos originalmente definidos.
+
+As partições obedecem aos critérios de separação descritos no Capítulo~\ref{cap:dados}. Essa separação permite avaliar a transferência temporal dos modelos, mas não elimina a dependência meteorológica
+entre observações.
+
+A caracterização dos testes é exclusivamente descritiva. Seus resultados não são utilizados para reajustar normalização, centroides, limiares aprendidos ou hiperparâmetros, preservando o protocolo
+experimental do Capítulo~\ref{cap:metodologia}.
+
+A Figura~\ref{fig:mudanca-distribuicao} compara as distribuições das médias horárias dos preditores com as do treinamento.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1.0\linewidth]{imagens/cap5/figura_5_16_mudanca_distribuicao.png}
+    \caption[Mudanças nas médias horárias dos 12 canais em relação ao treino.]{ Deslocamento padronizado assinado e distância de Kolmogorov–Smirnov descritiva. Não são valores-p; dependência temporal
+impede interpretar o número de horários como réplicas independentes.}
+    \label{fig:mudanca-distribuicao}
+\end{figure}
+
+\section{Síntese do diagnóstico e implicações experimentais}\label{sec:sintese}
+
+A caracterização revela um problema de geração espacial altamente desbalanceado, com associações mensuráveis entre o ambiente ERA5 e a ocorrência de ecos, mas com informação local incompleta. A
+predominância de ausência de eco exige avaliar ocorrência e intensidade separadamente. A dependência temporal impede interpretar o número de \textit{pixels} ou patches como tamanho amostral
+independente. A organização espacial e sua alteração sob agregação mostram que estatísticas de domínio não descrevem integralmente a configuração dos campos.
+
+Os modelos de referência ilustram a tensão entre erro médio e detecção. Os parâmetros estimados utilizaram apenas o treino, e a avaliação abrangeu 128 horas de validação, com 749.256 \textit{pixels}
+válidos. O modelo de ausência de
+eco apresenta MSE de 0,003607 e MAE de 0,007534; a regressão ridge, MSE de 0,003417 e MAE de 0,014267, na escala código/50. A redução de MSE da regressão ridge frente ao modelo de ausência de eco é de
+5,26\%, acompanhada de aumento do MAE. Ambos, assim como o modelo de média do treino, apresentam CSI igual a zero no limiar de 20 dBZ. As tabelas registram zero acertos e zero falsos alarmes, com
+12.226 omissões na validação.
+
+A melhora do MSE, portanto, não correspondeu à emissão de previsões acima do limiar avaliado. Isso não prova ausência de informação no ERA5 nem superioridade futura de modelos generativos; demonstra a
+limitação desses modelos de referência pixel a pixel, nessa amostra e nessa regra de decisão. As perdas e métricas de modelos posteriores devem permitir examinar explicitamente o desempenho nos ecos,
+suas intensidades e sua organização espacial. A persistência, por utilizar radar anterior e outra população de pares, não deve ser comparada numericamente a esses modelos de referência como se todos
+resolvessem o mesmo problema com as mesmas entradas.
+
+Esses diagnósticos motivam investigar a contribuição das famílias de canais, das representações derivadas e da geração residual. Correlações, contrastes padronizados e PCA orientam hipóteses, mas não
+antecipam os resultados das ablações. O desenho dessas comparações é apresentado no Capítulo~\ref{cap:metodologia}.
+
+A interpretação conjunta deve considerar os diferentes tamanhos das amostras, a disponibilidade temporal desigual e a ausência de intervalos de confiança que incorporem a dependência dos dados. As
+limitações da representação radar e o tratamento da umidade relativa permanecem aqueles definidos no Capítulo~\ref{cap:dados}.
+
+O diagnóstico fundamenta a adoção de métricas por limiar e por escala, comparações em populações equivalentes e controle da variabilidade entre execuções. O Capítulo~\ref{cap:metodologia} formaliza
+esse protocolo. A avaliação dos modelos determinará em que medida o condicionamento ERA5 reproduz as propriedades aqui documentadas. A Figura~\ref{fig:baselines_validacao} resume os resultados dos
+modelos de referência.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{imagens/cap5/figura_5_17_baselines_validacao.png}
+    \caption[Modelos de referência avaliados nos 128 horários de validação (749.256 \textit{pixels} válidos).]{ Todos apresentam CSI20 = 0; reduções do MSE não demonstram detecção de ecos. Erros no espaço C/50.}
+    \label{fig:baselines_validacao}
+\end{figure}

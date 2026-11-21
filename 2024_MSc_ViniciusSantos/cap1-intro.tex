@@ -1,0 +1,531 @@
+\hypertarget{cap:introducao}{%
+\chapter{Introdução}
+\label{cap:introducao}}
+
+\hypertarget{sec:intro-contexto}{%
+\section{Contextualização e motivação}
+\label{sec:intro-contexto}}
+
+A previsão da precipitação desenvolveu-se em conjunto
+com os avanços da observação meteorológica, da modelagem
+física da atmosfera e da capacidade computacional.
+Ao longo da segunda metade do século XX, a consolidação
+da previsão numérica do tempo e a incorporação de informações
+de satélites e radares ampliaram os recursos disponíveis
+para acompanhar e antecipar a evolução dos sistemas
+precipitantes ~\citep{metoffice_historia_pnt}.
+No Rio de Janeiro, a importância dessas informações
+está associada, entre outros aspectos, aos impactos
+das chuvas intensas, que podem provocar inundações
+e deslizamentos de encostas. A criação do Sistema
+Alerta Rio, em 1996, expressa essa necessidade de integrar
+monitoramento e previsão para apoiar a emissão
+de alertas à população ~\citep{alertario_quem_somos}.
+
+Nesse contexto, a representação espacial da precipitação
+é relevante para compreender eventos meteorológicos
+e apoiar o desenvolvimento de ferramentas de monitoramento.
+As imagens produzidas pelo Radar Sumaré, equipamento
+apresentado na Figura ~\ref{fig:radar_sumare}, integram
+os recursos do Sistema Alerta Rio para observar
+a distribuição e a evolução de sistemas precipitantes
+~\citep{cor_radar}. A disponibilidade desse acervo oferece
+uma oportunidade de investigar a relação entre
+o ambiente atmosférico de grande escala e as estruturas
+locais presentes nos produtos de radar
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.5\linewidth]{imagens/cap1/radar_sumare.jpg}
+    \caption[Radar Meteorológico do Sumaré: Ilustração.]{A base do radar está a uma altitude de 695,51 metros e suas coordenadas de localização são:
+Latitude: \(22^{\circ}\,57^{\prime}\,18.5^{\prime\prime}\,\mathrm{S}\). 
+Longitude: \(43^{\circ}\,14^{\prime}\,53.8^{\prime\prime}\,\mathrm{W}\) \cite{alertario}}
+    \label{fig:radar_sumare}
+\end{figure}
+
+Outra fonte de informação é a reanálise ERA5, que combina modelagem atmosférica e observações por meio de assimilação de dados.
+Sua abrangência e consistência temporal favorecem a caracterização retrospectiva de temperatura, umidade e circulação \citep{hersbach2020era5}. Entretanto, a disponibilidade de variáveis em uma grade regular não implica que a localização e a intensidade de cada estrutura observada pelo radar possam ser recuperadas de maneira unívoca. O problema envolve tanto a diferença de escala espacial quanto
+a relação entre grandezas de naturezas distintas.
+
+Nesta dissertação, investigamos métodos baseados em aprendizado
+de máquina cujas entradas são campos meteorológicos do ERA5
+e cujo alvo é uma representação das classes de refletividade
+exibidas em imagens do Radar Sumaré. Nesse contexto, denomina-se
+\textit{condicionamento} o uso de informações de entrada para
+orientar a estimativa ou a geração do alvo pelo modelo.
+Essas informações, denominadas \textit{condicionantes} ou
+\textit{preditores}, compreendem os campos de temperatura,
+umidade e vento selecionados do ERA5, incluindo o vapor
+d'água total na coluna.
+
+A partir de pares de campos ERA5 e imagens radar, o modelo
+aprende relações estatísticas entre os preditores e o alvo.
+Na geração condicional, essas relações são utilizadas para
+produzir campos radar plausíveis diante das informações
+meteorológicas fornecidas. Um mesmo conjunto de entradas
+pode estar associado a diferentes configurações espaciais
+dos ecos, pois os preditores não descrevem integralmente
+os processos atmosféricos e as condições de observação
+que determinam o produto radar. O condicionamento,
+portanto, orienta a geração, sem necessariamente determinar
+uma única saída.
+
+O alvo não constitui uma versão de maior resolução de uma
+variável de entrada. A tarefa envolve aprender uma relação
+entre fontes que representam grandezas distintas, sob
+limites definidos pelo produto radar e pelas informações
+disponíveis ao modelo. A interpolação das entradas para
+a grade de trabalho permite a correspondência entre posições,
+mas não acrescenta, por si só, informação atmosférica
+observada em escala fina.
+
+A Figura~\ref{fig:contexto-era5-radar} apresenta o domínio
+de estudo e um exemplo do pareamento entre as fontes utilizadas.
+O campo de vapor d'água total na coluna do ERA5, já interpolado
+para a grade do dataset, descreve parte do contexto atmosférico,
+enquanto o produto do radar Sumaré apresenta a distribuição
+espacial das classes de refletividade exibida. Esses campos
+representam grandezas distintas e ilustram, respectivamente,
+um dos condicionantes e o alvo observacional considerados
+neste trabalho.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1.0\linewidth]{imagens/cap1/figura01_contexto_era5_radar.png}
+    \caption[Domínio de estudo e exemplo de pareamento ERA5--Radar Sumaré]{(a) Domínio de construção do dataset e localização do radar Sumaré, no Rio de Janeiro. (b) Vapor d'água total na coluna (tcwv) do ERA5, em 17 de janeiro de 2011 às 18:00 UTC, já interpolado para a grade de 70 × 84 pontos do dataset. (c) Classes de refletividade exibida do radar às 17:58 UTC, com diferença temporal de -120 s em relação ao ERA5. No interior da grade, branco indica ausência de eco exibido e cinza indica informação desconhecida. O retângulo tracejado indica o domínio geométrico de construção, cuja validade espacial permanece provisória, e não uma cobertura instrumental validada. Fonte: elaboração própria a partir do par ERA5–Radar Sumaré exportado pelo projeto; base cartográfica Natural Earth.}
+    \label{fig:contexto-era5-radar}
+\end{figure}
+
+Modelos generativos são modelos que aprendem a representar
+uma distribuição de dados e permitem produzir novas amostras
+a partir dessa representação. Na geração condicional,
+essa distribuição depende das informações fornecidas como
+entrada, permitindo produzir diferentes realizações para
+um mesmo condicionamento. Entre essas abordagens estão
+os modelos de difusão, que aprendem a reverter um processo
+de perturbação dos dados por ruído. Na geração, partem
+de uma amostra de ruído e aplicam sucessivas etapas
+de remoção desse ruído para produzir uma realização
+da distribuição aprendida ~\citep{ho2020denoising}.
+
+O CorrDiff aplica essa abordagem à geração de campos
+atmosféricos por meio de duas etapas. A primeira utiliza
+uma rede de regressão para produzir uma estimativa
+determinística do campo de saída. A segunda utiliza
+um modelo de difusão para representar a distribuição
+dos resíduos, definidos como as diferenças entre
+os campos de referência e as estimativas da regressão.
+Os resíduos gerados são adicionados à estimativa inicial,
+permitindo representar variações que uma única saída
+determinística não descreve ~\citep{mardani2025corrdiff}.
+
+Sua aplicação original investiga o \textit{downscaling}
+atmosférico, entendido como a obtenção de campos em escala
+espacial mais fina a partir de informações em escala
+mais grosseira, utilizando como referência campos
+de um modelo regional de alta resolução
+~\citep{mardani2025corrdiff}. Nesta dissertação,
+a adaptação considera um alvo observacional quantizado,
+isto é, representado por um conjunto discreto de classes
+de refletividade recuperadas das imagens do Radar Sumaré.
+Essa diferença exige avaliar a adequação do método
+às características do produto radar, sem pressupor
+a reprodução do desempenho obtido na aplicação original.
+
+A motivação desta pesquisa é, portanto, investigar conjuntamente a
+informação disponível no ERA5, os limites da representação radar e a
+capacidade de uma abordagem generativa de explorar essa relação. A
+relevância do trabalho compreende a construção de uma base rastreável, o
+diagnóstico das associações entre as fontes e a avaliação de modelos sob
+separação temporal. A eventual aplicação a ferramentas operacionais
+depende de estudos adicionais sobre disponibilidade dos preditores,
+latência e desempenho em condições reais.
+
+\hypertarget{sec:intro-problema}{%
+\section{Problema de pesquisa}
+\label{sec:intro-problema}}
+
+O problema central pode ser formulado da seguinte maneira: \textbf{em
+que medida os campos meteorológicos do ERA5 contêm informação útil para
+condicionar a geração de campos do produto Radar Sumaré, e quais
+aspectos da intensidade e da organização espacial permanecem incertos
+diante desse condicionamento?}
+
+Essa formulação distingue a caracterização do ambiente atmosférico da
+recuperação de uma realização espacial específica. Estados descritos por
+preditores semelhantes podem estar associados a configurações radar
+distintas. Parte dessa variação pode decorrer de processos não
+resolvidos nas entradas; outra parte pode resultar da seleção de
+variáveis, do pareamento temporal, das lacunas de observação e da
+representação do produto. A pesquisa deve investigar essas
+possibilidades sem atribuir automaticamente toda a divergência à
+aleatoriedade intrínseca da atmosfera.
+
+Seja \(X_t\) o conjunto de campos ERA5 no horário de referência \(t\),
+\(Y_{s(t)}\) o alvo radar selecionado no instante \(s(t)\) e
+\(M_{s(t)}\) sua máscara de validade. O objeto de estudo é a
+distribuição condicional
+
+\[
+p\bigl(Y_{s(t)}\mid X_t\bigr), \qquad |s(t)-t|\leq120\,\mathrm{s},
+\]
+
+com treinamento e avaliação restritos às posições consideradas válidas por \(M_{s(t)}\). Um resumo do processo é descrito na Figura ~\ref{geracao-condicional}.
+A máscara descreve a elegibilidade observacional do
+alvo; sua utilização na perda não implica que ela seja uma variável preditora fornecida ao modelo.
+
+
+\input{imagens/cap1/geracao_condicional}
+
+O pareamento de referência seleciona uma imagem próxima
+do horário ERA5, preservando o instante efetivamente observado.
+Trata-se de geração contemporânea condicionada, pois o objetivo
+é representar o campo radar associado ao horário de referência,
+dentro da tolerância temporal estabelecida, sem definir
+uma antecedência de previsão.
+
+Uma formulação de previsão futura exigiria definir
+o \textit{instante de emissão}, denotado por \(t_0\),
+como o momento em que a previsão é produzida e disponibilizada,
+e o \textit{instante de validade}, denotado por \(t_v\),
+como o momento ao qual o campo previsto se refere.
+O \textit{horizonte de previsão}, ou antecedência,
+é o intervalo \(\Delta t = t_v - t_0\).
+Um horizonte positivo corresponde a \(\Delta t > 0\),
+isto é, a uma previsão válida para um instante posterior
+à sua emissão. Por exemplo, uma previsão emitida às
+14:00 UTC e válida para as 14:30 UTC possui horizonte
+de 30 minutos.
+
+Nessa formulação, os preditores devem estar efetivamente
+disponíveis até \(t_0\), considerando também as latências
+de aquisição, processamento e disponibilização dos dados.
+Um dado cujo horário de referência antecede a emissão,
+mas que somente se torna disponível depois dela,
+não pode ser utilizado como entrada nessa previsão.
+
+Essa distinção separa o experimento proposto das tarefas
+de \textit{nowcasting} de sequências futuras de radar,
+como as investigadas por Ravuri et al. (2021) \citep{ravuri2021nowcasting}.
+Uma eventual diferença positiva entre o instante da imagem
+radar selecionada e o horário ERA5, dentro da tolerância
+de pareamento, não caracteriza, por si só, um horizonte
+de previsão. Neste trabalho, o \textit{nowcasting}
+integra a discussão dos trabalhos relacionados
+e das perspectivas futuras.
+
+\hypertarget{sec:intro-objetivos}{%
+\section{Objetivos}\label{sec:intro-objetivos}}
+
+\hypertarget{sec:intro-objetivo-geral}{%
+\subsection{Objetivo geral}\label{sec:intro-objetivo-geral}}
+
+Desenvolver e avaliar uma abordagem de geração contemporânea de campos
+do produto radar Sumaré condicionada por variáveis meteorológicas do
+ERA5, baseada no CorrDiff, investigando o conteúdo informacional dos
+preditores, a representação das classes de maior intensidade, a
+organização espacial dos ecos e a generalização temporal.
+
+\hypertarget{sec:intro-objetivos-especificos}{%
+\subsection{Objetivos
+específicos}\label{sec:intro-objetivos-especificos}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Construir e documentar um conjunto de dados ERA5--Radar Sumaré com
+  regras explícitas de decodificação, validade observacional,
+  alinhamento espacial, pareamento temporal e rastreabilidade das
+  amostras.
+\item
+  Caracterizar a cobertura, as lacunas, a frequência das classes e a
+  distribuição temporal e espacial do alvo, distinguindo ausência de eco
+  exibido de informação desconhecida.
+\item
+  Investigar associações entre os canais ERA5 e descritores de
+  ocorrência, intensidade e estrutura dos ecos, identificando limites do
+  condicionamento e diferenças entre regimes.
+\item
+  Definir um protocolo experimental com partições temporais
+  independentes para ajuste e avaliação, normalização estimada no
+  treinamento e tratamento explícito da dependência entre patches.
+\item
+  Adaptar a leitura dos dados e o treinamento do CorrDiff ao alvo
+  codificado e à máscara de validade, estabelecendo referências
+  climatológicas e determinísticas comparáveis.
+\item
+  Avaliar os campos gerados por critérios complementares de erro,
+  ocorrência por limiar, organização espacial e qualidade
+  probabilística, respeitando a quantização e os limites de observação
+  do produto.
+\item
+  Quantificar a contribuição das famílias de preditores por experimentos
+  de ablação e analisar a estabilidade dos resultados entre períodos e
+  regimes.
+\item
+  Documentar limitações, condições de reprodutibilidade e requisitos
+  para extensões futuras, incluindo uma eventual formulação de previsão
+  com antecedência positiva.
+\end{enumerate}
+
+A construção dos dados e a caracterização empírica são etapas
+necessárias à avaliação da abordagem. A conclusão de uma etapa de
+processamento não substitui a validação das hipóteses, assim como a
+disponibilidade de um modelo treinado não demonstra, por si só,
+utilidade científica ou operacional.
+
+
+
+\hypertarget{sec:intro-questoes}{%
+\section{Questões de pesquisa}
+\label{sec:intro-questoes}}
+
+A investigação está organizada em cinco questões articuladas. Elas
+conectam o diagnóstico dos dados à avaliação do modelo, evitando que a
+interpretação se limite a uma medida agregada de erro.
+
+\textbf{QP1 --- Informação meteorológica disponível.} Quais associações
+existem entre os campos ERA5 e a ocorrência de eco, a fração de área com
+eco e a distribuição das classes de intensidade do produto radar? Esta
+questão investiga se o condicionamento diferencia os regimes observados e
+em quais condições as associações são mais fortes ou mais fracas.
+
+\textbf{QP2 --- Localização e organização espacial.} Em que medida o
+ERA5 permite distinguir a posição e a organização dos ecos, além de
+indicar condições gerais favoráveis à sua ocorrência? A análise deve
+separar a identificação de um regime com maior frequência de ecos da
+recuperação de sua localização, extensão e morfologia em uma realização
+específica.
+
+\textbf{QP3 --- Variação temporal e generalização.} Como a sazonalidade,
+a cobertura do acervo e as diferenças de distribuição entre períodos
+afetam a relação ERA5--radar e o desempenho dos modelos? Essa questão
+abrange a representatividade das partições e a transferência para anos
+não utilizados no ajuste. O ano reservado como teste de estresse
+constitui uma oportunidade de avaliação, sem pressupor previamente que
+apresente determinada mudança de distribuição.
+
+\textbf{QP4 --- Contribuição das famílias de preditores.} Qual é a
+contribuição das informações de temperatura, umidade e vento para a
+geração condicional, e como essa contribuição varia entre regimes e
+classes de intensidade? A comparação entre conjuntos de canais deve
+manter um protocolo comum. O efeito de retirar uma família será
+interpretado como dependência preditiva do modelo, sem equivalência
+automática com causalidade física.
+
+\textbf{QP5 --- Benefício da modelagem generativa.} Em quais aspectos o
+CorrDiff melhora, mantém ou reduz o desempenho em relação às referências
+climatológicas e determinísticas? A questão inclui a representação das
+classes superiores de intensidade, a estrutura espacial e a qualidade
+probabilística dos conjuntos gerados. A avaliação deve verificar se a
+diversidade produzida é compatível com as observações, além de examinar
+sua aparência visual.
+
+As duas primeiras questões delimitam a informação e a ambiguidade
+presentes nos dados. A terceira examina sua estabilidade temporal. A
+quarta investiga a dependência em relação ao condicionamento escolhido.
+A quinta verifica se a modelagem proposta explora essa informação de
+forma útil. As respostas devem ser articuladas entre os capítulos de
+caracterização, metodologia e resultados. As relações entre as questões 
+estão esquematizadas na Figura \ref{questoes-pesquisa}
+
+\begin{figure}
+    \centering
+    \input{imagens/cap1/questoes_pesquisa}
+    \caption{Articulação das questões de pesquisa}
+    \label{questoes-pesquisa}
+\end{figure}
+
+
+\hypertarget{sec:intro-hipoteses}{%
+\section{Hipóteses de pesquisa}\label{sec:intro-hipoteses}}
+
+As hipóteses H1--H5 correspondem, respectivamente, às questões
+de pesquisa QP1--QP5 e formulam proposições a serem examinadas
+empiricamente. Cada hipótese será associada, no capítulo ~\ref{cap:metodologia},
+a experimentos, referências de comparação,
+métricas e critérios de interpretação que permitam identificar
+evidências favoráveis e contrárias. Esses critérios serão
+estabelecidos antes da avaliação final, considerando
+a incerteza das estimativas e a dependência temporal e espacial
+das amostras. As auditorias de integridade dos dados constituem
+uma condição para essa investigação, mas não demonstram,
+por si só, capacidade preditiva nem confirmam as hipóteses.
+
+\textbf{H1 --- Informação meteorológica além da sazonalidade.}
+A inclusão dos campos ERA5 melhora a estimativa da ocorrência
+de eco e da fração de área com eco em períodos não utilizados
+no ajuste, em comparação com uma referência baseada
+exclusivamente em informações sazonais e do ciclo diário.
+A comparação utilizará as mesmas amostras e informações
+de calendário nas duas abordagens, de modo a avaliar
+a contribuição adicional dos preditores meteorológicos.
+A hipótese será apoiada por ganhos consistentes fora
+do treinamento; a ausência desses ganhos, ou sua restrição
+à amostra de ajuste, constituirá evidência contrária.
+
+\textbf{H2 --- Maior habilidade em escalas espaciais agregadas.}
+Os modelos condicionados pelo ERA5 apresentam maior habilidade
+relativa a uma referência comum na representação da ocorrência
+e da distribuição espacial dos ecos em escalas agregadas
+do que na correspondência ponto a ponto. Essa hipótese
+será examinada em escalas espaciais previamente definidas,
+aplicando aos modelos e à referência o mesmo procedimento
+de agregação ou avaliação por vizinhanças. A evidência
+favorável será um aumento consistente da habilidade relativa
+com a escala, dentro do intervalo avaliado. A ausência
+desse padrão ou a obtenção de habilidade local comparável
+à agregada enfraquecerá a hipótese. A interpretação
+considerará que a suavização pode melhorar métricas
+mesmo sem acrescentar informação preditiva.
+
+\textbf{H3 --- Composição dos regimes e desempenho temporal.}
+Períodos com maior participação de regimes nos quais
+o modelo apresenta maior erro na validação tendem
+a apresentar maior erro agregado na avaliação.
+Consequentemente, parte das diferenças de desempenho
+entre períodos diminui quando seus resultados são
+padronizados para uma composição comum de regimes.
+Os regimes e o procedimento de padronização serão
+definidos com dados de treinamento e validação,
+antes da análise dos testes. A hipótese será apoiada
+pela associação prevista e pela redução das diferenças
+após a padronização. A persistência de diferenças
+de magnitude semelhante, ou a ausência da associação,
+constituirá evidência contrária à composição dos regimes
+como explicação para a variação observada. A análise
+será restrita a regimes com suporte amostral suficiente
+e considerará diferenças de disponibilidade observacional.
+
+\textbf{H4 --- Complementaridade preditiva das famílias
+meteorológicas.}
+O condicionamento que reúne as famílias de umidade,
+temperatura e vento apresenta desempenho superior
+ao melhor condicionamento formado por uma única família,
+segundo o critério principal de avaliação definido
+no protocolo experimental. Essa comparação será realizada
+com treinamento e avaliação sob condições comparáveis
+e será complementada pela retirada de uma família
+de cada vez. A hipótese será apoiada por um ganho
+consistente do conjunto completo em relação às alternativas
+com famílias isoladas. A equivalência prática ou
+a inferioridade do conjunto completo enfraquecerá
+a hipótese. As ablações permitirão examinar redundâncias
+e diferenças entre regimes, sem atribuir interpretação
+causal automática às contribuições observadas.
+
+\textbf{H5 --- Ganho probabilístico da correção residual
+generativa.}
+O CorrDiff completo apresenta melhor qualidade
+probabilística do que seu componente de regressão
+isolado na estimativa de eventos de excedência
+de limiares das classes de refletividade.
+As probabilidades do modelo generativo serão estimadas
+pela frequência desses eventos entre os membros gerados,
+enquanto a saída determinística produzirá probabilidades
+iguais a zero ou um para os mesmos eventos.
+A comparação utilizará um escore probabilístico próprio,
+com limiares e número de membros previamente definidos.
+A hipótese será apoiada por uma redução consistente
+do escore de erro probabilístico nos testes;
+a ausência de ganho ou a deterioração desse escore
+constituirá evidência contrária.
+A calibração e a organização espacial serão examinadas
+como dimensões complementares da avaliação.
+Maior diversidade ou detalhamento visual, isoladamente,
+não sustentará a hipótese.
+
+A formulação de H5 é motivada pela decomposição
+do CorrDiff em regressão e geração de resíduos
+~\citep{mardani2025corrdiff}. O uso de escores próprios
+fundamenta a comparação probabilística
+~\citep{gneiting2007scoring}, enquanto a avaliação
+por vizinhanças oferece uma base para examinar
+a dependência da habilidade em relação à escala
+espacial ~\citep{roberts2008scale}.
+A interpretação conjunta dos experimentos distinguirá
+evidências contrárias às hipóteses de resultados
+inconclusivos decorrentes de incerteza elevada
+ou suporte amostral insuficiente
+
+
+\hypertarget{sec:intro-contribuicoes}{%
+\section{Contribuições esperadas}\label{sec:intro-contribuicoes}}
+
+A primeira contribuição esperada é um procedimento reprodutível de
+integração de reanálise e produto radar gráfico, acompanhado de
+contratos e informações de proveniência. O procedimento deve tornar
+verificáveis as decisões que transformam arquivos de origem em exemplos
+supervisionados, incluindo a interpretação da transparência, a
+preservação das classes e o tratamento das posições desconhecidas. Sua
+disponibilização deverá observar as condições de acesso e redistribuição
+das fontes.
+
+A segunda contribuição é uma caracterização da relação ERA5--Radar
+Sumaré que diferencie informação sobre regime meteorológico e informação
+sobre estrutura espacial. Essa análise pretende estabelecer em quais
+condições o problema oferece sinal preditivo e onde permanecem
+ambiguidades, lacunas ou restrições de representatividade. O valor dessa
+contribuição não depende da confirmação da superioridade do modelo
+generativo.
+
+A terceira contribuição é a avaliação da adaptação do CorrDiff a um alvo
+observacional quantizado, condicionado por grandezas meteorológicas
+distintas. A investigação deverá esclarecer os efeitos desse desenho
+sobre o treinamento, a interpretação da saída e a comparação com
+referências determinísticas. O estudo não reivindica, antecipadamente,
+uma nova arquitetura de difusão ou um método pioneiro de integração
+entre reanálise e radar.
+
+A quarta contribuição esperada é um conjunto de evidências experimentais
+sobre intensidade, estrutura espacial, incerteza e generalização
+temporal. As ablações das famílias meteorológicas complementam essa
+avaliação ao mostrar quais entradas sustentam o desempenho no protocolo
+adotado. Resultados negativos ou ganhos restritos a determinados regimes
+serão reportados como parte das conclusões.
+
+Essas contribuições articulam engenharia de dados e investigação
+científica, preservando a distinção entre artefatos construídos e
+resultados demonstrados. Na versão final da dissertação, esta seção
+deverá ser revisada à luz das evidências efetivamente obtidas,
+substituindo expectativas por contribuições comprovadas apenas quando
+houver suporte experimental.
+
+\hypertarget{sec:intro-organizacao}{%
+\section{Organização da dissertação}\label{sec:intro-organizacao}}
+
+A dissertação está organizada em oito capítulos. Este primeiro capítulo
+apresenta a motivação, o problema, as questões de pesquisa, as
+hipóteses, os objetivos e as contribuições esperadas.
+
+O \textbf{Capítulo~\ref{sec_fund_teorica} --- Referêncial teórico} apresenta os conceitos necessários à investigação, incluindo a representação meteorológica nas fontes utilizadas, as diferenças entre refinamento espacial e previsão
+temporal e os fundamentos de aprendizado de máquina e modelos de difusão.
+
+O \textbf{Capítulo~\ref{chap_trab_relacionados} --- Trabalhos relacionados} discute downscaling
+tradicional e com aprendizado profundo, nowcasting generativo, aplicações meteorológicas de difusão, CorrDiff e estudos que articulam reanálise e radar. A discussão delimita o posicionamento desta pesquisa
+diante dos trabalhos existentes.
+
+O\textbf{ Capítulo~\ref{cap:dados} --- Dados e construção do dataset} descreve as fontes, o inventário, a decodificação e os contratos espacial, temporal e numérico. Também apresenta as regras de validade, a formação das amostras, a proveniência e os critérios de aceitação do conjunto de referência.
+
+O \textbf{Capítulo~\ref{cap:diagnostico} --- Caracterização e diagnóstico ERA5--radar}
+examina a cobertura, distribuições, associações e limitações
+informacionais. Seu foco é identificar o problema empírico e a
+informação disponível nos dados que serão utilizados pelos modelos.
+
+O \textbf{Capítulo~\ref{cap:metodologia} --- Metodologia experimental CorrDiff} define a
+adaptação do modelo, as referências de comparação, o treinamento, as
+ablações e o protocolo de avaliação. Esse capítulo especifica como as
+questões e hipóteses serão examinadas.
+
+O \textbf{Capítulo~\ref{chap_resultados} --- Resultados e discussão} apresenta os resultados
+dos experimentos e os interpreta à luz das questões de pesquisa, das
+hipóteses e das restrições dos dados. Sua função é verificar em que
+medida os modelos exploram a informação identificada no diagnóstico.
+
+O \textbf{Capítulo~\ref{chap_resultados} --- Conclusões e trabalhos futuros} sintetiza as
+respostas obtidas, explicita as contribuições demonstradas e discute
+limitações e extensões, incluindo os requisitos para investigar previsão
+futura em uma etapa posterior
+
+

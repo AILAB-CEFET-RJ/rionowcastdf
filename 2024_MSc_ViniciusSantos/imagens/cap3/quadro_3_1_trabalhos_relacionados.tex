@@ -1,0 +1,17 @@
+% Versão vetorial editável. Sem ambiente figure, legenda ou label.
+\begingroup\hyphenpenalty=10000\exhyphenpenalty=10000
+\small
+\renewcommand{\arraystretch}{1.35}
+\noindent\begin{tabularx}{\linewidth}{@{}*{6}{>{\raggedright\arraybackslash}X}@{}}
+\toprule
+\textbf{Trabalho}&\textbf{Tarefa}&\textbf{Entrada}&\textbf{Alvo e origem}&\textbf{Formulação}&\textbf{Contribuição à revisão}\\\midrule
+SDSM; Wilby et al. (2002) & Downscaling estatístico & Preditores de grande escala & Variáveis locais observadas & Regressão + geração estocástica & Relações condicionais e cenários locais\\[4pt]
+DeepSD; Vandal et al. (2017) & Downscaling de precipitação diária & Precipitação grosseira e informação auxiliar & Precipitação em grade fina de referência & Redes convolucionais de super-resolução & Refinamento espacial aprendido\\[4pt]
+Leinonen et al. (2021) & Super-resolução estocástica temporal & Sequências degradadas do próprio campo & Precipitação radar e espessura óptica de nuvens & GAN recorrente & Diversidade e consistência temporal\\[4pt]
+Harris et al. (2022) & Downscaling de previsões & Previsão numérica e informação auxiliar & Precipitação derivada de radar & GAN e VAE-GAN & Relação entre fontes independentes\\[4pt]
+RainNet; Ayzel et al. (2020) & Nowcasting & Histórico de precipitação radar & Precipitação futura derivada de radar & Rede convolucional & Referência determinística e suavização espacial\\[4pt]
+DGMR; Ravuri et al. (2021) & Nowcasting probabilístico & Histórico de precipitação radar & Precipitação futura derivada de radar & Modelo generativo adversarial & Realizações futuras condicionadas\\[4pt]
+NowcastNet; Zhang et al. (2023) & Nowcasting de precipitação extrema & Histórico de precipitação radar & Precipitação futura derivada de radar & Evolução física + geração aprendida & Estrutura e evolução de eventos intensos\\[4pt]
+Leinonen et al. (2023, preprint) & Nowcasting probabilístico & Histórico de precipitação radar & Precipitação futura derivada de radar & Difusão latente & Diversidade, calibração e custo de geração\\[4pt]
+Tomasi et al. (2025) & Downscaling regional & Reanálise ERA5 & Temperatura e vento simulados por COSMO & Difusão latente & ERA5 condicionado a uma referência simulada\\[4pt]
+CorrDiff; Mardani et al. (2025) & Downscaling multivariado e síntese de canal & Reanálise ERA5 & Campos e refletividade derivados de WRF & Regressão + difusão residual & Decomposição média--resíduo e origem simulada do alvo\\[4pt]\bottomrule\end{tabularx}\endgroup

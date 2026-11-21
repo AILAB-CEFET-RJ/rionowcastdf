@@ -1,0 +1,21 @@
+% Versão vetorial editável. Sem ambiente figure, legenda ou label.
+\begingroup\hyphenpenalty=10000\exhyphenpenalty=10000
+\definecolor{dBlue}{HTML}{24618A}
+\definecolor{dGreen}{HTML}{287D70}
+\definecolor{dGold}{HTML}{AA7526}
+\definecolor{dPurple}{HTML}{76528E}
+\begin{tikzpicture}[font=\small,>=Stealth,
+box/.style={draw,rounded corners=2pt,line width=.7pt,align=center,inner sep=6pt},
+arr/.style={->,line width=.8pt,draw=black!65},
+note/.style={align=center,font=\footnotesize,text=black!75}]
+\node[note,text width=13cm] at (5,1.0) {Correspondência exata};
+\fill[dBlue!6] (1,-0.3) rectangle (9,0.3);\draw[arr] (0,0.0)--(11,0.0);\draw (1.0,-0.15)--(1.0,0.15);\node[note,below] at (1.0,-0.3) {$-120$};\draw (5.0,-0.15)--(5.0,0.15);\node[note,below] at (5.0,-0.3) {$t$ ERA5};\draw (9.0,-0.15)--(9.0,0.15);\node[note,below] at (9.0,-0.3) {$+120$};\fill[gray] (1.6666666666666665,0.0) circle(.09);\node[note,above,text=gray] at (1.6666666666666665,0.1) {-100 s};\fill[dGreen] (5.0,0.0) circle(.09);\node[note,above,text=dGreen] at (5.0,0.1) {+0 s};\fill[gray] (7.666666666666666,0.0) circle(.09);\node[note,above,text=gray] at (7.666666666666666,0.1) {+80 s};\node[note,text width=13cm] at (5,-1.5) {Imagem mais próxima};
+\fill[dBlue!6] (1,-2.8) rectangle (9,-2.2);\draw[arr] (0,-2.5)--(11,-2.5);\draw (1.0,-2.65)--(1.0,-2.35);\node[note,below] at (1.0,-2.8) {$-120$};\draw (5.0,-2.65)--(5.0,-2.35);\node[note,below] at (5.0,-2.8) {$t$ ERA5};\draw (9.0,-2.65)--(9.0,-2.35);\node[note,below] at (9.0,-2.8) {$+120$};\fill[gray] (1.6666666666666665,-2.5) circle(.09);\node[note,above,text=gray] at (1.6666666666666665,-2.4) {-100 s};\fill[dGreen] (6.5,-2.5) circle(.09);\node[note,above,text=dGreen] at (6.5,-2.4) {+45 s};\fill[gray] (9.666666666666668,-2.5) circle(.09);\node[note,above,text=gray] at (9.666666666666668,-2.4) {+140 s};\node[note,text width=13cm] at (5,-4.0) {Empate: instante anterior};
+\fill[dBlue!6] (1,-5.3) rectangle (9,-4.7);\draw[arr] (0,-5.0)--(11,-5.0);\draw (1.0,-5.15)--(1.0,-4.85);\node[note,below] at (1.0,-5.3) {$-120$};\draw (5.0,-5.15)--(5.0,-4.85);\node[note,below] at (5.0,-5.3) {$t$ ERA5};\draw (9.0,-5.15)--(9.0,-4.85);\node[note,below] at (9.0,-5.3) {$+120$};\fill[dGreen] (3.0,-5.0) circle(.09);\node[note,above,text=dGreen] at (3.0,-4.9) {-60 s};\fill[gray] (7.0,-5.0) circle(.09);\node[note,above,text=gray] at (7.0,-4.9) {+60 s};\node[box,draw=dBlue,fill=dBlue!6,text width=3.7cm,minimum height=2.2cm] (a) at (0,-8.2) {\textbf{Horário do PNG}\\[4pt]America/Sao\_Paulo\\Conversão histórica para UTC};
+\node[box,draw=dPurple,fill=dPurple!6,text width=3.7cm,minimum height=2.2cm] (b) at (5,-8.2) {\textbf{Candidatos}\\[4pt]$|\Delta t|\leq120$ s\\Mesma partição};
+\node[box,draw=dGreen,fill=dGreen!6,text width=3.7cm,minimum height=2.2cm] (c) at (10,-8.2) {\textbf{Um PNG por horário}\\[4pt]Registrar $t$, $s(t)$ e\\$\Delta t=s(t)-t$\\Sem média temporal};
+\draw[arr] (a) -- (b);
+\draw[arr] (b) -- (c);
+\node[note,text width=13cm] at (5,-10.3) {Fronteiras de 2021, 2023 e 2024: expurgo de $\pm48$ h.\\Horários locais ambíguos ou inexistentes são excluídos.};
+\end{tikzpicture}
+\endgroup

@@ -1,0 +1,21 @@
+Repo:
+https://github.com/AILAB-CEFET-RJ/rionowcastdf
+
+Projeto do Augusto Fonseca
+https://www.overleaf.com/read/skxshhdrxcvc#0ab2ed
+
+Minicurso Deep Learning:
+https://eic.cefet-rj.br/~ebezerra/jcd-2024-deep-learning/
+
+Transformers/Attention:
+https://youtu.be/yGTUuEx3GkA
+https://youtu.be/eMlx5fFNoYc
+
+Dados de elevação captados pelo SRTM
+https://pypi.org/project/elevation/
+
+Sobre os dados do Landsat 8, é possível baixar os dados pela plataforma do Google: https://cloud.google.com/storage/docs/public-datasets/landsat?hl=pt-br
+Ou até mesmo diretamente pelo portal do USGS, no vídeo abaixo tem um tutorial de como fazer isso:
+https://www.youtube.com/watch?v=1ytgbKs93Kk
+
+Escrever o capítulo 1.

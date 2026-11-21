@@ -1,0 +1,809 @@
+@article{ravuri2021nowcasting,
+  author = {Ravuri, Suman and Lenc, Karel and Willson, Matthew and Kangin, Dmitry and Lam, Remi and Mirowski, Piotr and Fitzsimons, Megan and Athanassiadou, Maria and Kashem, Sheleem and Madge, Sam and others},
+  title = {Skilful precipitation nowcasting using deep generative models of radar},
+  journal = {Nature}, year = {2021}, volume = {597}, pages = {672--677},
+  doi = {10.1038/s41586-021-03854-z}, url = {https://doi.org/10.1038/s41586-021-03854-z}
+}
+@article{gneiting2007scoring,
+  author = {Gneiting, Tilmann and Raftery, Adrian E.},
+  title = {Strictly Proper Scoring Rules, Prediction, and Estimation},
+  journal = {Journal of the American Statistical Association},
+  year = {2007}, volume = {102}, number = {477}, pages = {359--378},
+  doi = {10.1198/016214506000001437}, url = {https://doi.org/10.1198/016214506000001437}
+}
+@article{roberts2008scale,
+  author = {Roberts, Nigel M. and Lean, Humphrey W.},
+  title = {Scale-Selective Verification of Rainfall Accumulations from High-Resolution Forecasts of Convective Events},
+  journal = {Monthly Weather Review}, year = {2008}, volume = {136}, number = {1}, pages = {78--97},
+  doi = {10.1175/2007MWR2123.1}, url = {https://doi.org/10.1175/2007MWR2123.1}
+}
+@misc{cor_radar,
+  author = {{Centro de Operações e Resiliência da Prefeitura do Rio de Janeiro}},
+  title = {Previsão do Tempo},
+  url = {https://cor.rio/previsao-do-tempo/},
+  urldate = {2026-11-06},
+  note = {Página institucional sobre os recursos de monitoramento do Sistema Alerta Rio. Acesso em: 6 nov. 2026.}
+}
+
+@misc{alertario,
+  author       = {{Sistema Alerta Rio}},
+  title        = {Sistema Alerta Rio},
+  howpublished = {\url{https://www.sistema-alerta-rio.com.br/}},
+  note         = {Acesso em: 7 nov. 2026}
+}
+
+@inproceedings{ho2020denoising,
+  title     = {Denoising Diffusion Probabilistic Models},
+  author    = {Ho, Jonathan and Jain, Ajay and Abbeel, Pieter},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {33},
+  pages     = {6840--6851},
+  year      = {2020},
+  url       = {https://arxiv.org/abs/2006.11239}
+}
+
+@misc{metoffice_historia_pnt,
+  author       = {{Met Office}},
+  title        = {History of numerical weather prediction},
+  howpublished = {\url{https://weather.metoffice.gov.uk/learn-about/how-forecasts-are-made/history-of-numerical-weather-prediction}},
+  note         = {Acesso em: 17 nov. 2026}
+}
+
+@misc{alertario_quem_somos,
+  author       = {{Sistema Alerta Rio}},
+  title        = {Quem somos},
+  howpublished = {\url{https://www.sistema-alerta-rio.com.br/institucional/quem-somos/}},
+  note         = {Acesso em: 17 nov. 2026}
+}
+
+%cap 2
+% Referencias das secoes 2.1, 2.2 e 2.3.
+% UTF-8. Compativel com BibTeX e biblatex.
+% Paginas sem data confirmada: year omitido intencionalmente.
+% Letras a/b/c sao determinadas pelo estilo bibliografico.
+% Autores de artigos com listas longas preservados como primeiro autor + others.
+% Secao 2.1: bom_radar, noaa_radar_funcionamento, noaa_feixe_radar, noaa_refletividade
+% Secao 2.2: hersbach2020era5, c3s_era5_pressure, c3s_era5_single, ecmwf_era5_documentacao
+% Secao 2.3: orlanski1975escalas, hersbach2020era5, eccc_downscaling, mardani2025corrdiff, wmo_nowcasting
+
+@misc{bom_radar,
+  author = {{Australian Government. Bureau of Meteorology}},
+  title = {{Weather radars}},
+  url = {https://www.bom.gov.au/resources/learn-and-explore/radar-and-equipment-knowledge-centre/weather-radars},
+  urldate = {2026-11-05},
+  urlaccessdate = {5 nov. 2026}
+}
+
+@misc{noaa_radar_funcionamento,
+  author = {{National Oceanic and Atmospheric Administration}},
+  title = {{How radar works}},
+  url = {https://www.noaa.gov/jetstream/doppler/how-radar-works},
+  urldate = {2026-11-05},
+  urlaccessdate = {5 nov. 2026}
+}
+
+@misc{noaa_feixe_radar,
+  author = {{National Oceanic and Atmospheric Administration}},
+  title = {{JetStream Max: Radar Beams}},
+  url = {https://www.noaa.gov/jetstream/radar-beams},
+  urldate = {2026-11-05},
+  urlaccessdate = {5 nov. 2026}
+}
+
+@misc{noaa_refletividade,
+  author = {{National Oceanic and Atmospheric Administration}},
+  title = {{Radar Images: Reflectivity}},
+  url = {https://www.noaa.gov/jetstream/reflectivity},
+  urldate = {2026-11-05},
+  urlaccessdate = {5 nov. 2026}
+}
+
+@misc{c3s_era5_pressure,
+  author = {{Copernicus Climate Change Service}},
+  title = {{ERA5 hourly data on pressure levels from 1940 to present}},
+  url = {https://cds.climate.copernicus.eu/datasets/reanalysis-era5-pressure-levels?tab=overview},
+  urldate = {2026-11-05},
+  urlaccessdate = {5 nov. 2026}
+}
+
+@misc{c3s_era5_single,
+  author = {{Copernicus Climate Change Service}},
+  title = {{ERA5 hourly data on single levels from 1940 to present}},
+  url = {https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=overview},
+  urldate = {2026-11-05},
+  urlaccessdate = {5 nov. 2026}
+}
+
+@misc{ecmwf_era5_documentacao,
+  author = {{European Centre for Medium-Range Weather Forecasts}},
+  title = {{ERA5: data documentation}},
+  url = {https://confluence.ecmwf.int/pages/viewpage.action?pageId=414588701},
+  urldate = {2026-11-05},
+  urlaccessdate = {5 nov. 2026}
+}
+
+@misc{eccc_downscaling,
+  author = {{Environment and Climate Change Canada}},
+  title = {{Frequently asked questions on downscaling}},
+  url = {https://climate-scenarios.canada.ca/?page=downscaling-information},
+  urldate = {2026-11-05},
+  urlaccessdate = {5 nov. 2026}
+}
+
+@misc{wmo_nowcasting,
+  author = {{World Meteorological Organization}},
+  title = {{Application Area 2.3: Nowcasting / Very Short-Range Forecasting}},
+  url = {https://space.oscar.wmo.int/applicationareas/view/2_3_nowcasting_very_short_range_forecasting},
+  urldate = {2026-11-05},
+  urlaccessdate = {5 nov. 2026}
+}
+
+@article{hersbach2020era5,
+  author = {Hersbach, Hans and others},
+  title = {The {ERA5} global reanalysis},
+  journal = {Quarterly Journal of the Royal Meteorological Society},
+  year = {2020},
+  volume = {146},
+  number = {730},
+  pages = {1999--2049},
+  doi = {10.1002/qj.3803},
+  url = {https://doi.org/10.1002/qj.3803}
+}
+
+@misc{hersbach2023era5single,
+  title={ERA5 hourly data on single levels from 1940 to present},
+  author={Hersbach, H. and Bell, B. and Berrisford, P. and Biavati, G. and Hor{\'a}nyi, A. and Mu{\~n}oz Sabater, J. and Nicolas, J. and Peubey, C. and Radu, R. and Rozum, I. and Schepers, D. and Simmons, A. and Soci, C. and Dee, D. and Th{\'e}paut, J-N.},
+  year={2023},
+  publisher={Copernicus Climate Change Service (C3S) Climate Data Store (CDS)},
+  doi={10.24381/cds.adbb2d47},
+  note={Acessado via CDS API em DD-MM-AAAA}
+}
+
+@article{mardani2025corrdiff,
+  author = {Mardani, Morteza and others},
+  title = {Residual corrective diffusion modeling for km-scale atmospheric downscaling},
+  journal = {Communications Earth \& Environment},
+  year = {2025},
+  volume = {6},
+  eid = {124},
+  note = {Artigo 124},
+  doi = {10.1038/s43247-025-02042-5},
+  url = {https://doi.org/10.1038/s43247-025-02042-5}
+}
+
+@article{orlanski1975escalas,
+  author = {Orlanski, Isidoro},
+  title = {A rational subdivision of scales for atmospheric processes},
+  journal = {Bulletin of the American Meteorological Society},
+  year = {1975},
+  volume = {56},
+  number = {5},
+  pages = {527--530},
+  url = {https://twister.caps.ou.edu/MM2015/docs/chapter1/Orlanski1975.pdf}
+}
+
+% Referencias da secao 2.4 — Aprendizado para campos geofisicos.
+% UTF-8; compativel com BibTeX e biblatex.
+% mardani2025corrdiff ja consta nas outras bibliografias do capitulo.
+% Ao consolidar, mantenha uma unica entrada por chave.
+
+@book{goodfellow2016deep,
+  author = {Goodfellow, Ian and Bengio, Yoshua and Courville, Aaron},
+  title = {Deep Learning},
+  publisher = {MIT Press},
+  address = {Cambridge, MA},
+  year = {2016},
+  url = {https://www.deeplearningbook.org/}
+}
+
+@article{reichstein2019earth,
+  author = {Reichstein, Markus and Camps-Valls, Gustau and Stevens, Bjorn and Jung, Martin and Denzler, Joachim and Carvalhais, Nuno and {Prabhat}},
+  title = {Deep learning and process understanding for data-driven {Earth} system science},
+  journal = {Nature},
+  year = {2019},
+  volume = {566},
+  pages = {195--204},
+  doi = {10.1038/s41586-019-0912-1},
+  url = {https://doi.org/10.1038/s41586-019-0912-1}
+}
+
+@inproceedings{ronneberger2015unet,
+  author = {Ronneberger, Olaf and Fischer, Philipp and Brox, Thomas},
+  title = {{U-Net}: Convolutional Networks for Biomedical Image Segmentation},
+  booktitle = {Medical Image Computing and Computer-Assisted Intervention -- MICCAI 2015},
+  series = {Lecture Notes in Computer Science},
+  volume = {9351},
+  pages = {234--241},
+  publisher = {Springer},
+  address = {Cham},
+  year = {2015},
+  url = {https://lmb.informatik.uni-freiburg.de/people/ronneber/u-net/}
+}
+
+
+
+% Referencias das secoes 2.5--2.8. UTF-8. BibTeX/biblatex.
+% A entrada mardani2025corrdiff tambem existe no arquivo das secoes 2.1--2.3.
+% Ao reunir os arquivos, mantenha apenas uma entrada com essa chave.
+% O estilo bibliografico determina automaticamente sufixos a/b.
+
+@article{gneiting2007calibration,
+  author = {Gneiting, Tilmann and Balabdaoui, Fadoua and Raftery, Adrian E.},
+  title = {Probabilistic forecasts, calibration and sharpness},
+  journal = {Journal of the Royal Statistical Society: Series B (Statistical Methodology)},
+  year = {2007},
+  volume = {69},
+  number = {2},
+  pages = {243--268},
+  doi = {10.1111/j.1467-9868.2007.00587.x}
+}
+
+
+@inproceedings{kendall2017uncertainties,
+  author = {Kendall, Alex and Gal, Yarin},
+  title = {What Uncertainties Do We Need in {Bayesian} Deep Learning for Computer Vision?},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume = {30},
+  year = {2017},
+  url = {https://papers.nips.cc/paper_files/paper/2017/hash/2650d6089a6d640c5e85b2b88265dc2b-Abstract.html}
+}
+
+@inproceedings{ho2020ddpm,
+  author = {Ho, Jonathan and Jain, Ajay and Abbeel, Pieter},
+  title = {Denoising Diffusion Probabilistic Models},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume = {33},
+  year = {2020},
+  url = {https://papers.neurips.cc/paper/2020/hash/4c5bcfec8584af0d967f1ab10179ca4b-Abstract.html}
+}
+
+@inproceedings{karras2022edm,
+  author = {Karras, Tero and Aittala, Miika and Aila, Timo and Laine, Samuli},
+  title = {Elucidating the Design Space of Diffusion-Based Generative Models},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume = {35},
+  year = {2022},
+  url = {https://proceedings.nips.cc/paper_files/paper/2022/hash/a98846e9d9cc01cfb87eb694d946ce6b-Abstract-Conference.html}
+}
+
+@article{mardani2025corrdiff,
+  author = {Mardani, Morteza and Brenowitz, Noah and Cohen, Yair and Pathak, Jaideep and Chen, Chieh-Yu and Liu, Cheng-Chin and Vahdat, Arash and Nabian, Mohammad Amin and Ge, Tao and Subramaniam, Akshay and Kashinath, Karthik and Kautz, Jan and Pritchard, Mike},
+  title = {Residual corrective diffusion modeling for km-scale atmospheric downscaling},
+  journal = {Communications Earth \& Environment},
+  year = {2025},
+  volume = {6},
+  eid = {124},
+  doi = {10.1038/s43247-025-02042-5}
+}
+
+@article{roberts2008fss,
+  author = {Roberts, Nigel M. and Lean, Humphrey W.},
+  title = {Scale-Selective Verification of Rainfall Accumulations from High-Resolution Forecasts of Convective Events},
+  journal = {Monthly Weather Review},
+  year = {2008},
+  volume = {136},
+  number = {1},
+  pages = {78--97},
+  doi = {10.1175/2007MWR2123.1}
+}
+
+@article{saito2015precisionrecall,
+  author = {Saito, Takaya and Rehmsmeier, Marc},
+  title = {The Precision-Recall Plot Is More Informative than the {ROC} Plot When Evaluating Binary Classifiers on Imbalanced Datasets},
+  journal = {PLOS ONE},
+  year = {2015},
+  volume = {10},
+  number = {3},
+  eid = {e0118432},
+  doi = {10.1371/journal.pone.0118432}
+}
+
+@article{roberts2017crossvalidation,
+  author = {Roberts, David R. and Bahn, Volker and Ciuti, Simone and Boyce, Mark S. and Elith, Jane and Guillera-Arroita, Gurutzeta and Hauenstein, Severin and Lahoz-Monfort, José J. and Schröder, Boris and Thuiller, Wilfried and Warton, David I. and Wintle, Brendan A. and Hartig, Florian and Dormann, Carsten F.},
+  title = {Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure},
+  journal = {Ecography},
+  year = {2017},
+  volume = {40},
+  number = {8},
+  pages = {913--929},
+  doi = {10.1111/ecog.02881}
+}
+
+@article{morenotorres2012shift,
+  author = {Moreno-Torres, José G. and Raeder, Troy and Alaiz-Rodríguez, Rocío and Chawla, Nitesh V. and Herrera, Francisco},
+  title = {A unifying view on dataset shift in classification},
+  journal = {Pattern Recognition},
+  year = {2012},
+  volume = {45},
+  number = {1},
+  pages = {521--530},
+  url = {https://www.sciencedirect.com/science/article/pii/S0031320311002901}
+}
+
+@misc{jwgfvr_verification,
+  author = {{Joint Working Group on Forecast Verification Research}},
+  title = {Forecast verification: methods, issues and {FAQ}},
+  url = {https://jwgfvr.github.io/forecastverification/},
+  urldate = {2026-11-05},
+  urlaccessdate = {5 nov. 2026}
+}
+
+
+% Bibliografia consolidada do texto-base do capitulo 3, secoes 3.1 a 3.8.
+% Conferida em 06/11/2026. Preprints identificados pelo tipo misc.
+% Leinonen et al.: ano do volume final (2021), embora o DOI contenha 2020.
+@book{maraun2018statistical,
+  author = {Maraun, Douglas and Widmann, Martin},
+  title = {Statistical Downscaling and Bias Correction for Climate Research},
+  publisher = {Cambridge University Press},
+  year = {2018},
+  doi = {10.1017/9781107588783}
+}
+
+@article{wilby2002sdsm,
+  author = {Wilby, R. L. and Dawson, C. W. and Barrow, E. M.},
+  title = {{SDSM} --- a decision support tool for the assessment of regional climate change impacts},
+  journal = {Environmental Modelling \& Software},
+  year = {2002},
+  volume = {17},
+  number = {2},
+  pages = {145--157},
+  doi = {10.1016/S1364-8152(01)00060-3}
+}
+
+@article{pulkkinen2019pysteps,
+  author = {Pulkkinen, Seppo and Nerini, Daniele and P{\'e}rez Hortal, Andr{\'e}s A. and Velasco-Forero, Carlos and Seed, Alan and Germann, Urs and Foresti, Loris},
+  title = {{Pysteps}: an open-source {Python} library for probabilistic precipitation nowcasting (v1.0)},
+  journal = {Geoscientific Model Development},
+  year = {2019},
+  volume = {12},
+  number = {10},
+  pages = {4185--4219},
+  doi = {10.5194/gmd-12-4185-2019}
+}
+
+@article{ayzel2020rainnet,
+  author = {Ayzel, Georgy and Scheffer, Tobias and Heistermann, Maik},
+  title = {{RainNet} v1.0: a convolutional neural network for radar-based precipitation nowcasting},
+  journal = {Geoscientific Model Development},
+  year = {2020},
+  volume = {13},
+  pages = {2631--2644},
+  doi = {10.5194/gmd-13-2631-2020}
+}
+
+@article{ravuri2021skilful,
+  author = {Ravuri, Suman and Lenc, Karel and Willson, Matthew and Kangin, Dmitry and Lam, Remi and Mirowski, Piotr and Fitzsimons, Megan and Athanassiadou, Maria and Kashem, Sheleem and Madge, Sam and Prudden, Rachel and Mandhane, Amol and Clark, Aidan and Brock, Andrew and Simonyan, Karen and Hadsell, Raia and Robinson, Niall and Clancy, Ellen and Arribas, Alberto and Mohamed, Shakir},
+  title = {Skilful precipitation nowcasting using deep generative models of radar},
+  journal = {Nature},
+  year = {2021},
+  volume = {597},
+  pages = {672--677},
+  doi = {10.1038/s41586-021-03854-z}
+}
+
+@article{zhang2023nowcastnet,
+  author = {Zhang, Yuchen and Long, Mingsheng and Chen, Kaiyuan and Xing, Lanxiang and Jin, Ronghua and Jordan, Michael I. and Wang, Jianmin},
+  title = {Skilful nowcasting of extreme precipitation with {NowcastNet}},
+  journal = {Nature},
+  year = {2023},
+  volume = {619},
+  pages = {526--532},
+  doi = {10.1038/s41586-023-06184-4}
+}
+
+
+@misc{leinonen2023latent,
+  author = {Leinonen, Jussi and Hamann, Ulrich and Nerini, Daniele and Germann, Urs and Franch, Gabriele},
+  title = {Latent diffusion models for generative precipitation nowcasting with accurate uncertainty quantification},
+  year = {2023},
+  eprint = {2304.12891},
+  archivePrefix = {arXiv},
+  primaryClass = {physics.ao-ph},
+  doi = {10.48550/arXiv.2304.12891},
+  note = {Preprint},
+  url = {https://arxiv.org/abs/2304.12891}
+}
+
+@article{tomasi2025downscaling,
+  author = {Tomasi, Elena and Franch, Gabriele and Cristoforetti, Marco},
+  title = {Can {AI} be enabled to perform dynamical downscaling? A latent diffusion model to mimic kilometer-scale {COSMO5.0\_CLM9} simulations},
+  journal = {Geoscientific Model Development},
+  year = {2025},
+  volume = {18},
+  pages = {2051--2078},
+  doi = {10.5194/gmd-18-2051-2025}
+}
+
+
+
+@misc{pathak2022fourcastnet,
+  author = {Pathak, Jaideep and Subramanian, Shashank and Harrington, Peter and Raja, Sanjeev and Chattopadhyay, Ashesh and Mardani, Morteza and Kurth, Thorsten and Hall, David and Li, Zongyi and Azizzadenesheli, Kamyar and Hassanzadeh, Pedram and Kashinath, Karthik and Anandkumar, Animashree},
+  title = {{FourCastNet}: A Global Data-driven High-resolution Weather Model using Adaptive Fourier Neural Operators},
+  year = {2022},
+  eprint = {2202.11214},
+  archivePrefix = {arXiv},
+  primaryClass = {physics.ao-ph},
+  doi = {10.48550/arXiv.2202.11214},
+  note = {Preprint},
+  url = {https://arxiv.org/abs/2202.11214}
+}
+
+
+@inproceedings{vandal2017deepsd,
+  author = {Vandal, Thomas and Kodra, Evan and Ganguly, Sangram and Michaelis, Andrew and Nemani, Ramakrishna and Ganguly, Auroop R.},
+  title = {{DeepSD}: Generating High Resolution Climate Change Projections through Single Image Super-Resolution},
+  booktitle = {Proceedings of the 23rd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining},
+  publisher = {Association for Computing Machinery},
+  year = {2017},
+  pages = {1663--1672},
+  doi = {10.1145/3097983.3098004}
+}
+
+@article{leinonen2021stochastic,
+  author = {Leinonen, Jussi and Nerini, Daniele and Berne, Alexis},
+  title = {Stochastic Super-Resolution for Downscaling Time-Evolving Atmospheric Fields With a Generative Adversarial Network},
+  journal = {IEEE Transactions on Geoscience and Remote Sensing},
+  year = {2021},
+  volume = {59},
+  number = {9},
+  pages = {7211--7223},
+  doi = {10.1109/TGRS.2020.3032790}
+}
+
+@article{harris2022generative,
+  author = {Harris, Lucy and McRae, Andrew T. T. and Chantry, Matthew and Dueben, Peter D. and Palmer, Tim N.},
+  title = {A Generative Deep Learning Approach to Stochastic Downscaling of Precipitation Forecasts},
+  journal = {Journal of Advances in Modeling Earth Systems},
+  year = {2022},
+  volume = {14},
+  number = {10},
+  pages = {e2022MS003120},
+  doi = {10.1029/2022MS003120}
+}
+
+@book{fabry2015radar,
+  author = {Fabry, Fr{\'e}d{\'e}ric},
+  title = {Radar Meteorology: Principles and Practice},
+  publisher = {Cambridge University Press},
+  year = {2015},
+  doi = {10.1017/CBO9781107707405}
+}
+
+@article{roberts2017cross,
+  author = {Roberts, David R. and Bahn, Volker and Ciuti, Simone and Boyce, Mark S. and Elith, Jane and Guillera-Arroita, Gurutzeta and Hauenstein, Severin and Lahoz-Monfort, Jos{\'e} J. and Schr{\"o}der, Boris and Thuiller, Wilfried and Warton, David I. and Wintle, Brendan A. and Hartig, Florian and Dormann, Carsten F.},
+  title = {Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure},
+  journal = {Ecography},
+  year = {2017},
+  volume = {40},
+  number = {8},
+  pages = {913--929},
+  doi = {10.1111/ecog.02881}
+}
+
+%Referências do capítulo 4:
+@article{hersbach2020era5,
+  author = {Hersbach, Hans and Bell, Bill and Berrisford, Paul and Hirahara, Shoji and Horányi, András and Muñoz-Sabater, Joaquín and Nicolas, Julien and Peubey, Carole and Radu, Raluca and Schepers, Dinand and others},
+  title = {The {ERA5} global reanalysis},
+  journal = {Quarterly Journal of the Royal Meteorological Society},
+  year = {2020}, volume = {146}, number = {730}, pages = {1999--2049},
+  doi = {10.1002/qj.3803}
+}
+@misc{cds_era5_single,
+  author = {{Copernicus Climate Change Service}},
+  title = {{ERA5} hourly data on single levels from 1940 to present},
+  year = {2018}, doi = {10.24381/cds.adbb2d47},
+  url = {https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels},
+  urldate = {2026-11-06}, note = {Climate Data Store. Produto consultado para a descrição da fonte.}
+}
+@misc{cds_era5_pressure,
+  author = {{Copernicus Climate Change Service}},
+  title = {{ERA5} hourly data on pressure levels from 1940 to present},
+  year = {2018}, doi = {10.24381/cds.bd0915c6},
+  url = {https://cds.climate.copernicus.eu/datasets/reanalysis-era5-pressure-levels},
+  urldate = {2026-11-06}, note = {Climate Data Store. Produto consultado para a descrição da fonte.}
+}
+@misc{proj_aeqd,
+  year = {s.d.},
+  author = {{PROJ contributors}}, title = {Azimuthal Equidistant},
+  url = {https://proj.org/en/stable/operations/projections/aeqd.html},
+  urldate = {2026-11-06}, note = {Documentação técnica da projeção. A geometria específica do estudo é definida pelo contrato interno.}
+}
+@misc{scipy_regulargrid,
+  year = {s.d.},
+  author = {{SciPy developers}}, title = {{RegularGridInterpolator}},
+  url = {https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.RegularGridInterpolator.html},
+  urldate = {2026-11-06}, note = {Documentação técnica da interpolação em grade retilínea.}
+}
+@misc{iana_tz,
+  year = {s.d.},
+  author = {{Internet Assigned Numbers Authority}}, title = {Time Zone Database},
+  url = {https://www.iana.org/time-zones}, urldate = {2026-11-06},
+  note = {Base de regras históricas de horário civil. A versão efetivamente instalada deve acompanhar o ambiente de execução.}
+}
+@misc{zarr_v2,
+  year = {s.d.},
+  author = {{Zarr developers}}, title = {{Zarr} Storage Specification Version 2},
+  url = {https://zarr-specs.readthedocs.io/en/latest/v2/v2.0.html},
+  urldate = {2026-11-06}, note = {Especificação do formato utilizado pelo builder de referência.}
+}
+@misc{alertario_comunicacao2026,
+  author = {{Sistema Alerta Rio}},
+  title = {Esclarecimentos sobre transparência, legenda e disponibilidade das imagens do radar Sumaré},
+  year = {2026},
+  howpublished = {Comunicação do produtor retransmitida pelo pesquisador em novembro de 2026},
+  note = {Registro interno producer\_evidence.json, versão alertario-communication-2026-11-04-v1, no pacote corrdiff\_policy\_14n. Comunicação pessoal, sem publicação técnica pública.}
+}
+@misc{projeto14n2026,
+  author = {Gonçalves dos Santos, Vinicius},
+  title = {Política de validade do produto radar e suporte espacial: artefatos da etapa 14n},
+  year = {2026}, howpublished = {Documentação interna do projeto de dissertação},
+  note = {Pacote corrdiff\_policy\_14n.zip, README.md e producer\_evidence.json. Material de trabalho de novembro de 2026.}
+}
+@misc{projeto14o2026,
+  author = {Gonçalves dos Santos, Vinicius},
+  title = {Contrato espacial e numérico do dataset de referência},
+  year = {2026}, howpublished = {Documentação interna do projeto de dissertação},
+  note = {Pacote corrdiff\_contract\_14o.zip. Versão 14o-spatial-numeric-contract-v2, revisão com passo 8. O contrato temporal posterior é definido pela etapa 14p.}
+}
+@misc{projeto14p2026,
+  author = {Gonçalves dos Santos, Vinicius},
+  title = {Política do produtor e comparação de estratégias de pareamento temporal},
+  year = {2026}, howpublished = {Documentação interna do projeto de dissertação},
+  note = {Pacote corrdiff\_temporal\_14p.zip, README.md e implementação de análise e congelamento. Novembro de 2026.}
+}
+@misc{projeto_zarr2026,
+  author = {Gonçalves dos Santos, Vinicius},
+  title = {Construção do {Zarr} de referência sob os contratos espacial e temporal},
+  year = {2026}, howpublished = {Código e documentação interna do projeto de dissertação},
+  note = {Pacote corrdiff\_reference\_zarr.zip, versão reference-zarr-v1. README\_ZARR\_REFERENCIA.md, VALIDACAO\_ZARR\_REFERENCIA.md e módulos contract\_*.py. Base informada 24b93eaf6d2c24369ce85023ae96bb3f8043a5be.}
+}
+@misc{projeto_auditoria14m2026,
+  author = {Gonçalves dos Santos, Vinicius},
+  title = {Consolidação do inventário integral de imagens {PNG} do radar Sumaré},
+  year = {2026}, howpublished = {Registro de trabalho da pesquisa, chat Implementar fase 18},
+  note = {Contagens da auditoria 14m relatadas em 6 de novembro de 2026 e recuperadas do histórico. O resumo bruto e as tabelas finais não acompanharam os pacotes consultados para esta redação.}
+}
+@misc{projeto_decisao14p2026,
+  author = {Gonçalves dos Santos, Vinicius},
+  title = {Registro da escolha de pareamento temporal com tolerância de dois minutos},
+  year = {2026}, howpublished = {Registro de trabalho da pesquisa, chat Implementar fase 18},
+  note = {Decisão e ganho marginal de 405 horários de treino para a janela de cinco minutos, relatados em 6 de novembro de 2026 e recuperados do histórico. Totais do manifesto de dois minutos também documentados no README do Zarr de referência.}
+}
+
+@misc{projeto_integridade2026,
+  author = {Gonçalves dos Santos, Vinicius},
+  title = {Auditoria integral do dataset de referência: resultado reference-integrity-v2},
+  year = {2026},
+  howpublished = {Relatório de execução compartilhado pelo pesquisador no chat Implementar fase 18},
+  note = {Resultado recuperado da mensagem de 8 de novembro de 2026. Complete e integrity\_passed verdadeiros, código de saída zero. Escopo relatado de 99.098 horas e 75.682 conteúdos. JSON bruto integral não materializado nesta revisão editorial.}
+}
+@misc{projeto_leitor2026,
+  author = {Gonçalves dos Santos, Vinicius},
+  title = {Verificação amostral do leitor compartilhado no dataset real},
+  year = {2026},
+  howpublished = {Relatório shared-reference-reader-v1 compartilhado pelo pesquisador no chat Implementar fase 18},
+  note = {Resultado recuperado da mensagem de 8 de novembro de 2026. Reader\_check\_passed verdadeiro. Escopo de três horas por partição e todos os patches dessas horas. JSON bruto integral não materializado nesta revisão editorial.}
+}
+
+@misc{projeto_fase0_2026,
+  author       = {Gonçalves dos Santos, Vinicius},
+  title        = {Resultados da fase 0 do dataset de referência
+                  {ERA5--Radar Sumaré}: varredura tensorial integral
+                  e conferência da normalização},
+  year         = {2026},
+  howpublished = {Registro técnico interno do projeto},
+  note         = {Resultados relatados em 9 de novembro de 2026
+                  na conversa ``Implementar fase 18''.
+                  Abrangência de 99.098 horários, com varredura
+                  tensorial completa e reprodução das estatísticas
+                  de normalização dos 12 canais.}
+}
+
+@misc{projeto_fase15_2026,
+  author       = {Gonçalves dos Santos, Vinicius},
+  title        = {Resultados da fase 15 do dataset de referência
+                  {ERA5--Radar Sumaré}: verificação das partições
+                  temporais e das identidades das amostras},
+  year         = {2026},
+  howpublished = {Registro técnico interno do projeto},
+  note         = {Resultados relatados em 9 de novembro de 2026
+                  na conversa ``Implementar fase 18''.
+                  Abrangência de 99.098 horários e confirmação
+                  de 48 patches por horário.
+                  Verificação realizada sem leitura dos valores
+                  dos alvos.}
+}
+
+@article{mardani2025,
+ author={Mardani, Morteza and Brenowitz, Noah and Cohen, Yair and Pathak, Jaideep and Chen, Chieh-Yu and Liu, Cheng-Chin and Vahdat, Arash and Nabian, Mohammad Amin and Ge, Tao and Subramaniam, Akshay and Kashinath, Karthik and Kautz, Jan and Pritchard, Mike},
+ title={Residual corrective diffusion modeling for km-scale atmospheric downscaling},
+ journal={Communications Earth \& Environment}, year={2025}, volume={6}, number={1}, pages={124}, doi={10.1038/s43247-025-02042-5}
+}
+@inproceedings{karras2022,
+ author={Karras, Tero and Aittala, Miika and Aila, Timo and Laine, Samuli},
+ title={Elucidating the Design Space of Diffusion-Based Generative Models},
+ booktitle={Advances in Neural Information Processing Systems}, volume={35}, year={2022},
+ url={https://papers.nips.cc/paper/2022/hash/a98846e9d9cc01cfb87eb694d946ce6b-Abstract-Conference.html}
+}
+@article{roberts2017,
+ author={Roberts, David R. and Bahn, Volker and Ciuti, Simone and Boyce, Mark S. and Elith, Jane and Guillera-Arroita, Gurutzeta and Hauenstein, Severin and Lahoz-Monfort, José J. and Schröder, Boris and Thuiller, Wilfried and Warton, David I. and Wintle, Brendan A. and Hartig, Florian and Dormann, Carsten F.},
+ title={Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure},
+ journal={Ecography}, year={2017}, volume={40}, number={8}, pages={913--929}, doi={10.1111/ecog.02881}
+}
+@article{robertslean2008,
+ author={Roberts, Nigel M. and Lean, Humphrey W.},
+ title={Scale-Selective Verification of Rainfall Accumulations from High-Resolution Forecasts of Convective Events},
+ journal={Monthly Weather Review}, year={2008}, volume={136}, number={1}, pages={78--97}, doi={10.1175/2007MWR2123.1}
+}
+@article{gneiting2007,
+ author={Gneiting, Tilmann and Raftery, Adrian E.},
+ title={Strictly Proper Scoring Rules, Prediction, and Estimation},
+ journal={Journal of the American Statistical Association}, year={2007}, volume={102}, number={477}, pages={359--378}, doi={10.1198/016214506000001437}
+}
+@misc{rionowcast2026metodo,
+ author={{AILAB-CEFET-RJ}}, title={rionowcastdf: contratos, adaptador de referência e evidências do desenho experimental},
+ year={2026}, url={https://github.com/AILAB-CEFET-RJ/rionowcastdf/tree/916f59adaac7d20a3009280ad76a56d45512101d},
+ note={Commit 916f59adaac7d20a3009280ad76a56d45512101d; branch chore/reorganizar-estrutura. Consulta em 10 nov. 2026}
+}
+@misc{perdas2026referencia,
+ author={{Projeto ERA5--Radar Sumaré}}, title={Passo 2: perdas e fluxo de máscara para o contrato de referência}, year={2026},
+ howpublished={Artefato técnico masked\_losses\_step2.zip},
+ note={Registro técnico histórico do passo 2; a integração com as classes PhysicsNeMo foi verificada na Fase 18}
+}
+@misc{ambiente2026referencia,
+ author={{Projeto ERA5--Radar Sumaré}}, title={Passo 3: preparação reproduzível e auditoria da máquina}, year={2026},
+ howpublished={Artefato técnico environment\_step3.zip},
+ note={Registro histórico de preparação; o bundle e a execução do doctor foram validados na Fase 18}
+}
+
+@misc{fase182026relatorio,
+  author={{Projeto RioNowCastDF}},
+  title={Fase 18: relatório técnico de integração e validação funcional do CorrDiff},
+  year={2026},
+  note={Relatório técnico interno de 12 nov. 2026, com evidências de ambiente, quatro smokes C00/C07 e dois ensaios de geração reportados}
+}
+
+@misc{rionowcast2026,
+  author = {{AILAB-CEFET-RJ}},
+  title = {RioNowcastDF: evidências das fases de diagnóstico do conjunto de referência ERA5--Radar},
+  year = {2026},
+  url = {https://github.com/AILAB-CEFET-RJ/rionowcastdf/tree/67da7bb0f6b6928dd9e00e5beec96e6c5e62dabe/exports/capitulo5_evidencias_v1},
+  note = {Versão reference-phases-v1. Commit 67da7bb0f6b6928dd9e00e5beec96e6c5e62dabe. Consulta em 10 nov. 2026}
+}
+@book{wilks2019,
+  author = {Wilks, Daniel S.},
+  title = {Statistical Methods in the Atmospheric Sciences},
+  edition = {4},
+  publisher = {Elsevier},
+  year = {2019},
+  isbn = {9780128158234}
+}
+@article{rubin1976,
+  author = {Rubin, Donald B.},
+  title = {Inference and Missing Data},
+  journal = {Biometrika},
+  year = {1976},
+  volume = {63},
+  number = {3},
+  pages = {581--592},
+  doi = {10.1093/biomet/63.3.581}
+}
+@article{austin2009,
+  author = {Austin, Peter C.},
+  title = {Balance diagnostics for comparing the distribution of baseline covariates between treatment groups in propensity-score matched samples},
+  journal = {Statistics in Medicine},
+  year = {2009},
+  volume = {28},
+  number = {25},
+  pages = {3083--3107},
+  doi = {10.1002/sim.3697}
+}
+@article{kunsch1989,
+  author = {K{\"u}nsch, Hans R.},
+  title = {The Jackknife and the Bootstrap for General Stationary Observations},
+  journal = {The Annals of Statistics},
+  year = {1989},
+  volume = {17},
+  number = {3},
+  pages = {1217--1241},
+  doi = {10.1214/aos/1176347265}
+}
+@book{cressie1993,
+  author = {Cressie, Noel A. C.},
+  title = {Statistics for Spatial Data},
+  edition = {Revised},
+  publisher = {John Wiley \& Sons},
+  year = {1993},
+  doi = {10.1002/9781119115151}
+}
+@article{jolliffe2016,
+  author = {Jolliffe, Ian T. and Cadima, Jorge},
+  title = {Principal component analysis: a review and recent developments},
+  journal = {Philosophical Transactions of the Royal Society A},
+  year = {2016},
+  volume = {374},
+  number = {2065},
+  pages = {20150202},
+  doi = {10.1098/rsta.2015.0202}
+}
+@article{moreno2012,
+  author = {Moreno-Torres, Jose G. and Raeder, Troy and Alaiz-Rodr{\'i}guez, Roc{\'i}o and Chawla, Nitesh V. and Herrera, Francisco},
+  title = {A unifying view on dataset shift in classification},
+  journal = {Pattern Recognition},
+  year = {2012},
+  volume = {45},
+  number = {1},
+  pages = {521--530},
+  doi = {10.1016/j.patcog.2011.06.019}
+}
+@article{saito2015,
+  author = {Saito, Takaya and Rehmsmeier, Marc},
+  title = {The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets},
+  journal = {PLOS ONE},
+  year = {2015},
+  volume = {10},
+  number = {3},
+  pages = {e0118432},
+  doi = {10.1371/journal.pone.0118432}
+}
+@article{wilks2016,
+  author = {Wilks, Daniel S.},
+  title = {{The Stippling Shows Statistically Significant Grid Points}: How Research Results are Routinely Overstated and Overinterpreted, and What to Do about It},
+  journal = {Bulletin of the American Meteorological Society},
+  year = {2016},
+  volume = {97},
+  number = {12},
+  pages = {2263--2273},
+  doi = {10.1175/BAMS-D-15-00267.1}
+}
+
+
+referencias cap 6
+@article{mardani2025,
+ author={Mardani, Morteza and Brenowitz, Noah and Cohen, Yair and Pathak, Jaideep and Chen, Chieh-Yu and Liu, Cheng-Chin and Vahdat, Arash and Nabian, Mohammad Amin and Ge, Tao and Subramaniam, Akshay and Kashinath, Karthik and Kautz, Jan and Pritchard, Mike},
+ title={Residual corrective diffusion modeling for km-scale atmospheric downscaling},
+ journal={Communications Earth \& Environment}, year={2025}, volume={6}, number={1}, pages={124}, doi={10.1038/s43247-025-02042-5}
+}
+@inproceedings{karras2022,
+ author={Karras, Tero and Aittala, Miika and Aila, Timo and Laine, Samuli},
+ title={Elucidating the Design Space of Diffusion-Based Generative Models},
+ booktitle={Advances in Neural Information Processing Systems}, volume={35}, year={2022},
+ url={https://papers.nips.cc/paper/2022/hash/a98846e9d9cc01cfb87eb694d946ce6b-Abstract-Conference.html}
+}
+@article{roberts2017,
+ author={Roberts, David R. and Bahn, Volker and Ciuti, Simone and Boyce, Mark S. and Elith, Jane and Guillera-Arroita, Gurutzeta and Hauenstein, Severin and Lahoz-Monfort, José J. and Schröder, Boris and Thuiller, Wilfried and Warton, David I. and Wintle, Brendan A. and Hartig, Florian and Dormann, Carsten F.},
+ title={Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure},
+ journal={Ecography}, year={2017}, volume={40}, number={8}, pages={913--929}, doi={10.1111/ecog.02881}
+}
+@article{robertslean2008,
+ author={Roberts, Nigel M. and Lean, Humphrey W.},
+ title={Scale-Selective Verification of Rainfall Accumulations from High-Resolution Forecasts of Convective Events},
+ journal={Monthly Weather Review}, year={2008}, volume={136}, number={1}, pages={78--97}, doi={10.1175/2007MWR2123.1}
+}
+@article{gneiting2007,
+ author={Gneiting, Tilmann and Raftery, Adrian E.},
+ title={Strictly Proper Scoring Rules, Prediction, and Estimation},
+ journal={Journal of the American Statistical Association}, year={2007}, volume={102}, number={477}, pages={359--378}, doi={10.1198/016214506000001437}
+}
+@misc{rionowcast2026metodo,
+ author={{AILAB-CEFET-RJ}}, title={rionowcastdf: contratos, adaptador de referência e evidências do desenho experimental},
+ year={2026}, url={https://github.com/AILAB-CEFET-RJ/rionowcastdf/tree/916f59adaac7d20a3009280ad76a56d45512101d},
+ note={Commit 916f59adaac7d20a3009280ad76a56d45512101d; branch chore/reorganizar-estrutura. Consulta em 10 nov. 2026}
+}
+@misc{perdas2026referencia,
+ author={{Projeto ERA5--Radar Sumaré}}, title={Passo 2: perdas e fluxo de máscara para o contrato de referência}, year={2026},
+ howpublished={Artefato técnico masked\_losses\_step2.zip},
+ note={Registro técnico histórico do passo 2; a integração com as classes PhysicsNeMo foi verificada na Fase 18}
+}
+@misc{ambiente2026referencia,
+ author={{Projeto ERA5--Radar Sumaré}}, title={Passo 3: preparação reproduzível e auditoria da máquina}, year={2026},
+ howpublished={Artefato técnico environment\_step3.zip},
+ note={Registro histórico de preparação; o bundle e a execução do doctor foram validados na Fase 18}
+}
+\n@misc{fase182026relatorio,
+  author={{Projeto RioNowCastDF}},
+  title={Fase 18: relatório técnico de integração e validação funcional do CorrDiff},
+  year={2026},
+  note={Relatório técnico interno de 12 nov. 2026, com evidências de ambiente, quatro smokes C00/C07 e dois ensaios de geração reportados}
+}\n

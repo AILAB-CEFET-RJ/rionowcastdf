@@ -1,0 +1,20 @@
+% Versão vetorial editável. Sem ambiente figure, legenda ou label.
+\begingroup\hyphenpenalty=10000\exhyphenpenalty=10000
+\definecolor{dBlue}{HTML}{24618A}
+\definecolor{dGreen}{HTML}{287D70}
+\definecolor{dGold}{HTML}{AA7526}
+\definecolor{dPurple}{HTML}{76528E}
+\begin{tikzpicture}[font=\small,>=Stealth,
+box/.style={draw,rounded corners=2pt,line width=.7pt,align=center,inner sep=6pt},
+arr/.style={->,line width=.8pt,draw=black!65},
+note/.style={align=center,font=\footnotesize,text=black!75}]
+\draw[arr] (-2.2,2)--(12,2) node[right]{Tempo};\node[box,draw=dBlue,fill=dBlue!6,text width=3.7cm,minimum height=2.4cm] (b0) at (0.0,0) {\textbf{Treinamento}\\[4pt]Episódio 1 \quad Episódio 2\\[8pt]Observações e patches vinculados};
+\node[box,draw=dGreen,fill=dGreen!6,text width=3.7cm,minimum height=2.4cm] (b1) at (4.8,0) {\textbf{Validação}\\[4pt]Episódio 1 \quad Episódio 2\\[8pt]Observações e patches vinculados};
+\node[box,draw=dGold,fill=dGold!6,text width=3.7cm,minimum height=2.4cm] (b2) at (9.6,0) {\textbf{Teste}\\[4pt]Episódio 1 \quad Episódio 2\\[8pt]Observações e patches vinculados};
+\node[box,draw=dBlue,fill=dBlue!6,text width=3.7cm,minimum height=1.6cm] (n) at (0,-3.3) {\textbf{Estimar normalização}\\[4pt]Somente no treinamento};
+\node[box,draw=dGreen,fill=dGreen!6,text width=8cm,minimum height=1.6cm] (a) at (7.2,-3.3) {\textbf{Aplicar os mesmos parâmetros}\\[4pt]Treinamento, validação e teste};
+\draw[arr] (b0) -- (n);
+\draw[arr] (n) -- (a);
+\node[note,text width=13cm] at (4.8,-5) {A separação temporal mantém observações e patches do mesmo episódio vinculados à sua partição.};
+\end{tikzpicture}
+\endgroup

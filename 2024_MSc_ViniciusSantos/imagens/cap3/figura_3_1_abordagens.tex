@@ -1,0 +1,24 @@
+% Versão vetorial editável. Sem ambiente figure, legenda ou label.
+\begingroup\hyphenpenalty=10000\exhyphenpenalty=10000
+\definecolor{dBlue}{HTML}{24618A}
+\definecolor{dGreen}{HTML}{287D70}
+\definecolor{dGold}{HTML}{AA7526}
+\definecolor{dPurple}{HTML}{76528E}
+\begin{tikzpicture}[font=\small,>=Stealth,
+box/.style={draw,rounded corners=2pt,line width=.7pt,align=center,inner sep=6pt},
+arr/.style={->,line width=.8pt,draw=black!65},
+note/.style={align=center,font=\footnotesize,text=black!75}]
+\node[box,draw=dBlue,fill=dBlue!6,text width=4cm,minimum height=1.5cm] (a0) at (0,0.0) {\textbf{Downscaling dinâmico}};
+\node[box,draw=dGreen,fill=dGreen!6,text width=8cm,minimum height=1.5cm] (b0) at (7.5,0.0) {\textbf{Integração de modelos regionais}\\[4pt]Equações atmosféricas e características do domínio};
+\draw[arr] (a0) -- (b0);
+\node[box,draw=dBlue,fill=dBlue!6,text width=4cm,minimum height=1.5cm] (a1) at (0,-2.2) {\textbf{Downscaling estatístico}};
+\node[box,draw=dGreen,fill=dGreen!6,text width=8cm,minimum height=1.5cm] (b1) at (7.5,-2.2) {\textbf{Relações empíricas condicionais}\\[4pt]Regressões, análogos e geração de tempo; SDSM};
+\draw[arr] (a1) -- (b1);
+\node[box,draw=dBlue,fill=dBlue!6,text width=4cm,minimum height=1.5cm] (a2) at (0,-4.4) {\textbf{Deep learning determinístico}};
+\node[box,draw=dGreen,fill=dGreen!6,text width=8cm,minimum height=1.5cm] (b2) at (7.5,-4.4) {\textbf{Refinamento espacial aprendido}\\[4pt]Redes convolucionais e super-resolução; DeepSD};
+\draw[arr] (a2) -- (b2);
+\node[box,draw=dBlue,fill=dBlue!6,text width=4cm,minimum height=1.5cm] (a3) at (0,-6.6000000000000005) {\textbf{Deep learning generativo}};
+\node[box,draw=dGreen,fill=dGreen!6,text width=8cm,minimum height=1.5cm] (b3) at (7.5,-6.6000000000000005) {\textbf{Distribuição de campos condicionais}\\[4pt]Redes adversariais e modelos de difusão};
+\draw[arr] (a3) -- (b3);
+\end{tikzpicture}
+\endgroup

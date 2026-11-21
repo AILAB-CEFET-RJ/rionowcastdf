@@ -1,0 +1,89 @@
+\documentclass[11pt]{ppcic} 
+\usepackage[brazil]{babel} 
+\usepackage[T1]{fontenc}
+\usepackage[pt-BR]{datetime2}
+\usepackage{enumerate}
+\usepackage{amsthm}
+\usepackage[utf8]{inputenc}
+\usepackage{ragged2e} \justifying
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\definecolor{fluxTexto}{HTML}{203449}
+\definecolor{fluxAzul}{HTML}{22698E}
+\definecolor{fluxVerde}{HTML}{1F786E}
+\definecolor{fluxRoxo}{HTML}{765293}
+\definecolor{fluxOcre}{HTML}{9E7833}
+\definecolor{fluxCinza}{HTML}{4C6073}
+
+%\bibliographystyle{apalike}
+\bibliographystyle{abntex2-num}
+
+\DTMlangsetup{showdayofmonth=false}
+
+\newtheorem{lemma}{Lema}
+\newtheorem{corollary}{Corolário}
+
+\newcommand{\warn}[1]{{\color{red} {#1}}}
+\newcommand{\warnadv}[2]{
+{\color{red} {#1}} {\color{blue} \begin{quote}\emph{\small{{#2}}}\end{quote}}}
+
+\newcommand{\field}[1]{{\sc {#1}}}
+ 
+\graphicspath{{./figures/}}
+
+\newcommand\dtitle{Downscaling generativo com modelos de difusão: geração de campos do radar Sumaré condicionada à reanálise ERA5}
+
+\newcommand\dauthor{Vinicius Gonçalves dos Santos}
+\newcommand\dadvisor{Prof. Eduardo Bezerra da Silva, D.Sc.}
+\newcommand\djury{
+	\HRule \\ Presidente, Prof. nome orientador, D.Sc. (orientador) \\[0.8cm]
+	\HRule \\ nome coorientador, D.Sc. (coorientador)\\[0.8cm]
+	\HRule \\ Membro 1, D.Sc. \\[0.8cm]
+	\HRule \\ Membro 2, D.Sc. \\[2.5cm]
+}
+
+\makeglossaries
+
+\newacronym{PF}{PF}{Padrões Frequentes}
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}%
+  \setlength{\parskip}{0pt}%
+}
+
+\begin{document}
+
+\input{cap0-preambulo.tex}
+
+\pagenumbering{arabic}
+\justifying
+
+\input{cap1-intro.tex}
+
+\input{cap2-referencial.tex}
+
+\input{cap3-trab-relac.tex}
+
+\input{cap4-dataset.tex}
+
+\input{cap5-diagnostico.tex}
+
+\input{cap6-metodologia.tex}
+
+\input{cap7-resultados.tex}
+
+\input{cap8-conclusao.tex}
+
+\newcommand{\Extrachap}[1]{\chapter*{#1}\markboth{#1}{#1}%
+\addcontentsline{toc}{chapter}{#1}}
+
+\Extrachap{Referências}
+
+\renewcommand{\bibsection}{}
+\renewcommand{\bibname}{}
+\bibliography{references}
+
+\label{lastpage}
+\end{document}

@@ -1,0 +1,25 @@
+% Versão vetorial editável. Sem ambiente figure, legenda ou label.
+\begingroup\hyphenpenalty=10000\exhyphenpenalty=10000
+\definecolor{dBlue}{HTML}{24618A}
+\definecolor{dGreen}{HTML}{287D70}
+\definecolor{dGold}{HTML}{AA7526}
+\definecolor{dPurple}{HTML}{76528E}
+\begin{tikzpicture}[font=\small,>=Stealth,
+box/.style={draw,rounded corners=2pt,line width=.7pt,align=center,inner sep=6pt},
+arr/.style={->,line width=.8pt,draw=black!65},
+note/.style={align=center,font=\footnotesize,text=black!75}]
+\node[box,draw=dBlue,fill=dBlue!6,text width=3.8cm,minimum height=1.8cm] (t0) at (0,0) {\textbf{Downscaling aprendido}\\[4pt]Relações entre escalas e condicionamento};
+\node[box,draw=dBlue,fill=dBlue!6,text width=3.8cm,minimum height=1.8cm] (t1) at (5,0) {\textbf{Modelagem generativa}\\[4pt]Múltiplas realizações e avaliação probabilística};
+\node[box,draw=dBlue,fill=dBlue!6,text width=3.8cm,minimum height=1.8cm] (t2) at (10,0) {\textbf{CorrDiff}\\[4pt]Regressão e difusão residual};
+\node[box,draw=dPurple,fill=dPurple!6,text width=12.8cm,minimum height=1.8cm] (m) at (5,-3.2) {\textbf{Investigação ERA5--Sumaré}\\[4pt]Variáveis atmosféricas e refletividade observada\\Comparação entre regressão e regressão + difusão};
+\node[box,draw=dGreen,fill=dGreen!6,text width=3.8cm,minimum height=1.8cm] (b0) at (0,-6.4) {\textbf{Dados rastreáveis}\\[4pt]Produto radar, pareamento e critérios de validade};
+\draw[arr] (t0.south) -- (m.north);
+\draw[arr] (m.south) -- (b0.north);
+\node[box,draw=dGreen,fill=dGreen!6,text width=3.8cm,minimum height=1.8cm] (b1) at (5,-6.4) {\textbf{Avaliação dos campos}\\[4pt]Intensidade, estrutura e variabilidade};
+\draw[arr] (t1.south) -- (m.north);
+\draw[arr] (m.south) -- (b1.north);
+\node[box,draw=dGreen,fill=dGreen!6,text width=3.8cm,minimum height=1.8cm] (b2) at (10,-6.4) {\textbf{Condicionamento}\\[4pt]Contribuição dos canais conforme os experimentos};
+\draw[arr] (t2.south) -- (m.north);
+\draw[arr] (m.south) -- (b2.north);
+\end{tikzpicture}
+\endgroup

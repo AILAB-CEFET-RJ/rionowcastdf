@@ -1,0 +1,35 @@
+% Versão vetorial editável. Sem ambiente figure, legenda ou label.
+\begingroup\hyphenpenalty=10000\exhyphenpenalty=10000
+\definecolor{dBlue}{HTML}{24618A}
+\definecolor{dGreen}{HTML}{287D70}
+\definecolor{dGold}{HTML}{AA7526}
+\definecolor{dPurple}{HTML}{76528E}
+\begin{tikzpicture}[font=\small,>=Stealth,
+box/.style={draw,rounded corners=2pt,line width=.7pt,align=center,inner sep=6pt},
+arr/.style={->,line width=.8pt,draw=black!65},
+note/.style={align=center,font=\footnotesize,text=black!75}]
+\node[note,text width=13cm] at (5,1.5) {\textbf{(a) Geração adversarial condicional}};
+\node[box,draw=dBlue,fill=dBlue!6,text width=3.2cm,minimum height=1.5cm] (x) at (0,0) {\textbf{Entradas}\\[4pt]Condicionamento $X$\\Ruído $z$};
+\node[box,draw=dPurple,fill=dPurple!6,text width=3.8cm,minimum height=1.5cm] (g) at (5,0) {\textbf{Gerador condicionado}};
+\node[box,draw=dGreen,fill=dGreen!6,text width=3.2cm,minimum height=1.5cm] (y) at (10,0) {\textbf{Realizações}\\[4pt]$\widehat Y^{(k)}$};
+\draw[arr] (x) -- (g);
+\draw[arr] (g) -- (y);
+\node[note,text width=13cm] at (5,-2) {\textbf{(b) Difusão latente condicional}};
+\node[box,draw=dBlue,fill=dBlue!6,text width=2.8cm,minimum height=1.5cm] (lx) at (0,-3.5) {\textbf{Entradas}\\[4pt]$X$ e ruído latente};
+\node[box,draw=dPurple,fill=dPurple!6,text width=3cm,minimum height=1.5cm] (ld) at (4,-3.5) {\textbf{Difusão latente}\\[4pt]Amostragem condicionada};
+\node[box,draw=dGold,fill=dGold!6,text width=2.3cm,minimum height=1.5cm] (de) at (8,-3.5) {\textbf{Decodificação}};
+\node[box,draw=dGreen,fill=dGreen!6,text width=2.3cm,minimum height=1.5cm] (ly) at (11.5,-3.5) {\textbf{Realizações}\\[4pt]$\widehat Y^{(k)}$};
+\draw[arr] (lx) -- (ld);
+\draw[arr] (ld) -- (de);
+\draw[arr] (de) -- (ly);
+\node[note,text width=13cm] at (5,-5.5) {\textbf{(c) Difusão residual condicional}};
+\node[box,draw=dBlue,fill=dBlue!6,text width=2.8cm,minimum height=1.5cm] (rx) at (0,-8) {\textbf{Entrada}\\[4pt]$X$};
+\node[box,draw=dPurple,fill=dPurple!6,text width=3.7cm,minimum height=1.4cm] (reg) at (4.5,-7) {\textbf{Regressão}\\[4pt]$\mu_\theta(X)$};
+\node[box,draw=dGold,fill=dGold!6,text width=3.7cm,minimum height=1.6cm] (dif) at (4.5,-9.2) {\textbf{Difusão residual}\\[4pt]$R_\phi^{(k)}(X)$; ruído $z$};
+\node[box,draw=dGreen,fill=dGreen!6,text width=3.7cm,minimum height=2cm] (out) at (10.5,-8) {\textbf{Realizações}\\[4pt]$\widehat Y^{(k)}=\mu_\theta(X)$\\$+\,R_\phi^{(k)}(X)$};
+\draw[arr] (rx) -- (reg);
+\draw[arr] (rx) -- (dif);
+\draw[arr] (reg) -- (out);
+\draw[arr] (dif) -- (out);
+\end{tikzpicture}
+\endgroup
