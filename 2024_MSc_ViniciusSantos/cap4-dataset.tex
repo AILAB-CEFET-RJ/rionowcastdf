@@ -1,13 +1,9 @@
 \chapter{Dados e construção do dataset}
 \label{cap:dados}
 
-Este capítulo apresenta a construção e a verificação do conjunto de dados ERA5--Radar Sumaré. A Seção~\ref{sec:delimitacao} delimita o período de estudo, o domínio espacial e as unidades de análise,
-enquanto a Seção~\ref{sec:fontes} descreve as fontes, as variáveis meteorológicas e a leitura dos campos ERA5. A Seção~\ref{sec:inventario} apresenta o inventário e a classificação do acervo radar. Na
-sequência, a Seção~\ref{sec:mascara} estabelece as regras de decodificação das imagens e de definição da validade observacional, e as Seções~\ref{sec:espaco} e \ref{sec:tempo} detalham a harmonização
-espacial e o pareamento temporal das fontes. As transformações numéricas e a extração de patches são descritas nas Seções~\ref{sec:numerico} e \ref{sec:patches}. A Seção~\ref{sec:armazenamento}
-apresenta a organização dos dados e dos metadados necessários à sua rastreabilidade. Por fim, a Seção~\ref{sec:qc} reúne os procedimentos de controle de qualidade e seus resultados, a
-Seção~\ref{sec:cobertura} consolida a composição e a cobertura do conjunto materializado, e a Seção~\ref{sec:limitacoes} discute as limitações e suas implicações para as análises e os experimentos dos
-capítulos seguintes.
+Este capítulo apresenta a construção e a verificação do conjunto ERA5--Radar Sumaré. São definidos o domínio e as unidades de análise, descritas as fontes e estabelecidas as regras de decodificação,
+validade e alinhamento. Em seguida, são apresentados as transformações numéricas, os recortes espaciais e a organização dos dados. O capítulo termina com as verificações de integridade, a composição
+do conjunto materializado e as limitações que condicionam sua utilização científica.
 
 \section{Delimitação do conjunto de dados e unidades de análise}
 \label{sec:delimitacao}
@@ -34,7 +30,7 @@ de origem. Arquivos, conteúdos distintos, horários pareados e patches são con
 
 O ERA5 é uma reanálise global produzida pelo ECMWF no âmbito do Copernicus Climate Change Service. Seu sistema combina observações e modelagem atmosférica por assimilação de dados, oferecendo uma
 representação consistente do estado atmosférico ao longo do tempo \citep{hersbach2020era5}. Os produtos horários em níveis simples e níveis de pressão disponibilizados pelo Climate Data Store utilizam
-grade regular de latitude e longitude de $0{,}25^\circ$ para as variáveis atmosféricas consideradas \citep{cds_era5_single,cds_era5_pressure}.
+grade regular de latitude e longitude de $0{,}25^\circ$ para as variáveis atmosféricas consideradas \citep{hersbach2023era5single,cds_era5_pressure}.
 
 Os dados foram obtidos por meio da interface de programação de aplicações do Climate Data Store, que permite acessar a série histórica da reanálise \citep{hersbach2023era5single}. A extração foi
 acompanhada de um processamento inicial dos arquivos brutos, com organização dos resultados em formato Parquet. Para cada mês do período de estudo, foram produzidos um arquivo com as variáveis de
@@ -85,7 +81,7 @@ extração de recortes são detalhadas nas Seções~\ref{sec:espaco}, \ref{sec:n
 
 \begin{figure}[htbp]
     \centering
-    \input{imagens/cap4/figura02_canais_tensores}
+    \resizebox{\linewidth}{!}{\input{imagens/cap4/figura02_canais_tensores}}
     \caption[Organização dos canais ERA5 e formação dos tensores]{Organização dos canais ERA5 e formação dos tensores. (a) Ordem dos canais, referências verticais e unidades físicas. (b) Empilhamento
     dos campos na grade de referência, formando uma entrada de $12\times70\times84$, e aplicação de uma janela comum aos canais. Cada amostra contém uma entrada de $12\times32\times32$ e,
     separadamente, alvo e máscara de $1\times32\times32$. As camadas representam variáveis, não valores de um estado atmosférico observado. As entradas são armazenadas em unidades físicas e
@@ -109,7 +105,7 @@ Os resultados da verificação de disponibilidade são incorporados ao manifesto
 materialização do dataset, o leitor de dados ERA5 verifica novamente a estrutura dos campos e rejeita dados incompletos, duplicados ou incompatíveis com a interpolação. Dessa forma, as condições
 identificadas no inventário também são conferidas no momento de utilização dos dados \citep{projeto_zarr2026}.
 
-A avaliação complementar dos valores de umidade relativa e a decisão de preservá-los no processamento são apresentadas na Seção~\ref{sec:fase0}.
+A avaliação complementar dos valores de umidade relativa e a decisão de preservá-los no processamento são apresentadas na Seção~\ref{sec:verificacao-tensores}.
 
 \section{Inventário e classificação do acervo radar}
 \label{sec:inventario}
@@ -297,7 +293,8 @@ O calendário é dividido em treinamento até 2020, validação em 2021--2022, t
 e 2024 estabelece um afastamento temporal entre as partições. O procedimento verifica tanto a referência ERA5 quanto o instante real do PNG. Todos os patches derivados de um par permanecem na mesma
 partição, e a seleção consolidada no manifesto temporal é fixada antes da construção do conjunto \citep{projeto14p2026,projeto_zarr2026}.
 
-A conformidade das partições com essas regras foi examinada por meio dos metadados temporais e dos identificadores das amostras, conforme a Seção~\ref{sec:fase15}. A justificativa do protocolo
+A conformidade das partições com essas regras foi examinada por meio dos metadados temporais e dos identificadores das amostras, conforme a Seção~\ref{sec:verificacao-particoes}. A justificativa do
+protocolo
 experimental é apresentada no Capítulo~\ref{cap:metodologia}.
 
 \section{Transformações numéricas e representação do alvo}
@@ -322,7 +319,7 @@ A normalização das entradas utiliza média e desvio padrão populacional por c
 horário, antes da extração dos patches. Essa escolha evita ponderar as estatísticas pela multiplicidade dos recortes sobrepostos. A auditoria integral recalculou a normalização a partir das horas de
 treinamento e comparou os resultados com os valores armazenados \citep{projeto_integridade2026}.
 
-A reprodução dessas estatísticas também integrou a inspeção dos tensores armazenados, descrita na Seção~\ref{sec:fase0}.
+A reprodução dessas estatísticas também integrou a inspeção dos tensores armazenados, descrita na Seção~\ref{sec:verificacao-tensores}.
 
 Para o canal $c$, a leitura das amostras aplica \[ \widetilde X_c=\frac{X_c-\mu_c}{\max(\sigma_c,10^{-8})}, \] em que $\mu_c$ e $\sigma_c$ são, respectivamente, a média e o desvio padrão populacional
 estimados no treinamento. O limite inferior do denominador evita a divisão por um valor nulo ou numericamente muito pequeno.
@@ -342,7 +339,7 @@ recortes. O último deslocamento entre origens é de seis linhas no eixo vertica
 cobertura geométrica de todos os $70\times84$ pontos \citep{projeto14o2026}.
 
 A Figura~\ref{fig:varredura_patches} apresenta as posições de extração, os ajustes nas bordas e a multiplicidade de recortes por ponto. A conferência dessas posições no conjunto armazenado é descrita
-na Seção~\ref{sec:fase15}.
+na Seção~\ref{sec:verificacao-particoes}.
 
 \begin{figure}[htbp]
     \centering
@@ -479,7 +476,8 @@ examinados \citep{projeto_integridade2026}.
 
 Os conteúdos PNG selecionados foram novamente decodificados, e os campos ERA5 foram reconstruídos a partir dos arquivos utilizados na construção. As entradas armazenadas foram comparadas aos campos
 intermediários, enquanto os alvos e as máscaras foram confrontados com os conteúdos decodificados do radar. A normalização foi recalculada a partir dos horários de treinamento e comparada às
-estatísticas armazenadas. Essa reconstrução permitiu verificar a correspondência entre fontes, transformações e produto final.
+estatísticas armazenadas. Essa reconstrução permitiu verificar a correspondência entre fontes, transformações e produto final. Como reutiliza as regras de decodificação e interpolação do contrato,
+documenta consistência computacional, sem constituir validação independente dessas regras ou da cobertura física.
 
 A aprovação documenta a concordância das representações comparadas sob os critérios adotados. Os registros de execução, os metadados e os identificadores de integridade permitem rastrear as fontes e
 os resultados dessas comparações.
@@ -498,7 +496,7 @@ Esses resultados se restringem às horas selecionadas. A verificação demonstra
 leitor em todos os horários.
 
 \subsection{Verificação dos tensores e das estatísticas de normalização}
-\label{sec:fase0}
+\label{sec:verificacao-tensores}
 
 A inspeção dos tensores teve como objeto o conjunto já armazenado e verificou sua organização dimensional, temporal, de canais e de máscaras. A varredura abrangeu as quatro partições e reconstituiu os
 pontos únicos da grade por horário, estabelecendo uma unidade de contagem que evita repetir células presentes em patches sobrepostos. Sua contribuição específica foi conferir a coerência interna das
@@ -517,7 +515,7 @@ A presença dos valores fora desse intervalo e a decisão de preservação estã
 campos interpolados. A caracterização quantitativa das ocorrências e suas implicações para os experimentos são desenvolvidas no Capítulo~\ref{cap:diagnostico}.
 
 \subsection{Verificação da separação temporal e da organização das amostras}
-\label{sec:fase15}
+\label{sec:verificacao-particoes}
 
 A verificação temporal examinou se a atribuição das amostras às partições respeitava os períodos e a faixa de purga estabelecidos na Seção~\ref{sec:tempo}. Utilizou os horários de referência, os
 instantes das imagens de origem e os identificadores dos recortes, sem leitura dos valores dos alvos. Sua contribuição foi conferir a separação e a identidade das amostras, aspectos distintos do
@@ -572,7 +570,7 @@ Conformidade com os critérios de separação e 48 patches por horário\\
 \endgroup
 
 A Figura~\ref{fig:fluxo-verificacoes} situa a auditoria integral e a verificação amostral no processo de construção e leitura. A inspeção dos tensores e a verificação temporal complementam esse fluxo,
-conforme as Seções~\ref{sec:fase0} e \ref{sec:fase15}.
+conforme as Seções~\ref{sec:verificacao-tensores} e \ref{sec:verificacao-particoes}.
 
 \begin{figure}[htbp]
     \centering
@@ -663,7 +661,8 @@ exigir uma nova versão do conjunto.
 A amostragem pelo pixel nativo mais próximo preserva as classes discretas, mas pode omitir estruturas situadas entre os pontos de destino. A interpolação do ERA5 alinha os campos à grade do alvo sem
 ampliar o conteúdo informacional da reanálise. A escala da grade de destino e a dependência espacial entre células devem, portanto, ser consideradas na interpretação do desempenho dos modelos.
 
-A origem dos valores de umidade relativa fora de 0\% a 100\% permanece sem confirmação específica nos arquivos anteriores à interpolação, conforme a Seção~\ref{sec:fase0}. Essa limitação impede
+A origem dos valores de umidade relativa fora de 0\% a 100\% permanece sem confirmação específica nos arquivos anteriores à interpolação, conforme a Seção~\ref{sec:verificacao-tensores}. Essa
+limitação impede
 atribuir as ocorrências à fonte ou a uma transformação particular apenas com os resultados disponíveis. Seu tratamento nos experimentos deve considerar a preservação adotada na referência e os
 diagnósticos do Capítulo~\ref{cap:diagnostico}.
 

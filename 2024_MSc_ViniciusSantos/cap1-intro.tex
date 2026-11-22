@@ -32,19 +32,20 @@ a distribuição e a evolução de sistemas precipitantes
 ~\citep{cor_radar}. A disponibilidade desse acervo oferece
 uma oportunidade de investigar a relação entre
 o ambiente atmosférico de grande escala e as estruturas
-locais presentes nos produtos de radar
+locais presentes nos produtos de radar.
 
 \begin{figure}[htb]
     \centering
     \includegraphics[width=0.5\linewidth]{imagens/cap1/radar_sumare.jpg}
-    \caption[Radar Meteorológico do Sumaré: Ilustração.]{A base do radar está a uma altitude de 695,51 metros e suas coordenadas de localização são:
-Latitude: \(22^{\circ}\,57^{\prime}\,18.5^{\prime\prime}\,\mathrm{S}\). 
+    \caption[Radar Meteorológico do Sumaré: Ilustração.]{Radar Meteorológico do Sumaré: Ilustração. A base do radar está a uma altitude de 695,51 metros e suas coordenadas de localização são:
+Latitude: \(22^{\circ}\,57^{\prime}\,18.5^{\prime\prime}\,\mathrm{S}\).
 Longitude: \(43^{\circ}\,14^{\prime}\,53.8^{\prime\prime}\,\mathrm{W}\) \cite{alertario}}
     \label{fig:radar_sumare}
 \end{figure}
 
 Outra fonte de informação é a reanálise ERA5, que combina modelagem atmosférica e observações por meio de assimilação de dados.
-Sua abrangência e consistência temporal favorecem a caracterização retrospectiva de temperatura, umidade e circulação \citep{hersbach2020era5}. Entretanto, a disponibilidade de variáveis em uma grade regular não implica que a localização e a intensidade de cada estrutura observada pelo radar possam ser recuperadas de maneira unívoca. O problema envolve tanto a diferença de escala espacial quanto
+Sua abrangência e consistência temporal favorecem a caracterização retrospectiva de temperatura, umidade e circulação \citep{hersbach2020era5}. Entretanto, a disponibilidade de variáveis em uma grade
+regular não implica que a localização e a intensidade de cada estrutura observada pelo radar possam ser recuperadas de maneira unívoca. O problema envolve tanto a diferença de escala espacial quanto
 a relação entre grandezas de naturezas distintas.
 
 Nesta dissertação, investigamos métodos baseados em aprendizado
@@ -92,32 +93,17 @@ neste trabalho.
 \begin{figure}
     \centering
     \includegraphics[width=1.0\linewidth]{imagens/cap1/figura01_contexto_era5_radar.png}
-    \caption[Domínio de estudo e exemplo de pareamento ERA5--Radar Sumaré]{(a) Domínio de construção do dataset e localização do radar Sumaré, no Rio de Janeiro. (b) Vapor d'água total na coluna (tcwv) do ERA5, em 17 de janeiro de 2011 às 18:00 UTC, já interpolado para a grade de 70 × 84 pontos do dataset. (c) Classes de refletividade exibida do radar às 17:58 UTC, com diferença temporal de -120 s em relação ao ERA5. No interior da grade, branco indica ausência de eco exibido e cinza indica informação desconhecida. O retângulo tracejado indica o domínio geométrico de construção, cuja validade espacial permanece provisória, e não uma cobertura instrumental validada. Fonte: elaboração própria a partir do par ERA5–Radar Sumaré exportado pelo projeto; base cartográfica Natural Earth.}
+    \caption[Domínio de estudo e exemplo de pareamento ERA5--Radar Sumaré]{Domínio de estudo e exemplo de pareamento ERA5--Radar Sumaré. (a) Domínio de construção do dataset e localização do radar
+    Sumaré, no Rio de Janeiro. (b) Vapor d'água total na coluna (tcwv) do ERA5, em 17 de janeiro de 2011 às 18:00 UTC, já interpolado para a grade de 70 $\times$ 84 pontos do dataset. (c) Classes de
+    refletividade exibida do radar às 17:58 UTC, com diferença temporal de -120 s em relação ao ERA5. No interior da grade, branco indica ausência de eco exibido e cinza indica informação
+    desconhecida. O retângulo tracejado indica o domínio geométrico de construção, cuja validade espacial permanece provisória, e não uma cobertura instrumental validada. Fonte: elaboração própria a
+    partir do par ERA5–Radar Sumaré exportado pelo projeto; base cartográfica Natural Earth.}
     \label{fig:contexto-era5-radar}
 \end{figure}
 
-Modelos generativos são modelos que aprendem a representar
-uma distribuição de dados e permitem produzir novas amostras
-a partir dessa representação. Na geração condicional,
-essa distribuição depende das informações fornecidas como
-entrada, permitindo produzir diferentes realizações para
-um mesmo condicionamento. Entre essas abordagens estão
-os modelos de difusão, que aprendem a reverter um processo
-de perturbação dos dados por ruído. Na geração, partem
-de uma amostra de ruído e aplicam sucessivas etapas
-de remoção desse ruído para produzir uma realização
-da distribuição aprendida ~\citep{ho2020denoising}.
-
-O CorrDiff aplica essa abordagem à geração de campos
-atmosféricos por meio de duas etapas. A primeira utiliza
-uma rede de regressão para produzir uma estimativa
-determinística do campo de saída. A segunda utiliza
-um modelo de difusão para representar a distribuição
-dos resíduos, definidos como as diferenças entre
-os campos de referência e as estimativas da regressão.
-Os resíduos gerados são adicionados à estimativa inicial,
-permitindo representar variações que uma única saída
-determinística não descreve ~\citep{mardani2025corrdiff}.
+Modelos generativos permitem representar a variabilidade das saídas compatíveis com uma entrada. Entre eles, os modelos de difusão aprendem a remover perturbações de ruído para produzir novas
+realizações \citep{ho2020denoising}. O CorrDiff combina uma estimativa determinística com resíduos gerados por difusão, separando a regressão da representação da variabilidade residual
+\citep{mardani2025corrdiff}. Seus fundamentos são apresentados no Capítulo~\ref{sec_fund_teorica}.
 
 Sua aplicação original investiga o \textit{downscaling}
 atmosférico, entendido como a obtenção de campos em escala
@@ -175,7 +161,12 @@ A máscara descreve a elegibilidade observacional do
 alvo; sua utilização na perda não implica que ela seja uma variável preditora fornecida ao modelo.
 
 
+\begin{figure}[htbp]
+\centering
 \input{imagens/cap1/geracao_condicional}
+\caption[Geração condicional ERA5--Radar Sumaré]{Geração de realizações do produto radar condicionadas ao ERA5. A máscara delimita a supervisão e a avaliação. Fonte: elaboração própria.}
+\label{geracao-condicional}
+\end{figure}
 
 O pareamento de referência seleciona uma imagem próxima
 do horário ERA5, preservando o instante efetivamente observado.
@@ -248,7 +239,7 @@ específicos}\label{sec:intro-objetivos-especificos}}
   condicionamento e diferenças entre regimes.
 \item
   Definir um protocolo experimental com partições temporais
-  independentes para ajuste e avaliação, normalização estimada no
+  temporalmente separadas para ajuste e avaliação, normalização estimada no
   treinamento e tratamento explícito da dependência entre patches.
 \item
   Adaptar a leitura dos dados e o treinamento do CorrDiff ao alvo
@@ -327,7 +318,7 @@ presentes nos dados. A terceira examina sua estabilidade temporal. A
 quarta investiga a dependência em relação ao condicionamento escolhido.
 A quinta verifica se a modelagem proposta explora essa informação de
 forma útil. As respostas devem ser articuladas entre os capítulos de
-caracterização, metodologia e resultados. As relações entre as questões 
+caracterização, metodologia e resultados. As relações entre as questões
 estão esquematizadas na Figura \ref{questoes-pesquisa}
 
 \begin{figure}
@@ -400,7 +391,7 @@ e considerará diferenças de disponibilidade observacional.
 
 \textbf{H4 --- Complementaridade preditiva das famílias
 meteorológicas.}
-O condicionamento que reúne as famílias de umidade,
+Na etapa de regressão, o condicionamento que reúne as famílias de umidade,
 temperatura e vento apresenta desempenho superior
 ao melhor condicionamento formado por uma única família,
 segundo o critério principal de avaliação definido
@@ -499,14 +490,17 @@ A dissertação está organizada em oito capítulos. Este primeiro capítulo
 apresenta a motivação, o problema, as questões de pesquisa, as
 hipóteses, os objetivos e as contribuições esperadas.
 
-O \textbf{Capítulo~\ref{sec_fund_teorica} --- Referêncial teórico} apresenta os conceitos necessários à investigação, incluindo a representação meteorológica nas fontes utilizadas, as diferenças entre refinamento espacial e previsão
+O \textbf{Capítulo~\ref{sec_fund_teorica} --- Fundamentação teórica} apresenta os conceitos necessários à investigação, incluindo a representação meteorológica nas fontes utilizadas, as diferenças
+entre refinamento espacial e previsão
 temporal e os fundamentos de aprendizado de máquina e modelos de difusão.
 
 O \textbf{Capítulo~\ref{chap_trab_relacionados} --- Trabalhos relacionados} discute downscaling
-tradicional e com aprendizado profundo, nowcasting generativo, aplicações meteorológicas de difusão, CorrDiff e estudos que articulam reanálise e radar. A discussão delimita o posicionamento desta pesquisa
+tradicional e com aprendizado profundo, nowcasting generativo, aplicações meteorológicas de difusão, CorrDiff e estudos que articulam reanálise e radar. A discussão delimita o posicionamento desta
+pesquisa
 diante dos trabalhos existentes.
 
-O\textbf{ Capítulo~\ref{cap:dados} --- Dados e construção do dataset} descreve as fontes, o inventário, a decodificação e os contratos espacial, temporal e numérico. Também apresenta as regras de validade, a formação das amostras, a proveniência e os critérios de aceitação do conjunto de referência.
+O\textbf{ Capítulo~\ref{cap:dados} --- Dados e construção do dataset} descreve as fontes, o inventário, a decodificação e os contratos espacial, temporal e numérico. Também apresenta as regras de
+validade, a formação das amostras, a proveniência e os critérios de aceitação do conjunto de referência.
 
 O \textbf{Capítulo~\ref{cap:diagnostico} --- Caracterização e diagnóstico ERA5--radar}
 examina a cobertura, distribuições, associações e limitações
@@ -523,7 +517,7 @@ dos experimentos e os interpreta à luz das questões de pesquisa, das
 hipóteses e das restrições dos dados. Sua função é verificar em que
 medida os modelos exploram a informação identificada no diagnóstico.
 
-O \textbf{Capítulo~\ref{chap_resultados} --- Conclusões e trabalhos futuros} sintetiza as
+O \textbf{Capítulo~\ref{chap_conclusao} --- Conclusões e trabalhos futuros} sintetiza as
 respostas obtidas, explicita as contribuições demonstradas e discute
 limitações e extensões, incluindo os requisitos para investigar previsão
 futura em uma etapa posterior

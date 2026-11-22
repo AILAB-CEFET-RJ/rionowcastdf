@@ -1,14 +1,13 @@
 \chapter{Metodologia experimental e integração do CorrDiff}
 \label{cap:metodologia}
 
-Este capítulo estabelece o protocolo de treinamento e avaliação do CorrDiff para o conjunto ERA5--Radar Sumaré. A Seção~\ref{sec:metodo-problema} formaliza o problema e as questões experimentais, e a
-Seção~\ref{sec:metodo-splits} define o papel das partições temporais. As Seções~\ref{sec:metodo-contrato} a \ref{sec:metodo-perdas} apresentam a integração dos dados, a decomposição em regressão e
-difusão residual e a supervisão mascarada. As referências de comparação, os condicionamentos e o treinamento são descritos nas Seções~\ref{sec:metodo-baselines} a \ref{sec:metodo-treino}. As
-Seções~\ref{sec:metodo-metricas} a \ref{sec:metodo-incerteza} especificam a reconstrução espacial, as métricas e o tratamento da incerteza. Por fim, a Seção~\ref{sec:metodo-reprodutibilidade} reúne os
-requisitos de reprodutibilidade e as decisões necessárias para concluir o protocolo.
+Este capítulo transforma as hipóteses de pesquisa em comparações experimentais. São definidos o papel das partições, a integração dos dados ao CorrDiff, as perdas mascaradas e a matriz de
+condicionamentos. A exposição reúne os procedimentos de treinamento, reconstrução espacial, avaliação e análise da incerteza, distinguindo as verificações funcionais já concluídas dos experimentos
+ainda planejados.
 
 A metodologia parte dos contratos de dados do Capítulo~\ref{cap:dados} e dos diagnósticos do Capítulo~\ref{cap:diagnostico}. A arquitetura CorrDiff combina regressão determinística e geração de
-resíduos por difusão \citep{mardani2025}. Sua aplicação neste estudo exige compatibilizar o condicionamento atmosférico e as funções de perda com a representação e a validade observacional do alvo
+resíduos por difusão \citep{mardani2025corrdiff}. Sua aplicação neste estudo exige compatibilizar o condicionamento atmosférico e as funções de perda com a representação e a validade observacional do
+alvo
 radar. O objetivo experimental é avaliar a contribuição das famílias de preditores e da difusão residual para a representação dos campos.
 
 O texto distingue procedimentos já verificados de experimentos planejados. As evidências disponíveis documentam testes funcionais de leitura, supervisão mascarada, treinamento curto e geração
@@ -25,15 +24,42 @@ mecanismos de ausência não aleatória de observações.
 A tarefa é de downscaling estatístico contemporâneo, com síntese de uma variável ausente dos canais de entrada. Não há previsão para um horizonte positivo, e os passos do amostrador de difusão não
 representam minutos de evolução atmosférica. A aplicação da reanálise também não pressupõe disponibilidade operacional das entradas em tempo real.
 
-O protocolo examina quatro questões: a contribuição da difusão residual em relação à regressão isolada; o desempenho obtido com cada família de variáveis e após sua remoção; o efeito da inclusão de
-representações derivadas; e a estabilidade dos resultados entre sementes, escalas espaciais e períodos de avaliação. As associações identificadas no Capítulo~\ref{cap:diagnostico} motivam essas
-comparações, mas seus efeitos sobre o desempenho dependem dos experimentos.
+O protocolo operacionaliza as hipóteses H1--H5 do Capítulo~\ref{cap:introducao}. A Tabela~\ref{tab:hipoteses-experimentos} identifica as comparações e os critérios principais. A inclusão de variáveis
+derivadas constitui uma análise complementar de representação, sem introduzir informação observacional independente. Os procedimentos abaixo são definições do desenho experimental; sua inclusão no
+texto não representa execução dos experimentos.
+
+\begingroup
+\small
+\begin{longtable}{@{}p{0.08\linewidth}p{0.39\linewidth}p{0.43\linewidth}@{}}
+\caption{Correspondência entre hipóteses e comparações experimentais.}
+\label{tab:hipoteses-experimentos}\\
+\toprule
+Hipótese & Comparação & Critério e unidade de avaliação\\
+\midrule
+\endfirsthead
+\toprule
+Hipótese & Comparação & Critério e unidade de avaliação\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+H1 & Calendário versus calendário e ERA5, em modelos auxiliares pareados. & Brier para presença de eco no domínio e MSE da fração de área com eco, por horário.\\
+H2 & Regressão C00 versus ridge, nas mesmas escalas e posições válidas. & Ganho relativo na discrepância de frações locais, por escala, nos limiares 30 e 40 dBZ.\\
+H3 & Erros por período antes e após padronização da composição dos regimes. & MSE por horário e média ponderada com composição de referência fixada no treino.\\
+H4 & Regressão C00 versus a melhor família isolada escolhida na validação; remoções como complemento. & CSI em 30 dBZ no campo reconstruído; FSS e limiar de 40 dBZ como diagnósticos secundários.\\
+H5 & CorrDiff completo versus regressão como distribuição degenerada. & Brier em 30 dBZ, sobre o mesmo suporte; demais limiares, CRPS e calibração como complementos.\\
+\end{longtable}
+\endgroup
+
+As diferenças serão calculadas de forma pareada e acompanhadas da variabilidade entre sementes e da reamostragem temporal descrita na Seção~\ref{sec:metodo-incerteza}. Ganhos restritos a uma semente
+ou a estratos com suporte insuficiente não serão tratados como confirmação geral de uma hipótese.
 
 \section{Particionamento temporal e prevenção de vazamento}
 \label{sec:metodo-splits}
 
 São utilizadas as partições e a purga temporal estabelecidas no Capítulo~\ref{cap:dados}, mantendo todos os recortes de um horário no mesmo conjunto. Essa organização reconhece a dependência entre
-observações próximas, conforme discutido por Roberts et al. ~~\citep{roberts2017}. A Tabela~\ref{tab:particionamento_temporal} explicita a função experimental de cada partição; suas contagens e sua disponibilidade
+observações próximas, conforme discutido por Roberts et al. ~\citep{roberts2017crossvalidation}. A Tabela~\ref{tab:particionamento_temporal} explicita a função experimental de cada partição; suas
+contagens e sua disponibilidade
 efetiva são apresentadas nos capítulos anteriores.
 
 \begingroup
@@ -70,15 +96,16 @@ previsto na Seção~\ref{sec:metodo-incerteza}.
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.8\linewidth]{imagens/cap6/fig07_linha_tempo_splits.png}
-    \caption[Limites dos registros observados em cada partição temporal.]{ As faixas não indicam disponibilidade horária contínua. Fonte: elaboração própria a partir da verificação das partições.}
+    \caption[Disponibilidade temporal observada]{Limites dos registros observados em cada partição temporal. As faixas não indicam disponibilidade horária contínua. Fonte: elaboração própria a partir
+    da verificação das partições.}
     \label{fig:metodo-splits-18}
 \end{figure}
 
 \section{Representação dos dados e integração com o modelo}
 \label{sec:metodo-contrato}
 
-A interface de leitura fornece lotes com entrada de forma $B\times C\times32\times32$, alvo e máscara de forma $B\times1\times32\times32$, além dos metadados necessários à recomposição espacial e à
-rastreabilidade. Nessa notação, $B$ é o tamanho do lote e $C$ o número de canais do condicionamento. A geometria, a ordem dos canais brutos e a codificação do alvo seguem o contrato do
+A interface de leitura fornece lotes com entrada de forma $B\times n_c\times32\times32$, alvo e máscara de forma $B\times1\times32\times32$, além dos metadados necessários à recomposição espacial e à
+rastreabilidade. Nessa notação, $B$ é o tamanho do lote e $n_c$ o número de canais do condicionamento. A geometria, a ordem dos canais brutos e a codificação do alvo seguem o contrato do
 Capítulo~\ref{cap:dados}.
 
 Os preditores armazenados em unidades físicas são padronizados uma única vez, utilizando as estatísticas congeladas do treinamento. A transformação do alvo permanece $Y=C/50$, inclusive na composição
@@ -111,7 +138,8 @@ Figura~\ref{fig:metodo-pipeline-18} apresenta a relação entre as etapas de reg
 \begin{figure}[htbp]
     \centering
     \input{imagens/cap6/fig01_pipeline_corrdiff}
-    \caption[Preditores ERA5 padronizados condicionam a regressão e a difusão residual.]{A soma da estimativa determinística com o residual amostrado forma o campo gerado. A máscara delimita a
+    \caption[Regressão e difusão residual condicionadas ao ERA5]{Preditores ERA5 padronizados condicionam a regressão e a difusão residual. A soma da estimativa determinística com o residual amostrado
+    forma o campo gerado. A máscara delimita a
     supervisão e a avaliação. Fonte: elaboração própria.}
     \label{fig:metodo-pipeline-18}
 \end{figure}
@@ -137,7 +165,7 @@ ser finitos. A verificação das previsões abrange também posições fora do s
 \subsection{Difusão residual com observações parciais}
 \label{difusuxe3o-residual-com-observauxe7uxf5es-parciais}
 
-A perda residual utiliza a parametrização EDM \citep{karras2022}. Com a regressão congelada, define-se
+A perda residual utiliza a parametrização EDM \citep{karras2022edm}. Com a regressão congelada, define-se
 \[
 R^*_{b,s}=\begin{cases}
 Y_{b,s}-\mu_\phi(X'_b)_s,&M_{b,s}=1,\\
@@ -184,9 +212,13 @@ Serão comparados o preditor constante de ausência de eco, a média ajustada no
 preliminares dos três primeiros, apresentados no Capítulo~\ref{cap:diagnostico}, abrangem 128 horas de validação. A comparação final deverá reavaliá-los na mesma população e no mesmo suporte utilizado
 pelos modelos neurais.
 
-Climatologias espaciais ou por calendário poderão ser incluídas se especificadas antes da avaliação final, com ajuste exclusivo no treinamento e regras explícitas para estratos sem suporte. A
-referência probabilística proposta é a distribuição empírica dos códigos no treinamento, permitindo verificar se a geração condicionada melhora os escores em relação à climatologia e à distribuição
-degenerada da regressão determinística.
+A referência sazonal e diária é obrigatória para H1. Serão ajustados dois modelos auxiliares pareados: um utiliza apenas calendário, e o outro acrescenta as médias espaciais dos 12 canais ERA5. O
+calendário será representado por seno e cosseno da fase anual e da hora civil local, calculados de modo idêntico nas duas entradas. Para a presença de algum eco exibido no domínio, será utilizada
+regressão logística regularizada; para a fração de área válida com eco, regressão ridge. Ambos utilizarão os mesmos horários e alvos agregados. A regularização será escolhida na validação, com ajuste
+dos parâmetros somente no treino. Essa comparação examina informação meteorológica adicional no nível horário e não substitui a avaliação espacial do CorrDiff.
+
+A referência probabilística para os campos será a distribuição empírica dos códigos ajustada no suporte válido do treinamento. Ela complementará a comparação do modelo generativo com a distribuição
+degenerada da regressão determinística. Climatologias espaciais adicionais terão caráter exploratório e deverão ser especificadas antes da avaliação final.
 
 A persistência do radar, caso mantida, será apresentada como comparação contextual, pois utiliza uma observação anterior indisponível aos modelos condicionados apenas ao ERA5. Comparações pareadas
 utilizarão a interseção de horários e máscaras elegíveis e indicarão o intervalo temporal entre observações, preservando a distinção entre as fontes de informação.
@@ -241,6 +273,10 @@ A triagem prevê 11 regressões com cada uma das sementes 42, 43 e 44, totalizan
 ajustes de difusão vinculados às respectivas regressões. A extensão aos demais casos dependerá de orçamento e critérios definidos antes da avaliação final. A integração já verificada para C00 e C07
 não representa execução dessa matriz completa.
 
+H4 será examinada na etapa de regressão, que inclui C00 e as três famílias isoladas C01--C03. A melhor família será escolhida pelo CSI em 30 dBZ na validação, agregado sobre campos reconstruídos e
+resumido entre as três sementes; em empate, será utilizado o menor identificador do caso. A mesma escolha será mantida nos testes. A confirmação generativa prioritária não inclui todas as famílias
+isoladas e, portanto, não sustentará uma conclusão equivalente sobre sua complementaridade no modelo completo.
+
 \section{Treinamento, seleção e geração}
 \label{sec:metodo-treino}
 
@@ -259,7 +295,8 @@ deverá ser documentada separadamente.
 \begin{table}[htbp]
 \centering
 \small
-\caption[Resultados dos ensaios funcionais.]{ Cada modelo recebeu duas atualizações e foi avaliado em um patch com 1.020 posições válidas. As perdas não estimam desempenho meteorológico.}
+\caption[Resultados dos ensaios funcionais]{Resultados dos ensaios funcionais. Cada modelo recebeu duas atualizações e foi avaliado em um patch com 1.020 posições válidas. As perdas não estimam
+desempenho meteorológico.}
 \label{tab:metodo-validacao-funcional}
 \label{tab:metodo-smokes-fase18}
 \begin{tabular}{llrr}
@@ -351,7 +388,7 @@ horário, quando utilizadas, serão identificadas separadamente. A avaliação i
 \section{Avaliação espacial e probabilística}
 \label{sec:metodo-probabilidade}
 
-O Fractions Skill Score (FSS) compara frações locais de excedência em diferentes vizinhanças \citep{robertslean2008}. Para frações previstas $f_{u,w}$ e observadas $o_{u,w}$, calculadas sobre o mesmo
+O Fractions Skill Score (FSS) compara frações locais de excedência em diferentes vizinhanças \citep{roberts2008scale}. Para frações previstas $f_{u,w}$ e observadas $o_{u,w}$, calculadas sobre o mesmo
 suporte válido, define-se
 \[
 \mathrm{FSS}_{u,w}=1-
@@ -383,11 +420,20 @@ Para a distribuição empírica dos membros, o CRPS será calculado por
 \]
 
 A média será calculada nas posições válidas. Essa expressão avalia a distribuição empírica finita, sem correção para estimar o escore de uma distribuição subjacente; por isso, as comparações
-utilizarão o mesmo $K$. O CRPS será expresso na escala $C/50$. Brier e CRPS fornecem critérios próprios de avaliação probabilística \citep{gneiting2007}, mas suas formas univariadas não verificam
+utilizarão o mesmo $K$. O CRPS será expresso na escala $C/50$. Brier e CRPS fornecem critérios próprios de avaliação probabilística \citep{gneiting2007scoring}, mas suas formas univariadas não
+verificam
 isoladamente a dependência espacial.
 
 A estrutura dos campos será examinada por FSS dos membros, mapas, frações de eco e distribuições de intensidade. O FSS da média das realizações será identificado separadamente, pois a suavização
 modifica as excedências. A dispersão e a calibração serão avaliadas empiricamente, sem pressupor que a natureza estocástica do modelo produza incerteza calibrada.
+
+Para H2, será utilizada a discrepância de frações locais $D_{a,u,w}=\sum(f^{(a)}_{u,w}-o_{u,w})^2/n_{u,w}$, em que $a$ identifica o modelo e $n_{u,w}$ é o número de janelas elegíveis. O ganho relativo
+será $G_{u,w}=1-D_{\mathrm{C00},u,w}/D_{\mathrm{ridge},u,w}$. Os dois modelos serão avaliados nas mesmas janelas e com a mesma regra de reconstrução. Denominador nulo tornará o ganho indefinido. H2
+será examinada pela evolução de $G_{u,w}$ com a escala, evitando interpretar o aumento do FSS isolado como evidência suficiente.
+
+O desenho inicial de H5 prevê 32 membros por horário e Brier em 30 dBZ como critério principal. Esse número é uma escolha proposta do protocolo, ainda sujeita à viabilidade no piloto de treinamento e
+geração. Qualquer revisão ocorrerá apenas com treino e validação e será registrada antes da avaliação dos testes. Todos os modelos generativos comparados utilizarão o mesmo número de membros. A
+avaliação confirmatória por campo depende da validação da composição dos patches; até então, avaliações por patch permanecerão exploratórias e terão sua multiplicidade explicitada.
 
 \section{Incerteza, estratificação e limites de inferência}
 \label{sec:metodo-incerteza}
@@ -405,6 +451,20 @@ avaliação.
 
 As conclusões se restringirão ao produto radar codificado, ao suporte válido e aos períodos disponíveis. Os experimentos não estimam precipitação quantitativa nem estabelecem causalidade das famílias
 meteorológicas ou capacidade operacional de nowcasting.
+
+Para H3, os centroides ajustados no treinamento permanecerão fixos. Seja $L_t$ o MSE do campo no horário $t$, calculado em suas posições válidas únicas. Para cada período $a$ e regime $r$, será obtida
+a média horária $\overline L_{a,r}$. A composição de referência será dada pela proporção de horários de treino em cada regime, $w_r$. O erro padronizado será
+\[
+L_a^{\mathrm{pad}}=\sum_{r\in\mathcal R_*}\widetilde w_r\overline L_{a,r},
+\qquad
+\widetilde w_r=\frac{w_r}{\sum_{q\in\mathcal R_*}w_q},
+\]
+em que $\mathcal R_*$ contém apenas regimes com suporte em todos os períodos comparados. O suporte mínimo para a análise será definido na validação e congelado antes dos testes; os pesos de origem
+continuarão sendo os do treino. Serão apresentados os erros com a composição observada, os erros padronizados, as contagens por regime e a massa de referência excluída. A comparação usará a mesma
+população de regimes nas duas versões. Métricas baseadas em razões, como CSI, não serão padronizadas pela média simples de seus valores por regime.
+
+A hipótese também será examinada pela associação entre a composição de cada período e o erro esperado a partir dos erros por regime na validação. A padronização quantifica a contribuição estatística
+da composição; não estabelece que os regimes sejam causas das diferenças de desempenho.
 
 \subsection{Desbalanceamento e desenho de amostragem}
 \label{subsec:metodo-desbalanceamento}

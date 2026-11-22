@@ -1,13 +1,17 @@
 \chapter{Fundamentação teórica}
 \label{sec_fund_teorica}
 
-Este capítulo apresenta os fundamentos teóricos necessários à compreensão do problema de geração de campos de refletividade do Radar Sumaré condicionada por variáveis meteorológicas do ERA5. Inicialmente, a Seção~\ref{secao_2_1} introduz os princípios de funcionamento do radar meteorológico e a interpretação da refletividade, enquanto a Seção~\ref{secao_2_2} descreve as reanálises atmosféricas, com ênfase no ERA5. Em seguida, a Seção~\ref{secao_2_3} discute as escalas meteorológicas e as abordagens de \textit{downscaling}, estabelecendo as diferenças entre as resoluções espaciais das fontes utilizadas. A Seção~\ref{secao_2_4} apresenta os fundamentos do aprendizado supervisionado aplicado a campos geofísicos, e a Seção~\ref{secao_2_5} introduz a modelagem probabilística e generativa. A Seção~\ref{secao_2_6} aborda os modelos de difusão e a arquitetura CorrDiff, utilizada nesta pesquisa. Por fim, a Seção~\ref{secao_2_7} apresenta as métricas de avaliação dos campos gerados, e a Seção~\ref{secao_2_8} discute a generalização temporal e os cuidados necessários para uma avaliação experimental confiável.
+Este capítulo reúne os fundamentos de radar e reanálise, das relações entre escalas e do aprendizado de campos geofísicos. A exposição avança da observação e do condicionamento atmosférico à
+regressão, à geração por difusão e aos critérios de avaliação. Esses conceitos sustentam a revisão dos trabalhos relacionados e o protocolo experimental dos capítulos seguintes.
 
 
 \section{Radar Meteorológico e refletividade}
 \label{secao_2_1}
 
-O radar meteorológico constitui uma fonte de observação da distribuição espacial dos ecos associados a sistemas precipitantes. Seu funcionamento baseia-se na emissão de pulsos eletromagnéticos e na recepção da parcela de energia retroespalhada pelos alvos presentes na atmosfera. Entre esses alvos estão os hidrometeoros, como gotas de chuva, cristais de gelo e granizo. O intervalo entre a emissão do pulso e a recepção do sinal permite estimar a distância dos alvos ao equipamento~\citep{noaa_radar_funcionamento}. Combinada à orientação da antena, essa informação permite localizar os volumes atmosféricos amostrados.
+O radar meteorológico constitui uma fonte de observação da distribuição espacial dos ecos associados a sistemas precipitantes. Seu funcionamento baseia-se na emissão de pulsos eletromagnéticos e na
+recepção da parcela de energia retroespalhada pelos alvos presentes na atmosfera. Entre esses alvos estão os hidrometeoros, como gotas de chuva, cristais de gelo e granizo. O intervalo entre a emissão
+do pulso e a recepção do sinal permite estimar a distância dos alvos ao equipamento~\citep{noaa_radar_funcionamento}. Combinada à orientação da antena, essa informação permite localizar os volumes
+atmosféricos amostrados.
 
 A distância radial \(r\) pode ser expressa aproximadamente por
 
@@ -15,15 +19,19 @@ A distância radial \(r\) pode ser expressa aproximadamente por
 r=\frac{c\,\Delta t}{2},
 \]
 
-em que \(c\) representa a velocidade de propagação da onda eletromagnética e \(\Delta t\) corresponde ao intervalo entre a emissão e a recepção. O fator dois considera o percurso de ida e volta do sinal. Cada medida representa a resposta de um volume de amostragem, cujas dimensões dependem das características do pulso, da largura angular do feixe e da distância ao radar. Consequentemente, o campo observado possui suporte espacial que deve ser considerado em sua interpretação.
+em que \(c\) representa a velocidade de propagação da onda eletromagnética e \(\Delta t\) corresponde ao intervalo entre a emissão e a recepção. O fator dois considera o percurso de ida e volta do
+sinal. Cada medida representa a resposta de um volume de amostragem, cujas dimensões dependem das características do pulso, da largura angular do feixe e da distância ao radar. Consequentemente, o
+campo observado possui suporte espacial que deve ser considerado em sua interpretação.
 
-A intensidade do retorno depende das propriedades dos alvos. Para uma população de gotas aproximadamente esféricas, sob as condições de espalhamento de Rayleigh, o fator de refletividade \(Z\) ~~\citep{noaa_refletividade} é expresso por
+A intensidade do retorno depende das propriedades dos alvos. Para uma população de gotas aproximadamente esféricas, sob as condições de espalhamento de Rayleigh, o fator de refletividade \(Z\)
+~\citep{noaa_refletividade} é expresso por
 
 \[
 Z=\int_{0}^{\infty}N(D)\,D^{6}\,\mathrm{d}D,
 \]
 
-em que \(D\) corresponde ao diâmetro das gotas e \(N(D)\) representa sua distribuição de tamanhos por unidade de volume. Quando os diâmetros são expressos em milímetros, a unidade usual de \(Z\) é \(\mathrm{mm}^{6}\,\mathrm{m}^{-3}\). A dependência com a sexta potência do diâmetro evidencia a influência das partículas maiores sobre o sinal.
+em que \(D\) corresponde ao diâmetro das gotas e \(N(D)\) representa sua distribuição de tamanhos por unidade de volume. Quando os diâmetros são expressos em milímetros, a unidade usual de \(Z\) é
+\(\mathrm{mm}^{6}\,\mathrm{m}^{-3}\). A dependência com a sexta potência do diâmetro evidencia a influência das partículas maiores sobre o sinal.
 
 Como \(Z\) pode variar por várias ordens de grandeza, utiliza-se sua representação logarítmica, em dBZ,
 
@@ -36,89 +44,166 @@ Z_{\mathrm{dBZ}}
 \right).
 \]
 
-Por essa definição, um aumento de 10 dBZ corresponde à multiplicação do fator \(Z\) por dez. O valor de 0 dBZ corresponde a \(Z=1\ \mathrm{mm}^{6}\,\mathrm{m}^{-3}\), e valores negativos de dBZ são matematicamente possíveis para fatores de refletividade inferiores a essa referência. A escala logarítmica permite representar uma ampla faixa de intensidades de eco.
+Por essa definição, um aumento de 10 dBZ corresponde à multiplicação do fator \(Z\) por dez. O valor de 0 dBZ corresponde a \(Z=1\ \mathrm{mm}^{6}\,\mathrm{m}^{-3}\), e valores negativos de dBZ são
+matematicamente possíveis para fatores de refletividade inferiores a essa referência. A escala logarítmica permite representar uma ampla faixa de intensidades de eco.
 
-A interpretação meteorológica da refletividade deve considerar tanto sua intensidade quanto sua organização espacial. Os campos de radar permitem identificar regiões de eco, núcleos de maior intensidade e padrões de distribuição associados aos sistemas observados. Sua análise ao longo do tempo permite acompanhar o deslocamento e a evolução dessas estruturas. Para a geração computacional dos campos radar, essa dimensão espacial é particularmente relevante. Dois campos podem apresentar distribuições semelhantes de valores e, ainda assim, representar situações distintas devido à posição, à extensão e à organização dos núcleos.
+A interpretação meteorológica da refletividade deve considerar tanto sua intensidade quanto sua organização espacial. Os campos de radar permitem identificar regiões de eco, núcleos de maior
+intensidade e padrões de distribuição associados aos sistemas observados. Sua análise ao longo do tempo permite acompanhar o deslocamento e a evolução dessas estruturas. Para a geração computacional
+dos campos radar, essa dimensão espacial é particularmente relevante. Dois campos podem apresentar distribuições semelhantes de valores e, ainda assim, representar situações distintas devido à
+posição, à extensão e à organização dos núcleos.
 
-Embora a refletividade esteja relacionada às características dos hidrometeoros, sua conversão em taxa de precipitação requer hipóteses adicionais. Essa conversão depende de fatores como a distribuição de tamanhos das partículas, sua fase e sua evolução durante a queda. Além disso, o volume observado pelo radar pode estar situado acima da superfície, de modo que a precipitação detectada em altitude pode sofrer alterações antes de atingir o solo. Essas condições limitam a interpretação direta da intensidade do eco como uma medida de chuva na superfície.
+Embora a refletividade esteja relacionada às características dos hidrometeoros, sua conversão em taxa de precipitação requer hipóteses adicionais. Essa conversão depende de fatores como a distribuição
+de tamanhos das partículas, sua fase e sua evolução durante a queda. Além disso, o volume observado pelo radar pode estar situado acima da superfície, de modo que a precipitação detectada em altitude
+pode sofrer alterações antes de atingir o solo. Essas condições limitam a interpretação direta da intensidade do eco como uma medida de chuva na superfície.
 
-A pesquisa efetuada nesta dissertação utiliza como alvo de interesse o campo de refletividade, representado em dBZ. Essa definição orienta a análise para a intensidade e a organização dos ecos presentes no produto radar. Assim, as expressões “evento intenso” e “extremo”, quando associadas ao alvo, devem ser interpretadas em relação aos critérios de refletividade estabelecidos no protocolo experimental. Uma afirmação sobre extremos de precipitação superficial exigiria uma definição própria e evidências compatíveis com essa grandeza.
+A pesquisa efetuada nesta dissertação utiliza como alvo de interesse o campo de refletividade, representado em dBZ. Essa definição orienta a análise para a intensidade e a organização dos ecos
+presentes no produto radar. Assim, as expressões “evento intenso” e “extremo”, quando associadas ao alvo, devem ser interpretadas em relação aos critérios de refletividade estabelecidos no protocolo
+experimental. Uma afirmação sobre extremos de precipitação superficial exigiria uma definição própria e evidências compatíveis com essa grandeza.
 
-A geometria da observação, ilustrada na Figura ~\ref{fig:geometria-radar} também influencia a qualidade e a representatividade dos campos. O feixe se alarga com a distância, aumentando o volume amostrado e reduzindo a capacidade de distinguir estruturas pequenas~\citep{noaa_feixe_radar}. Sua trajetória depende da refração atmosférica e, em condições usuais de propagação, sua altura em relação à superfície tende a aumentar com a distância ao equipamento. Como resultado, diferentes regiões de uma imagem podem representar volumes de dimensões e alturas distintas. A adoção de uma grade regular para apresentar os dados deve ser interpretada à luz dessas diferenças de amostragem.
+A geometria da observação, ilustrada na Figura ~\ref{fig:geometria-radar} também influencia a qualidade e a representatividade dos campos. O feixe se alarga com a distância, aumentando o volume
+amostrado e reduzindo a capacidade de distinguir estruturas pequenas~\citep{noaa_feixe_radar}. Sua trajetória depende da refração atmosférica e, em condições usuais de propagação, sua altura em
+relação à superfície tende a aumentar com a distância ao equipamento. Como resultado, diferentes regiões de uma imagem podem representar volumes de dimensões e alturas distintas. A adoção de uma grade
+regular para apresentar os dados deve ser interpretada à luz dessas diferenças de amostragem.
 
-Outras limitações decorrem da interação do sinal com o ambiente~\citep{bom_radar}. Obstáculos podem bloquear parte do feixe, enquanto alvos não meteorológicos podem produzir retornos que interferem na interpretação. A atenuação pode reduzir o sinal recebido de regiões situadas além de áreas de precipitação intensa, e condições de propagação anômala podem favorecer ecos provenientes da superfície. Esses efeitos justificam a adoção de critérios de controle de qualidade e a identificação das regiões em que a observação possui validade para a análise pretendida.
+Outras limitações decorrem da interação do sinal com o ambiente~\citep{bom_radar}. Obstáculos podem bloquear parte do feixe, enquanto alvos não meteorológicos podem produzir retornos que interferem na
+interpretação. A atenuação pode reduzir o sinal recebido de regiões situadas além de áreas de precipitação intensa, e condições de propagação anômala podem favorecer ecos provenientes da superfície.
+Esses efeitos justificam a adoção de critérios de controle de qualidade e a identificação das regiões em que a observação possui validade para a análise pretendida.
 
-No uso de produtos de medições de radar disponibilizados como imagens, a grandeza observada passa por uma etapa adicional de representação. Um arquivo PNG contém valores de pixels cuja interpretação depende da paleta, dos intervalos de intensidade e das convenções do produto. Quando uma cor representa uma faixa de refletividade, sua decodificação preserva essa discretização. Também é necessário identificar elementos gráficos, áreas externas ao domínio e códigos associados à indisponibilidade de dados. A construção de um alvo numérico a partir dessas imagens exige, portanto, uma correspondência documentada entre a representação visual e o significado atribuído a cada pixel.
+No uso de produtos de medições de radar disponibilizados como imagens, a grandeza observada passa por uma etapa adicional de representação. Um arquivo PNG contém valores de pixels cuja interpretação
+depende da paleta, dos intervalos de intensidade e das convenções do produto. Quando uma cor representa uma faixa de refletividade, sua decodificação preserva essa discretização. Também é necessário
+identificar elementos gráficos, áreas externas ao domínio e códigos associados à indisponibilidade de dados. A construção de um alvo numérico a partir dessas imagens exige, portanto, uma
+correspondência documentada entre a representação visual e o significado atribuído a cada pixel.
 
-Nesse processo, a ausência de eco detectável, a ausência de observação e a posição externa ao domínio válido devem receber tratamentos explícitos. A ausência de eco detectável descreve o resultado de uma observação válida, condicionado à sensibilidade e às regras do produto. A ausência de observação indica que não há informação suficiente para atribuir um estado meteorológico àquele local e instante. A região externa ao domínio corresponde a uma delimitação espacial da análise. Confundir essas situações pode introduzir valores artificiais no conjunto de dados e alterar a frequência estimada dos eventos.
+Nesse processo, a ausência de eco detectável, a ausência de observação e a posição externa ao domínio válido devem receber tratamentos explícitos. A ausência de eco detectável descreve o resultado de
+uma observação válida, condicionado à sensibilidade e às regras do produto. A ausência de observação indica que não há informação suficiente para atribuir um estado meteorológico àquele local e
+instante. A região externa ao domínio corresponde a uma delimitação espacial da análise. Confundir essas situações pode introduzir valores artificiais no conjunto de dados e alterar a frequência
+estimada dos eventos.
 
-Caso a ausência de eco seja representada por zero no tensor utilizado pelo modelo, esse valor deve ser definido como uma convenção de codificação. Sua interpretação depende do contrato numérico do conjunto de dados, pois o valor físico de 0 dBZ possui significado próprio na escala de refletividade. A máscara de validade deve permitir identificar os pontos efetivamente observados, de modo que perdas de treinamento e métricas de avaliação considerem apenas as regiões pertinentes ao experimento. A especificação dessa codificação, dos produtos selecionados e das regras de validade espacial é apresentada no capítulo ~\ref{cap:dados}, dedicado à construção do conjunto de dados.
+Caso a ausência de eco seja representada por zero no tensor utilizado pelo modelo, esse valor deve ser definido como uma convenção de codificação. Sua interpretação depende do contrato numérico do
+conjunto de dados, pois o valor físico de 0 dBZ possui significado próprio na escala de refletividade. A máscara de validade deve permitir identificar os pontos efetivamente observados, de modo que
+perdas de treinamento e métricas de avaliação considerem apenas as regiões pertinentes ao experimento. A especificação dessa codificação, dos produtos selecionados e das regras de validade espacial é
+apresentada no capítulo ~\ref{cap:dados}, dedicado à construção do conjunto de dados.
 
-Esses fundamentos orientam o uso do radar Sumaré como referência observacional para a geração condicional de campos de refletividade. O alvo disponibilizado ao modelo resulta da medição, do processamento do produto e de sua representação numérica. Compreender essas etapas permite delimitar o significado físico dos valores gerados e interpretar as diferenças entre os campos observados e simulados
+Esses fundamentos orientam o uso do radar Sumaré como referência observacional para a geração condicional de campos de refletividade. O alvo disponibilizado ao modelo resulta da medição, do
+processamento do produto e de sua representação numérica. Compreender essas etapas permite delimitar o significado físico dos valores gerados e interpretar as diferenças entre os campos observados e
+simulados
 
 \begin{figure}
     \centering
     \input{imagens/cap2/figura01_geometria_radar}
-    \caption[Representação esquemática da amostragem por radar meteorológico e dos estados de validade da observação.]{ O alargamento do feixe, sua altura sobre a superfície e a obstrução parcial influenciam a interpretação dos ecos. A geometria e o domínio são ilustrativos, sem parametrização específica do radar Sumaré. Fonte: elaboração própria, com base nos fundamentos de radar apresentados pela NOAA e pelo Bureau of Meteorology.}
+    \caption[Amostragem por radar e validade observacional]{Representação esquemática da amostragem por radar meteorológico e dos estados de validade da observação. O alargamento do feixe, sua altura
+    sobre a superfície e a obstrução parcial influenciam a interpretação dos ecos. A geometria e o domínio são ilustrativos, sem parametrização específica do radar Sumaré. Fonte: elaboração própria,
+    com base nos fundamentos de radar apresentados pela NOAA e pelo Bureau of Meteorology.}
     \label{fig:geometria-radar}
 \end{figure}
 
 \section{Reanálises Atmosféricas e ERA5}
 \label{secao_2_2}
 
-As reanálises atmosféricas fornecem estimativas retrospectivas do estado da atmosfera a partir da combinação de observações e modelos numéricos. Essa combinação é realizada por assimilação de dados, procedimento que considera as informações disponíveis e suas incertezas para estimar campos atmosféricos espacialmente completos. As observações contribuem para restringir a solução, enquanto o modelo estabelece relações físicas entre as variáveis e permite representar regiões com menor disponibilidade de medições. Por seu caráter retrospectivo, a reanálise pode incorporar observações e revisões que não estavam disponíveis no momento de uma previsão operacional ~~\citep{c3s_era5_single}.
+As reanálises atmosféricas fornecem estimativas retrospectivas do estado da atmosfera a partir da combinação de observações e modelos numéricos. Essa combinação é realizada por assimilação de dados,
+procedimento que considera as informações disponíveis e suas incertezas para estimar campos atmosféricos espacialmente completos. As observações contribuem para restringir a solução, enquanto o modelo
+estabelece relações físicas entre as variáveis e permite representar regiões com menor disponibilidade de medições. Por seu caráter retrospectivo, a reanálise pode incorporar observações e revisões
+que não estavam disponíveis no momento de uma previsão operacional ~\citep{c3s_era5_single}.
 
-A utilização de um sistema de processamento consistente ao longo de um período extenso favorece análises da variabilidade atmosférica e a construção de conjuntos de dados para aprendizado de máquina. Entretanto, a qualidade das estimativas depende também da quantidade, da distribuição e das características das observações assimiladas. Mudanças no sistema de observação podem afetar a representação de diferentes períodos. Por essa razão, a consistência do processamento deve ser considerada em conjunto com as incertezas e limitações das fontes observacionais ~~\citep{hersbach2020era5}.
+A utilização de um sistema de processamento consistente ao longo de um período extenso favorece análises da variabilidade atmosférica e a construção de conjuntos de dados para aprendizado de máquina.
+Entretanto, a qualidade das estimativas depende também da quantidade, da distribuição e das características das observações assimiladas. Mudanças no sistema de observação podem afetar a representação
+de diferentes períodos. Por essa razão, a consistência do processamento deve ser considerada em conjunto com as incertezas e limitações das fontes observacionais ~\citep{hersbach2020era5}.
 
-O ERA5 corresponde à quinta geração de reanálises produzidas pelo \textit{European Centre for Medium-Range Weather Forecasts} (ECMWF), no âmbito do \textit{Copernicus Climate Change Service}. Sua configuração atmosférica principal possui resolução horizontal nominal de aproximadamente 31 km, 137 níveis verticais de modelo e saídas horárias. Essas características permitem descrever a evolução tridimensional de diversas variáveis atmosféricas, oferecendo uma base para estudos que relacionam condições ambientais e fenômenos observados em escalas locais ~~\citep{hersbach2020era5}.
+O ERA5 corresponde à quinta geração de reanálises produzidas pelo \textit{European Centre for Medium-Range Weather Forecasts} (ECMWF), no âmbito do \textit{Copernicus Climate Change Service}. Sua
+configuração atmosférica principal possui resolução horizontal nominal de aproximadamente 31 km, 137 níveis verticais de modelo e saídas horárias. Essas características permitem descrever a evolução
+tridimensional de diversas variáveis atmosféricas, oferecendo uma base para estudos que relacionam condições ambientais e fenômenos observados em escalas locais ~\citep{hersbach2020era5}.
 
-A produção do ERA5 utiliza o \textit{Integrated Forecasting System} (IFS) e a assimilação variacional em quatro dimensões, denominada 4D-Var. O procedimento considera a evolução temporal do estado atmosférico e as observações disponíveis em janelas de assimilação de 12 horas. Dessa forma, o horário de validade de um campo identifica o instante representado pela estimativa, enquanto a informação utilizada para produzi-la pode estar distribuída ao longo da janela de assimilação ~~\citep{ecmwf_era5_documentacao}.
+A produção do ERA5 utiliza o \textit{Integrated Forecasting System} (IFS) e a assimilação variacional em quatro dimensões, denominada 4D-Var. O procedimento considera a evolução temporal do estado
+atmosférico e as observações disponíveis em janelas de assimilação de 12 horas. Dessa forma, o horário de validade de um campo identifica o instante representado pela estimativa, enquanto a informação
+utilizada para produzi-la pode estar distribuída ao longo da janela de assimilação ~\citep{ecmwf_era5_documentacao}.
 
-Os produtos ERA5 são disponibilizados em diferentes representações verticais. Os dados em níveis de pressão incluem campos interpolados para superfícies isobáricas, como 850 e 500 hPa. Já a coleção denominada \textit{single levels }reúne variáveis próximas à superfície e outras grandezas bidimensionais, incluindo integrais da coluna atmosférica. Portanto, a classificação nessa coleção não implica que todas as variáveis correspondam a uma medida junto ao solo ~~\citep{ecmwf_era5_documentacao}.
+Os produtos ERA5 são disponibilizados em diferentes representações verticais. Os dados em níveis de pressão incluem campos interpolados para superfícies isobáricas, como 850 e 500 hPa. Já a coleção
+denominada \textit{single levels }reúne variáveis próximas à superfície e outras grandezas bidimensionais, incluindo integrais da coluna atmosférica. Portanto, a classificação nessa coleção não
+implica que todas as variáveis correspondam a uma medida junto ao solo ~\citep{ecmwf_era5_documentacao}.
 
-No planejamento deste trabalho, o condicionamento é formado por 12 canais ERA5 que representam aspectos de umidade, temperatura e escoamento atmosférico. O conjunto inclui o conteúdo total de vapor d’água na coluna, a temperatura a 2 m, as componentes zonal e meridional do vento a 10 m e, nos níveis de 850 e 500 hPa, temperatura, umidade relativa e as duas componentes horizontais do vento. A organização dessas variáveis em famílias permite formular hipóteses sobre quais informações ambientais contribuem para a geração dos campos de refletividade.
+No planejamento deste trabalho, o condicionamento é formado por 12 canais ERA5 que representam aspectos de umidade, temperatura e escoamento atmosférico. O conjunto inclui o conteúdo total de vapor
+d’água na coluna, a temperatura a 2 m, as componentes zonal e meridional do vento a 10 m e, nos níveis de 850 e 500 hPa, temperatura, umidade relativa e as duas componentes horizontais do vento. A
+organização dessas variáveis em famílias permite formular hipóteses sobre quais informações ambientais contribuem para a geração dos campos de refletividade.
 
-O conteúdo total de vapor d’água na coluna, identificado por `tcwv`, expressa a massa de vapor integrada verticalmente por unidade de área, usualmente em \(\mathrm{kg}\,\mathrm{m}^{-2}\). A temperatura a 2 m, identificada por `t2m`, representa a condição térmica do ar nessa altura em relação à superfície. As componentes `u10` e `v10`, expressas em \(\mathrm{m}\,\mathrm{s}^{-1}\), descrevem o vento a 10 m nas direções zonal e meridional. Pela convenção adotada, valores positivos correspondem respectivamente ao movimento para leste e para norte, como indicado em ~~\citep{c3s_era5_single}.
+O conteúdo total de vapor d’água na coluna, identificado por \texttt{tcwv}, expressa a massa de vapor integrada verticalmente por unidade de área, usualmente em \(\mathrm{kg}\,\mathrm{m}^{-2}\). A
+temperatura a 2 m, identificada por \texttt{t2m}, representa a condição térmica do ar nessa altura em relação à superfície. As componentes \texttt{u10} e \texttt{v10}, expressas em
+\(\mathrm{m}\,\mathrm{s}^{-1}\), descrevem o vento a 10 m nas direções zonal e meridional. Pela convenção adotada, valores positivos correspondem respectivamente ao movimento para leste e para norte,
+como indicado em ~\citep{c3s_era5_single}.
 
-Nos níveis de pressão, as temperaturas são expressas em Kelvin, a umidade relativa em porcentagem e as componentes do vento em \(\mathrm{m}\,\mathrm{s}^{-1}\). As superfícies de 850 e 500 hPa permitem amostrar condições em diferentes porções da troposfera. Sua altura geométrica varia conforme o estado atmosférico e a localização, de modo que um nível de pressão não corresponde a uma altitude fixa. A umidade relativa nesses níveis descreve a proximidade da saturação segundo a definição termodinâmica do produto, enquanto as componentes do vento descrevem o escoamento horizontal em cada superfície isobárica ~~\citep{c3s_era5_pressure}.
+Nos níveis de pressão, as temperaturas são expressas em Kelvin, a umidade relativa em porcentagem e as componentes do vento em \(\mathrm{m}\,\mathrm{s}^{-1}\). As superfícies de 850 e 500 hPa permitem
+amostrar condições em diferentes porções da troposfera. Sua altura geométrica varia conforme o estado atmosférico e a localização, de modo que um nível de pressão não corresponde a uma altitude fixa.
+A umidade relativa nesses níveis descreve a proximidade da saturação segundo a definição termodinâmica do produto, enquanto as componentes do vento descrevem o escoamento horizontal em cada superfície
+isobárica ~\citep{c3s_era5_pressure}.
 
-Para esta pesquisa, a combinação entre o vapor integrado na coluna e a umidade relativa em dois níveis oferece representações complementares da condição de umidade. A primeira informa o conteúdo integrado, enquanto as demais acrescentam informação sobre níveis específicos. Essa seleção permite investigar se ambientes com conteúdos semelhantes de vapor apresentam relações distintas com o radar quando consideradas as condições em altitude. A contribuição de cada variável deverá ser estabelecida pelos diagnósticos e experimentos, considerando também a dependência entre os preditores.
+Para esta pesquisa, a combinação entre o vapor integrado na coluna e a umidade relativa em dois níveis oferece representações complementares da condição de umidade. A primeira informa o conteúdo
+integrado, enquanto as demais acrescentam informação sobre níveis específicos. Essa seleção permite investigar se ambientes com conteúdos semelhantes de vapor apresentam relações distintas com o radar
+quando consideradas as condições em altitude. A contribuição de cada variável deverá ser estabelecida pelos diagnósticos e experimentos, considerando também a dependência entre os preditores.
 
-De forma semelhante, as temperaturas próximas à superfície e em altitude permitem investigar associações entre a estrutura térmica amostrada e os campos de refletividade. O conjunto selecionado fornece uma descrição parcial do perfil vertical. Assim, a interpretação de sua contribuição deve permanecer vinculada aos níveis efetivamente disponíveis. Nesta dissertação, a família térmica constitui uma hipótese de condicionamento cuja importância será examinada por meio da caracterização dos dados e das ablações do modelo.
+As temperaturas em diferentes níveis descrevem parte da estrutura térmica, enquanto as componentes do vento caracterizam o escoamento. A relação dessas famílias com os ecos será examinada pela
+caracterização estatística e pelas ablações, considerando a dependência e a redundância entre canais.
 
-As componentes do vento fornecem informação vetorial em diferentes alturas e níveis de pressão. Sua utilização permite investigar a associação entre o escoamento representado pelo ERA5 e a posição, a extensão e a organização dos ecos. A contribuição dessa família pode envolver relações espaciais entre pontos e níveis, o que motiva sua avaliação tanto nos diagnósticos quanto nos experimentos de geração. A importância atribuída a esses canais dependerá da capacidade demonstrada pelo modelo em utilizar essa informação.
+Na construção dos pares ERA5–radar, também é necessário distinguir a resolução do sistema de origem da grade em que os dados são distribuídos. Os produtos atmosféricos selecionados do \textit{Climate
+Data Store} são disponibilizados em uma grade regular de latitude e longitude com espaçamento de \(0{,}25^\circ\), obtida por remapeamento dos campos de origem (~\citep{c3s_era5_pressure}). Uma
+interpolação posterior para a resolução do radar estabelece correspondência entre coordenadas, porém mantém as limitações informacionais dos preditores, conforme ilustrado na Figura
+\ref{fig:era5_multiescala}. O detalhamento espacial presente no alvo deverá ser aprendido a partir das relações entre os pares de treinamento, tema desenvolvido na discussão sobre
+\textit{downscaling}.
 
-Na construção dos pares ERA5–radar, também é necessário distinguir a resolução do sistema de origem da grade em que os dados são distribuídos. Os produtos atmosféricos selecionados do \textit{Climate Data Store} são disponibilizados em uma grade regular de latitude e longitude com espaçamento de \(0{,}25^\circ\), obtida por remapeamento dos campos de origem (~\citep{c3s_era5_pressure}). Uma interpolação posterior para a resolução do radar estabelece correspondência entre coordenadas, porém mantém as limitações informacionais dos preditores, conforme ilustrado na Figura \ref{fig:era5_multiescala} O detalhamento espacial presente no alvo deverá ser aprendido a partir das relações entre os pares de treinamento, tema desenvolvido na discussão sobre \textit{downscaling}.
+O alinhamento temporal requer atenção semelhante. Os canais selecionados descrevem estados associados a horários de validade, e sua disponibilização horária deve ser interpretada de acordo com a
+semântica temporal de cada variável. A documentação do ERA5 distingue parâmetros instantâneos, médias e acumulações, distinção necessária para construir pares coerentes com o produto radar utilizado
+(~\citep{ecmwf_era5_documentacao}). No presente estudo, a regra de associação temporal entre entrada e alvo integra o contrato de dados apresentado no capítulo ~\ref{cap:dados}.
 
-O alinhamento temporal requer atenção semelhante. Os canais selecionados descrevem estados associados a horários de validade, e sua disponibilização horária deve ser interpretada de acordo com a semântica temporal de cada variável. A documentação do ERA5 distingue parâmetros instantâneos, médias e acumulações, distinção necessária para construir pares coerentes com o produto radar utilizado (~\citep{ecmwf_era5_documentacao}). No presente estudo, a regra de associação temporal entre entrada e alvo integra o contrato de dados apresentado no capítulo ~\ref{cap:dados}.
-
-O ERA5 fornece, portanto, a representação ambiental que condiciona a geração do campo de refletividade. A seleção dos 12 canais estabelece quais aspectos desse ambiente estarão disponíveis ao modelo. A análise experimental deverá quantificar sua contribuição e avaliar em que medida essas informações permitem representar a intensidade, a organização espacial e a variabilidade dos ecos observados pelo radar Sumaré.
+O ERA5 fornece, portanto, a representação ambiental que condiciona a geração do campo de refletividade. A seleção dos 12 canais estabelece quais aspectos desse ambiente estarão disponíveis ao modelo.
+A análise experimental deverá quantificar sua contribuição e avaliar em que medida essas informações permitem representar a intensidade, a organização espacial e a variabilidade dos ecos observados
+pelo radar Sumaré.
 
 \begin{figure}
     \centering
     \includegraphics[width=0.8\linewidth]{imagens/cap2/figura02_era5_multiescala.png}
-    \caption[Organização das variáveis por níveis de pressão, alturas próximas à superfície e conteúdo integrado na coluna.]{ Nos painéis inferiores, um campo sintético em grade 8 × 8 é interpolado para 96 × 96 pontos, enquanto o terceiro painel ilustra uma estrutura de pequena escala. As cores dos dois primeiros painéis representam a mesma variável sintética e compartilham os limites −1 e 1. O terceiro painel utiliza uma variável distinta em unidades arbitrárias. Os campos não constituem um par observado ERA5–radar. As superfícies de pressão não indicam altitudes fixas.}
+    \caption[Variáveis atmosféricas e interpolação espacial]{Organização das variáveis por níveis de pressão, alturas próximas à superfície e conteúdo integrado na coluna. Nos painéis inferiores, um
+    campo sintético em grade 8 $\times$ 8 é interpolado para 96 $\times$ 96 pontos, enquanto o terceiro painel ilustra uma estrutura de pequena escala. As cores dos dois primeiros painéis representam
+    a mesma variável sintética e compartilham os limites $-1$ e 1. O terceiro painel utiliza uma variável distinta em unidades arbitrárias. Os campos não constituem um par observado ERA5–radar. As
+    superfícies de pressão não indicam altitudes fixas.}
     \label{fig:era5_multiescala}
 \end{figure}
 
-\section{Escalas Meteorológicas e Downscalling}
+\section{Escalas Meteorológicas e Downscaling}
 \label{secao_2_3}
 
-A atmosfera apresenta fenômenos com diferentes extensões espaciais e durações, desde movimentos turbulentos locais até sistemas de circulação de grande escala. A identificação dessas escalas permite relacionar os processos de interesse às capacidades dos instrumentos de observação e dos modelos utilizados para representá-los. Orlanski (1975) \cite{orlanski1975escalas} propôs uma classificação baseada na extensão horizontal dos fenômenos, na qual a mesoescala é subdividida em meso-\(\alpha\), aproximadamente entre 200 e 2.000 km, meso-\(\beta\), entre 20 e 200 km, e meso-\(\gamma\), entre 2 e 20 km. Esses intervalos constituem referências para organizar a análise, considerando que fenômenos atmosféricos podem envolver estruturas e interações que atravessam diferentes faixas de escala.
+A atmosfera apresenta fenômenos com diferentes extensões espaciais e durações, desde movimentos turbulentos locais até sistemas de circulação de grande escala. A identificação dessas escalas permite
+relacionar os processos de interesse às capacidades dos instrumentos de observação e dos modelos utilizados para representá-los. Orlanski (1975) \cite{orlanski1975escalas} propôs uma classificação
+baseada na extensão horizontal dos fenômenos, na qual a mesoescala é subdividida em meso-\(\alpha\), aproximadamente entre 200 e 2.000 km, meso-\(\beta\), entre 20 e 200 km, e meso-\(\gamma\), entre 2
+e 20 km. Esses intervalos constituem referências para organizar a análise, considerando que fenômenos atmosféricos podem envolver estruturas e interações que atravessam diferentes faixas de escala.
 
-No contexto desta pesquisa, essa organização permite distinguir o ambiente atmosférico representado pelos preditores das estruturas observadas no campo radar. As variáveis de umidade, temperatura e vento descrevem aspectos do estado atmosférico associados à formação e à organização dos sistemas precipitantes. O campo de refletividade, por sua vez, expressa uma realização espacial dos ecos, com núcleos, gradientes e regiões de diferentes intensidades. A relação entre essas representações constitui o problema investigado na geração condicional ERA5–radar.
+No contexto desta pesquisa, essa organização permite distinguir o ambiente atmosférico representado pelos preditores das estruturas observadas no campo radar. As variáveis de umidade, temperatura e
+vento descrevem aspectos do estado atmosférico associados à formação e à organização dos sistemas precipitantes. O campo de refletividade, por sua vez, expressa uma realização espacial dos ecos, com
+núcleos, gradientes e regiões de diferentes intensidades. A relação entre essas representações constitui o problema investigado na geração condicional ERA5–radar.
 
-A reanálise ERA5 possui resolução horizontal nominal de aproximadamente 31 km em sua configuração atmosférica de alta resolução e disponibiliza resultados horários, conforme descrito por Hersbach et al. (2020) ~~\citep{hersbach2020era5}. Essas características permitem acompanhar a evolução do ambiente atmosférico, mas impõem limites à representação explícita de estruturas de menor escala. A resolução nominal, o espaçamento da grade utilizada para distribuir os dados e a escala efetivamente representada pelo sistema devem ser considerados separadamente na interpretação dos campos.
+A reanálise ERA5 possui resolução horizontal nominal de aproximadamente 31 km em sua configuração atmosférica de alta resolução e disponibiliza resultados horários, conforme descrito por Hersbach et
+al. (2020) ~\citep{hersbach2020era5}. Essas características permitem acompanhar a evolução do ambiente atmosférico, mas impõem limites à representação explícita de estruturas de menor escala. A
+resolução nominal, o espaçamento da grade utilizada para distribuir os dados e a escala efetivamente representada pelo sistema devem ser considerados separadamente na interpretação dos campos.
 
-Essa distinção é relevante quando os preditores são interpolados para a grade do radar. A interpolação calcula valores nas coordenadas de destino a partir dos valores disponíveis na grade de origem. Com isso, facilita o alinhamento espacial e a organização dos tensores utilizados pelo modelo. Entretanto, a quantidade de pontos da grade resultante não corresponde à quantidade de observações independentes. Uma representação interpolada mais densa conserva as limitações informacionais da fonte e do procedimento de interpolação. No presente estudo, a existência de valores de ERA5 em cada posição do alvo deve, portanto, ser interpretada como uma compatibilização espacial dos preditores.
+Essa distinção é relevante quando os preditores são interpolados para a grade do radar. A interpolação calcula valores nas coordenadas de destino a partir dos valores disponíveis na grade de origem.
+Com isso, facilita o alinhamento espacial e a organização dos tensores utilizados pelo modelo. Entretanto, a quantidade de pontos da grade resultante não corresponde à quantidade de observações
+independentes. Uma representação interpolada mais densa conserva as limitações informacionais da fonte e do procedimento de interpolação. No presente estudo, a existência de valores de ERA5 em cada
+posição do alvo deve, portanto, ser interpretada como uma compatibilização espacial dos preditores.
 
-O termo \textit{downscaling} designa procedimentos utilizados para obter informação em escalas mais detalhadas a partir de condições descritas em escalas mais amplas. Duas abordagens recorrentes são o \textit{downscaling} dinâmico e o estatístico. O primeiro utiliza modelos físicos de maior resolução, frequentemente regionais, cujas condições de contorno são fornecidas por um sistema de escala mais ampla. O segundo estabelece relações empíricas entre preditores de maior escala e variáveis locais, utilizando dados históricos para estimar essas relações. Ambas as abordagens procuram representar detalhes locais compatíveis com as condições de maior escala, embora empreguem mecanismos distintos para fazê-lo \cite{eccc_downscaling}.
+O termo \textit{downscaling} designa procedimentos utilizados para obter informação em escalas mais detalhadas a partir de condições descritas em escalas mais amplas. Duas abordagens recorrentes são o
+\textit{downscaling} dinâmico e o estatístico. O primeiro utiliza modelos físicos de maior resolução, frequentemente regionais, cujas condições de contorno são fornecidas por um sistema de escala mais
+ampla. O segundo estabelece relações empíricas entre preditores de maior escala e variáveis locais, utilizando dados históricos para estimar essas relações. Ambas as abordagens procuram representar
+detalhes locais compatíveis com as condições de maior escala, embora empreguem mecanismos distintos para fazê-lo \cite{eccc_downscaling}.
 
-Nesse enquadramento, a abordagem desta dissertação utiliza pares de campos atmosféricos e observações radar para aprender uma relação condicional. Os preditores descrevem o ambiente disponível ao modelo, enquanto o alvo define a estrutura espacial a ser gerada. A capacidade dessa relação de produzir informação relevante deve ser verificada em períodos independentes, considerando a intensidade dos ecos, sua distribuição espacial e a variabilidade entre situações meteorológicas.
+Nesse enquadramento, a abordagem desta dissertação utiliza pares de campos atmosféricos e observações radar para aprender uma relação condicional. Os preditores descrevem o ambiente disponível ao
+modelo, enquanto o alvo define a estrutura espacial a ser gerada. A capacidade dessa relação de produzir informação relevante deve ser verificada em períodos separados do treinamento, considerando a
+intensidade dos ecos, sua distribuição espacial e a variabilidade entre situações meteorológicas.
 
-A super-resolução constitui uma formulação relacionada, geralmente associada à obtenção de uma representação de maior resolução a partir de outra mais grosseira. Na aplicação ERA5–radar, há também uma mudança entre as grandezas de entrada e de saída. Temperatura, umidade e componentes do vento são utilizadas para condicionar um campo de refletividade. Assim, o problema combina detalhamento espacial e inferência entre variáveis físicas. A proposta do CorrDiff contempla essa possibilidade de gerar canais distintos daqueles disponíveis na entrada, utilizando uma etapa de regressão e uma etapa generativa de correção residual (Mardani et al., 2025) \cite{mardani2025corrdiff}.
+A super-resolução constitui uma formulação relacionada, geralmente associada à obtenção de uma representação de maior resolução a partir de outra mais grosseira. Na aplicação ERA5–radar, há também uma
+mudança entre as grandezas de entrada e de saída. Temperatura, umidade e componentes do vento são utilizadas para condicionar um campo de refletividade. Assim, o problema combina detalhamento espacial
+e inferência entre variáveis físicas. A proposta do CorrDiff contempla essa possibilidade de gerar canais distintos daqueles disponíveis na entrada, utilizando uma etapa de regressão e uma etapa
+generativa de correção residual (Mardani et al., 2025) \cite{mardani2025corrdiff}.
 
-A passagem entre escalas envolve informação que pode permanecer indeterminada diante dos preditores disponíveis. Ambientes semelhantes na representação de maior escala podem estar associados a diferentes configurações locais. Por exemplo, dois episódios podem apresentar condições próximas de umidade e temperatura nos campos utilizados como entrada, enquanto os núcleos radar ocupam posições diferentes. Esse exemplo ilustra a necessidade de investigar quanto da estrutura observada pode ser determinado pelo condicionamento e quanto permanece variável.
+A passagem entre escalas envolve informação que pode permanecer indeterminada diante dos preditores disponíveis. Ambientes semelhantes na representação de maior escala podem estar associados a
+diferentes configurações locais. Por exemplo, dois episódios podem apresentar condições próximas de umidade e temperatura nos campos utilizados como entrada, enquanto os núcleos radar ocupam posições
+diferentes. Esse exemplo ilustra a necessidade de investigar quanto da estrutura observada pode ser determinado pelo condicionamento e quanto permanece variável.
 
 Uma formulação probabilística permite representar essa questão por meio da distribuição condicional
 
@@ -126,15 +211,22 @@ Uma formulação probabilística permite representar essa questão por meio da d
 p(Y\mid X),
 \]
 
-em que \(X\) representa os campos atmosféricos utilizados como preditores e \(Y\) representa o campo radar. Uma abordagem generativa procura produzir realizações compatíveis com essa distribuição. Essa perspectiva fundamenta o uso de modelos de difusão para \textit{downscaling} atmosférico, conforme explorado por Mardani et al. (2025) \cite{mardani2025corrdiff}. A descrição da distribuição condicional e dos mecanismos de geração será desenvolvida nas seções seguintes.
+em que \(X\) representa os campos atmosféricos utilizados como preditores e \(Y\) representa o campo radar. Uma abordagem generativa procura produzir realizações compatíveis com essa distribuição.
+Essa perspectiva fundamenta o uso de modelos de difusão para \textit{downscaling} atmosférico, conforme explorado por Mardani et al. (2025) \cite{mardani2025corrdiff}. A descrição da distribuição
+condicional e dos mecanismos de geração será desenvolvida nas seções seguintes.
 
-A definição das escalas deve contemplar também o suporte temporal das variáveis. Um campo observado em um instante, uma média temporal e um máximo calculado em uma janela representam alvos diferentes. Para ilustrar essa diferença, considere um máximo calculado independentemente em cada pixel. O campo resultante pode reunir intensidades ocorridas em momentos distintos, de modo que sua estrutura espacial não precisa coincidir com nenhuma imagem individual da janela. A operação temporal escolhida passa, portanto, a integrar a definição científica do alvo e deve ser considerada na interpretação dos resultados.
+A definição das escalas deve contemplar também o suporte temporal das variáveis. Um campo observado em um instante, uma média temporal e um máximo calculado em uma janela representam alvos diferentes.
+Para ilustrar essa diferença, considere um máximo calculado independentemente em cada pixel. O campo resultante pode reunir intensidades ocorridas em momentos distintos, de modo que sua estrutura
+espacial não precisa coincidir com nenhuma imagem individual da janela. A operação temporal escolhida passa, portanto, a integrar a definição científica do alvo e deve ser considerada na interpretação
+dos resultados.
 
-Essa questão também delimita a relação entre \textit{downscaling} e\textit{ nowcasting}. A Organização Meteorológica Mundial caracteriza \textit{nowcasting} como a previsão com detalhe local para o período que vai do presente até seis horas à frente, incluindo a descrição das condições atuais (\textit{World Meteorological Organization} ~~\citep{wmo_nowcasting} ). Para avaliar especificamente a capacidade de previsão futura, é necessário estabelecer o instante de emissão, o horizonte previsto e as informações efetivamente disponíveis naquele instante.
+Essa questão também delimita a relação entre \textit{downscaling} e\textit{ nowcasting}. A Organização Meteorológica Mundial caracteriza \textit{nowcasting} como a previsão com detalhe local para o
+período que vai do presente até seis horas à frente, incluindo a descrição das condições atuais (\textit{World Meteorological Organization} ~\citep{wmo_nowcasting} ). Para avaliar especificamente a
+capacidade de previsão futura, é necessário estabelecer o instante de emissão, o horizonte previsto e as informações efetivamente disponíveis naquele instante.
 
-Na formulação contemporânea, o objetivo pode ser representado por \(p(Y_t\mid X_t)\), em que entrada e alvo se referem ao mesmo instante nominal. Uma formulação de previsão futura corresponde a \(p(Y_{t+\tau}\mid\mathcal{I}_t)\), em que \(\tau>0\) é o horizonte de previsão e \(\mathcal{I}_t\) reúne as informações disponíveis até o instante de emissão. A utilização de uma reanálise retrospectiva exige que essa disponibilidade seja examinada antes de atribuir significado operacional ao experimento.
-
-Para o problema ERA5–Sumaré, essas definições orientam a interpretação do ganho obtido pelo modelo. O detalhamento espacial gerado deve ser avaliado em relação à informação dos preditores, à semântica do produto radar e ao suporte temporal do alvo. A avaliação experimental deverá verificar em quais condições o modelo representa adequadamente as intensidades e a organização dos ecos, bem como a variabilidade associada às estruturas de menor escala.
+Na formulação contemporânea, o objetivo pode ser representado por \(p(Y_t\mid X_t)\), em que entrada e alvo se referem ao mesmo instante nominal. Uma formulação de previsão futura corresponde a
+\(p(Y_{t+\tau}\mid\mathcal{I}_t)\), em que \(\tau>0\) é o horizonte de previsão e \(\mathcal{I}_t\) reúne as informações disponíveis até o instante de emissão. A utilização de uma reanálise
+retrospectiva exige que essa disponibilidade seja examinada antes de atribuir significado operacional ao experimento.
 
 
 \section{Aprendizado Supervisionado para Campos geofísicos}
@@ -151,12 +243,12 @@ aos campos ERA5 selecionados, enquanto o alvo corresponde ao campo de refletivid
 representações podem ser escritas como
 
 \[
-X\in\mathbb{R}^{C\times H\times W},
+X\in\mathbb{R}^{n_c\times H\times W},
 \qquad
 Y\in\mathbb{R}^{1\times H\times W},
 \]
-em que \(C\) representa o número de canais preditores e \(H\) e \(W\) correspondem às dimensões espaciais da grade ou do recorte utilizado.
-Na configuração de referência do estudo, \(C=12\). Essa notação pressupõe que a entrada e o alvo tenham sido previamente alinhados
+em que \(n_c\) representa o número de canais preditores e \(H\) e \(W\) correspondem às dimensões espaciais da grade ou do recorte utilizado.
+Na configuração de referência do estudo, \(n_c=12\). Essa notação pressupõe que a entrada e o alvo tenham sido previamente alinhados
 na representação espacial utilizada pelo modelo.
 
 A organização em canais preserva a identidade das variáveis e permite processá-las conjuntamente. Entretanto, o alinhamento dos tensores
@@ -191,7 +283,7 @@ provenientes das representações mais profundas.
 
 Embora tenha sido apresentada originalmente para segmentação de imagens biomédicas, a organização da U-Net oferece uma referência
 para tarefas que exigem uma saída densa, com uma estimativa em cada posição. Na aplicação desta pesquisa, o objetivo é produzir valores
-contínuos associados ao alvo radar. A configuração das camadas desaída, das transformações numéricas e da função de perda deve ser
+contínuos associados ao alvo radar. A configuração das camadas de saída, das transformações numéricas e da função de perda deve ser
 coerente com esse objetivo. A arquitetura empregada nos experimentos será especificada no capítulo ~\ref{cap:metodologia}.
 
 Uma função de perda comum em regressão é o erro quadrático médio.
@@ -221,7 +313,7 @@ f^{*}
 \mathbb{E}\!\left[\|Y-f(X)\|^2\right],
 \]
 em que \(\mathcal{F}\) representa a classe de funções admissíveis.
-Se \(\mathbb{E}[\|Y\|^2]<\infty\) a média condicional pertencer
+Se \(\mathbb{E}[\|Y\|^2]<\infty\) e a média condicional pertencer
 a essa classe, uma solução é dada por
 \[
 f^{*}(x)=\mathbb{E}[Y\mid X=x],
@@ -248,8 +340,8 @@ equiprováveis e sua média ponto a ponto.
     \centering
     \includegraphics[width=0.5\linewidth]
     {imagens/cap2/figura03_media_condicional.png}
-    \caption[Exemplo sintético de duas configurações equiprováveis
-    sob o mesmo condicionamento hipotético.]{ A média é calculada
+    \caption[Média condicional e variabilidade espacial]{Exemplo sintético de duas configurações equiprováveis
+    sob o mesmo condicionamento hipotético. A média é calculada
     ponto a ponto em unidades arbitrárias e apresenta intensidades
     reduzidas nas posições dos núcleos. Os três painéis inferiores
     mostram realizações possíveis, na sequência A, B e A. Todas as
@@ -359,17 +451,24 @@ a incluir a distribuição de campos compatíveis com uma mesma entrada.
 \section{Modelagem Probabilística e Generativa}
 \label{secao_2_5}
 
-A modelagem probabilística permite representar a variabilidade dos campos radar associada às informações atmosféricas disponíveis. Enquanto uma regressão determinística produz uma estimativa pontual para cada entrada, a abordagem probabilística descreve uma distribuição de resultados possíveis. No problema desta dissertação, o objeto de interesse é a distribuição condicional
+A modelagem probabilística permite representar a variabilidade dos campos radar associada às informações atmosféricas disponíveis. Enquanto uma regressão determinística produz uma estimativa pontual
+para cada entrada, a abordagem probabilística descreve uma distribuição de resultados possíveis. No problema desta dissertação, o objeto de interesse é a distribuição condicional
 
 \[
 p(Y\mid X),
 \]
 
-em que \(X\) representa os preditores ERA5 e \(Y\) representa o campo radar no espaço numérico definido para o treinamento. Essa formulação permite investigar tanto a estrutura previsível do alvo quanto a variabilidade que permanece diante do condicionamento adotado.
+em que \(X\) representa os preditores ERA5 e \(Y\) representa o campo radar no espaço numérico definido para o treinamento. Essa formulação permite investigar tanto a estrutura previsível do alvo
+quanto a variabilidade que permanece diante do condicionamento adotado.
 
-Uma distribuição condicional pode apresentar diferentes configurações de maior probabilidade. No contexto espacial, essa multimodalidade pode envolver posições alternativas para os núcleos de refletividade, diferenças em sua extensão ou distintas organizações dos ecos. Como exemplo conceitual, um ambiente descrito por determinados campos de umidade, temperatura e vento pode ser compatível com mais de uma configuração local. A existência e a magnitude dessa variabilidade deverão ser examinadas empiricamente no conjunto ERA5–radar.
+Uma distribuição condicional pode apresentar diferentes configurações de maior probabilidade. No contexto espacial, essa multimodalidade pode envolver posições alternativas para os núcleos de
+refletividade, diferenças em sua extensão ou distintas organizações dos ecos. Como exemplo conceitual, um ambiente descrito por determinados campos de umidade, temperatura e vento pode ser compatível
+com mais de uma configuração local. A existência e a magnitude dessa variabilidade deverão ser examinadas empiricamente no conjunto ERA5–radar.
 
-A interpretação da incerteza requer distinguir suas fontes. A incerteza aleatória está associada à variabilidade dos dados diante da informação utilizada, enquanto a incerteza epistêmica corresponde às limitações do conhecimento do modelo. Kendall e Gal (2017) \cite{kendall2017uncertainties} discutem essa distinção no aprendizado profundo. Na presente aplicação, informações ambientais adicionais podem reduzir parte da variabilidade condicional, e uma maior diversidade de exemplos pode melhorar a estimação das relações aprendidas. A dispersão produzida por diferentes amostras de um gerador com parâmetros fixos representa a variabilidade de sua distribuição aprendida, sem necessariamente quantificar a incerteza sobre esses parâmetros.
+A interpretação da incerteza requer distinguir suas fontes. A incerteza aleatória está associada à variabilidade dos dados diante da informação utilizada, enquanto a incerteza epistêmica corresponde
+às limitações do conhecimento do modelo. Kendall e Gal (2017) \cite{kendall2017uncertainties} discutem essa distinção no aprendizado profundo. Na presente aplicação, informações ambientais adicionais
+podem reduzir parte da variabilidade condicional, e uma maior diversidade de exemplos pode melhorar a estimação das relações aprendidas. A dispersão produzida por diferentes amostras de um gerador com
+parâmetros fixos representa a variabilidade de sua distribuição aprendida, sem necessariamente quantificar a incerteza sobre esses parâmetros.
 
 Um modelo generativo condicional pode ser representado por
 
@@ -377,7 +476,8 @@ Um modelo generativo condicional pode ser representado por
 \widehat{Y}^{(m)}=G_{\theta}(X,\xi^{(m)}),
 \]
 
-em que \(\theta\) representa os parâmetros aprendidos e \(\xi^{(m)}\) é uma realização de uma variável aleatória utilizada na geração. Mantendo \(X\) fixo e variando \(\xi^{(m)}\), obtém-se um conjunto de \(M\) campos, denominado \textit{ensemble}. Cada membro corresponde a uma realização da distribuição estimada pelo modelo.
+em que \(\theta\) representa os parâmetros aprendidos e \(\xi^{(m)}\) é uma realização de uma variável aleatória utilizada na geração. Mantendo \(X\) fixo e variando \(\xi^{(m)}\), obtém-se um
+conjunto de \(M\) campos, denominado \textit{ensemble}. Cada membro corresponde a uma realização da distribuição estimada pelo modelo.
 
 O \textit{ensemble} permite calcular estatísticas de interesse. Para um limiar \(\tau\) de refletividade e uma posição espacial \(s\), a probabilidade empírica de excedência pode ser estimada por
 
@@ -391,19 +491,27 @@ O \textit{ensemble} permite calcular estatísticas de interesse. Para um limiar 
 \right].
 \]
 
-Nessa expressão, os membros devem estar expressos na mesma escala física do limiar. Também podem ser estimados quantis, intervalos e probabilidades de eventos definidos sobre regiões. A quantidade de membros influencia a precisão dessas estimativas e a resolução das probabilidades empíricas.
+Nessa expressão, os membros devem estar expressos na mesma escala física do limiar. Também podem ser estimados quantis, intervalos e probabilidades de eventos definidos sobre regiões. A quantidade de
+membros influencia a precisão dessas estimativas e a resolução das probabilidades empíricas.
 
-A qualidade probabilística envolve calibração e concentração da distribuição, frequentemente denominada \textit{sharpness}. A calibração expressa a compatibilidade estatística entre probabilidades previstas e ocorrências observadas. Por exemplo, entre muitos casos aos quais se atribui probabilidade próxima de 70\% para uma excedência, espera-se uma frequência observada próxima desse valor. A concentração descreve o quanto a distribuição restringe os resultados possíveis. Gneiting, Balabdaoui e Raftery (2007) \cite{gneiting2007calibration} propõem buscar distribuições concentradas sujeitas à calibração.
+A qualidade probabilística envolve calibração e concentração da distribuição, frequentemente denominada \textit{sharpness}. A calibração expressa a compatibilidade estatística entre probabilidades
+previstas e ocorrências observadas. Por exemplo, entre muitos casos aos quais se atribui probabilidade próxima de 70\% para uma excedência, espera-se uma frequência observada próxima desse valor. A
+concentração descreve o quanto a distribuição restringe os resultados possíveis. Gneiting, Balabdaoui e Raftery (2007) \cite{gneiting2007calibration} propõem buscar distribuições concentradas sujeitas
+à calibração.
 
-Essas propriedades devem ser avaliadas em dados independentes. Um ensemble com grande dispersão pode produzir intervalos pouco informativos, enquanto um conjunto excessivamente concentrado pode representar insuficientemente a variabilidade observada. A diversidade visual dos membros, isoladamente, não estabelece a qualidade das probabilidades.
+Essas propriedades devem ser avaliadas em dados independentes. Um ensemble com grande dispersão pode produzir intervalos pouco informativos, enquanto um conjunto excessivamente concentrado pode
+representar insuficientemente a variabilidade observada. A diversidade visual dos membros, isoladamente, não estabelece a qualidade das probabilidades.
 
-Na aplicação ERA5–Sumaré, a modelagem generativa permitirá investigar se as realizações produzidas representam adequadamente a intensidade, a posição e a organização dos ecos. A avaliação deverá considerar as propriedades dos membros individuais e das distribuições obtidas a partir do conjunto, preparando a análise dos modelos de difusão e das métricas probabilísticas.
+Na aplicação ERA5–Sumaré, a modelagem generativa permitirá investigar se as realizações produzidas representam adequadamente a intensidade, a posição e a organização dos ecos. A avaliação deverá
+considerar as propriedades dos membros individuais e das distribuições obtidas a partir do conjunto, preparando a análise dos modelos de difusão e das métricas probabilísticas.
 
 
 \section{Modelos de Difusão e CorrDiff}
 \label{secao_2_6}
 
-Os modelos de difusão aprendem a gerar dados por meio de operações de perturbação e remoção de ruído. Durante o treinamento, exemplos são corrompidos em diferentes intensidades, e uma rede aprende informações que permitem reverter essa perturbação. Na geração, o processo começa com uma realização de ruído e aplica sucessivas transformações até produzir uma amostra da distribuição aprendida. Ho, Jain e Abbeel (2020) \cite{ho2020denoising} apresentam uma formulação de referência dessa abordagem, denominada \textit{Denoising Diffusion Probabilistic Models} (DDPM).
+Os modelos de difusão aprendem a gerar dados por meio de operações de perturbação e remoção de ruído. Durante o treinamento, exemplos são corrompidos em diferentes intensidades, e uma rede aprende
+informações que permitem reverter essa perturbação. Na geração, o processo começa com uma realização de ruído e aplica sucessivas transformações até produzir uma amostra da distribuição aprendida. Ho,
+Jain e Abbeel (2020) \cite{ho2020denoising} apresentam uma formulação de referência dessa abordagem, denominada \textit{Denoising Diffusion Probabilistic Models} (DDPM).
 
 Na formulação DDPM, um exemplo \(y_0\) pode ser perturbado diretamente em uma etapa \(k\) por
 
@@ -423,19 +531,24 @@ em que
 \bar{\alpha}_k=\prod_{j=1}^{k}(1-\beta_j)
 \]
 
-e \(\beta_j\) controla a quantidade de ruído introduzida em cada etapa. Conforme a perturbação aumenta, a informação do exemplo original se torna menos evidente. Uma parametrização comum treina a rede para estimar o ruído adicionado, fornecendo informação para o processo reverso (Ho, Jain e Abbeel, 2020) \cite{ho2020ddpm}.
+e \(\beta_j\) controla a quantidade de ruído introduzida em cada etapa. Conforme a perturbação aumenta, a informação do exemplo original se torna menos evidente. Uma parametrização comum treina a rede
+para estimar o ruído adicionado, fornecendo informação para o processo reverso (Ho, Jain e Abbeel, 2020) \cite{ho2020denoising}.
 
-O índice \(k\) descreve uma etapa computacional do processo generativo. No problema meteorológico, o horário de validade do campo e o horizonte de previsão possuem definições próprias. A sucessão de etapas de remoção de ruído constrói uma amostra e não deve ser interpretada como a evolução física de uma tempestade.
+O índice \(k\) descreve uma etapa computacional do processo generativo. No problema meteorológico, o horário de validade do campo e o horizonte de previsão possuem definições próprias. A sucessão de
+etapas de remoção de ruído constrói uma amostra e não deve ser interpretada como a evolução física de uma tempestade.
 
-Na geração condicional, a rede recebe também informações \(X\) que orientam a amostragem. Para a presente pesquisa, essas informações correspondem aos preditores ERA5. O modelo aprende, assim, a utilizar o ambiente atmosférico na reconstrução de exemplos perturbados e, posteriormente, na geração de campos compatíveis com esse condicionamento.
+Na geração condicional, a rede recebe também informações \(X\) que orientam a amostragem. Para a presente pesquisa, essas informações correspondem aos preditores ERA5. O modelo aprende, assim, a
+utilizar o ambiente atmosférico na reconstrução de exemplos perturbados e, posteriormente, na geração de campos compatíveis com esse condicionamento.
 
-Há diferentes formulações para treinamento e amostragem. Karras et al. (2022) \cite{karras2022edm} organizam escolhas como parametrização do ruído, pré-condicionamento da rede, ponderação da perda e solução numérica do processo generativo na abordagem conhecida como \textit{Elucidated Diffusion Models} (EDM). Em uma representação simplificada do treinamento, um exemplo é perturbado por
+Há diferentes formulações para treinamento e amostragem. Karras et al. (2022) \cite{karras2022edm} organizam escolhas como parametrização do ruído, pré-condicionamento da rede, ponderação da perda e
+solução numérica do processo generativo na abordagem conhecida como \textit{Elucidated Diffusion Models} (EDM). Em uma representação simplificada do treinamento, um exemplo é perturbado por
 
 \[
 y_{\sigma}=y+\sigma\varepsilon,
 \]
 
-e um denoiser \(D_{\theta}(y_{\sigma},\sigma,X)\) é ajustado para recuperar \(y\), com uma ponderação dependente do nível de ruído. A geração percorre níveis decrescentes de \(\sigma\), utilizando as estimativas da rede. A parametrização DDPM apresentada anteriormente oferece uma introdução ao mecanismo, enquanto o EDM estabelece escolhas específicas de implementação e amostragem.
+e um denoiser \(D_{\theta}(y_{\sigma},\sigma,X)\) é ajustado para recuperar \(y\), com uma ponderação dependente do nível de ruído. A geração percorre níveis decrescentes de \(\sigma\), utilizando as
+estimativas da rede. A parametrização DDPM apresentada anteriormente oferece uma introdução ao mecanismo, enquanto o EDM estabelece escolhas específicas de implementação e amostragem.
 
 O CorrDiff utiliza uma decomposição entre regressão e geração residual. Inicialmente, um modelo determinístico estima
 
@@ -457,31 +570,43 @@ O estágio de difusão aprende a gerar resíduos condicionados à informação d
 \widehat{\mu}(X)+\widehat{R}^{(m)}.
 \]
 
-Mardani et al. (2025) \cite{mardani2025corrdiff} empregam uma rede de regressão para estimar a média e um modelo de difusão baseado em EDM para produzir correções estocásticas. A Figura \ref{fig:corrdiff} apresenta a decomposição
+Mardani et al. (2025) \cite{mardani2025corrdiff} empregam uma rede de regressão para estimar a média e um modelo de difusão baseado em EDM para produzir correções estocásticas. A Figura
+\ref{fig:corrdiff} apresenta a decomposição
 entre regressão, geração residual e recomposição do campo.
 
 \begin{figure}
     \centering
     \includegraphics[width=1.0\linewidth]{imagens/cap2/diagramaCorrdiff.png}
     %\input{imagens/cap2/diagrama_tikz}
-    \caption[Esquema conceitual da regressão e da geração residual condicionadas aos preditores ERA5.]{O campo final é obtido pela soma da estimativa determinística e de uma realização residual. Os painéis inferiores são construções sintéticas para ilustrar ruído, estado intermediário, residual e recomposição. A sequência não resulta da execução de um \textit{sampler} treinado e não representa evolução meteorológica. O residual contém correções positivas e negativas, em unidades arbitrárias.}
+    \caption[Regressão e geração residual por difusão]{Esquema conceitual da regressão e da geração residual condicionadas aos preditores ERA5. O campo final é obtido pela soma da estimativa
+    determinística e de uma realização residual. Os painéis inferiores são construções sintéticas para ilustrar ruído, estado intermediário, residual e recomposição. A sequência não resulta da
+    execução de um \textit{sampler} treinado e não representa evolução meteorológica. O residual contém correções positivas e negativas, em unidades arbitrárias.}
     \label{fig:corrdiff}
 \end{figure}
 
 
-Para esta dissertação, essa decomposição permite formular duas questões experimentais. A primeira examina quais características do radar podem ser estimadas pelo estágio determinístico a partir dos 12 canais ERA5. A segunda investiga se a geração residual acrescenta variabilidade espacial e de intensidade compatível com os dados observados. O residual também pode conter erros sistemáticos da regressão, de modo que sua interpretação depende da qualidade do primeiro estágio.
+Para esta dissertação, essa decomposição permite formular duas questões experimentais. A primeira examina quais características do radar podem ser estimadas pelo estágio determinístico a partir dos 12
+canais ERA5. A segunda investiga se a geração residual acrescenta variabilidade espacial e de intensidade compatível com os dados observados. O residual também pode conter erros sistemáticos da
+regressão, de modo que sua interpretação depende da qualidade do primeiro estágio.
 
-A decomposição deve ser realizada em um espaço numérico consistente. Se o alvo for transformado ou normalizado, a estimativa da média, o residual e sua recomposição precisam respeitar essa representação. A conversão para a escala física será necessária para interpretar intensidades e aplicar limiares em dBZ. O significado dos valores destinados à ausência de eco e das máscaras deve acompanhar todo o processamento.
+A decomposição deve ser realizada em um espaço numérico consistente. Se o alvo for transformado ou normalizado, a estimativa da média, o residual e sua recomposição precisam respeitar essa
+representação. A conversão para a escala física será necessária para interpretar intensidades e aplicar limiares em dBZ. O significado dos valores destinados à ausência de eco e das máscaras deve
+acompanhar todo o processamento.
 
-Outro aspecto é a coerência temporal. A geração de campos para instantes sucessivos, quando realizada sem um mecanismo explícito de acoplamento temporal, pode produzir variações entre imagens que não correspondem à evolução observada. Mardani et al. (2025)\cite{mardani2025corrdiff} reconhecem essa limitação na geração de estruturas de pequena escala. No estudo ERA5–Sumaré, a qualidade de campos individuais e a consistência de sequências constituem propriedades que exigem avaliações específicas.
+Outro aspecto é a coerência temporal. A geração de campos para instantes sucessivos, quando realizada sem um mecanismo explícito de acoplamento temporal, pode produzir variações entre imagens que não
+correspondem à evolução observada. Mardani et al. (2025)\cite{mardani2025corrdiff} reconhecem essa limitação na geração de estruturas de pequena escala. No estudo ERA5–Sumaré, a qualidade de campos
+individuais e a consistência de sequências constituem propriedades que exigem avaliações específicas.
 
-A utilização do CorrDiff será avaliada a partir da comparação entre o estágio de regressão, os membros gerados e as observações. Essa comparação deverá estabelecer se a correção residual contribui para os objetivos científicos do estudo, especialmente a representação dos extremos, da estrutura espacial e da variabilidade condicional.
+A utilização do CorrDiff será avaliada a partir da comparação entre o estágio de regressão, os membros gerados e as observações. Essa comparação deverá estabelecer se a correção residual contribui
+para os objetivos científicos do estudo, especialmente a representação dos extremos, da estrutura espacial e da variabilidade condicional.
 
 
 \section{Métricas de Avaliação}
 \label{secao_2_7}
 
-A avaliação de campos radar gerados requer medidas complementares de intensidade, detecção de eventos, organização espacial e qualidade probabilística. Essas dimensões respondem a perguntas diferentes e podem apresentar resultados distintos para um mesmo modelo. O protocolo precisa explicitar a escala numérica, a máscara, a unidade de agregação e o produto avaliado, como o estágio de regressão, um membro individual ou a média do \textit{ensemble}.
+A avaliação de campos radar gerados requer medidas complementares de intensidade, detecção de eventos, organização espacial e qualidade probabilística. Essas dimensões respondem a perguntas diferentes
+e podem apresentar resultados distintos para um mesmo modelo. O protocolo precisa explicitar a escala numérica, a máscara, a unidade de agregação e o produto avaliado, como o estágio de regressão, um
+membro individual ou a média do \textit{ensemble}.
 
 Para \(N\) pares válidos de estimativa \(\widehat{y}_i\) e observação \(y_i\), as métricas pontuais incluem
 
@@ -498,45 +623,51 @@ Para \(N\) pares válidos de estimativa \(\widehat{y}_i\) e observação \(y_i\)
 \]
 
 \[
-\mathrm{Viés}
+\text{Viés}
 =
 \frac{1}{N}\sum_{i=1}^{N}(\widehat{y}_i-y_i).
 \]
 
-O MAE mede a magnitude média do erro, o RMSE atribui maior influência a diferenças grandes e o viés identifica a tendência média de superestimação ou subestimação. Erros positivos e negativos podem se compensar no viés \cite{jwgfvr_verification}.
+O MAE mede a magnitude média do erro, o RMSE atribui maior influência a diferenças grandes e o viés identifica a tendência média de superestimação ou subestimação. Erros positivos e negativos podem se
+compensar no viés \cite{jwgfvr_verification}.
 
-A avaliação por limiares transforma a intensidade em ocorrência de evento. Para uma excedência definida por \(y\geq\tau\), sejam \(H\) os acertos, \(F\) os falsos alarmes, \(M\) as omissões e \(C\) os negativos corretos. Entre as medidas categóricas estão
+A avaliação por limiares transforma a intensidade em ocorrência de evento. Para uma excedência definida por \(y\geq\tau\), sejam \(H\) os acertos, \(F\) os falsos alarmes, \(O\) as omissões e \(Q\) os
+negativos corretos. Entre as medidas categóricas estão
 
 \[
-\mathrm{POD}=\frac{H}{H+M},
+\mathrm{POD}=\frac{H}{H+O},
 \qquad
 \mathrm{FAR}=\frac{F}{H+F},
 \qquad
-\mathrm{CSI}=\frac{H}{H+F+M}.
+\mathrm{CSI}=\frac{H}{H+F+O}.
 \]
 
-A POD expressa a fração dos eventos observados que foram detectados. A FAR corresponde à proporção de falsos alarmes entre os eventos previstos. O CSI combina acertos, omissões e falsos alarmes. O F1 e o ETS podem ser escritos como
+A POD expressa a fração dos eventos observados que foram detectados. A FAR corresponde à proporção de falsos alarmes entre os eventos previstos. O CSI combina acertos, omissões e falsos alarmes. O F1
+e o ETS podem ser escritos como
 
 \[
-F_1=\frac{2H}{2H+F+M},
+F_1=\frac{2H}{2H+F+O},
 \]
 
 \[
 \mathrm{ETS}
 =
-\frac{H-H_{\mathrm{aleatório}}}
-{H+F+M-H_{\mathrm{aleatório}}},
+\frac{H-H_r}
+{H+F+O-H_r},
 \qquad
-H_{\mathrm{aleatório}}
+H_r
 =
-\frac{(H+F)(H+M)}{H+F+M+C}.
+\frac{(H+F)(H+O)}{H+F+O+Q}.
 \]
 
 O ETS incorpora uma correção pelos acertos esperados sob independência, dados os totais marginais \cite{jwgfvr_verification}.
 
-No conjunto ERA5–radar, cada limiar deve corresponder a um critério de intensidade interpretável. As contagens precisam considerar apenas posições válidas. Casos com denominador nulo exigem uma convenção explícita, e sua frequência deve acompanhar os resultados. A comparação entre períodos também deve informar quantos eventos sustentam cada estimativa, sobretudo para limiares altos.
+No conjunto ERA5–radar, cada limiar deve corresponder a um critério de intensidade interpretável. As contagens precisam considerar apenas posições válidas. Casos com denominador nulo exigem uma
+convenção explícita, e sua frequência deve acompanhar os resultados. A comparação entre períodos também deve informar quantos eventos sustentam cada estimativa, sobretudo para limiares altos.
 
-A posição dos ecos introduz outra dimensão. Um núcleo gerado próximo de sua localização observada pode produzir simultaneamente uma omissão e um falso alarme na avaliação por pixel. O \textit{Fractions Skill Score} (FSS) permite examinar a concordância em diferentes vizinhanças. Para um limiar e uma escala espacial definidos, sejam \(f_i\) e \(o_i\) as frações de pontos com evento em torno da posição \(i\), respectivamente no campo estimado e observado. Então,
+A posição dos ecos introduz outra dimensão. Um núcleo gerado próximo de sua localização observada pode produzir simultaneamente uma omissão e um falso alarme na avaliação por pixel. O
+\textit{Fractions Skill Score} (FSS) permite examinar a concordância em diferentes vizinhanças. Para um limiar e uma escala espacial definidos, sejam \(f_i\) e \(o_i\) as frações de pontos com evento
+em torno da posição \(i\), respectivamente no campo estimado e observado. Então,
 
 \[
 \mathrm{FSS}
@@ -546,13 +677,18 @@ A posição dos ecos introduz outra dimensão. Um núcleo gerado próximo de sua
 {\sum_i f_i^2+\sum_i o_i^2}.
 \]
 
-Valores próximos de um indicam maior concordância das frações. Roberts e Lean (2008) \cite{roberts2008fss} introduzem essa avaliação dependente da escala para precipitação. Sua aplicação à refletividade exige estabelecer os limiares em dBZ, as dimensões das vizinhanças e o tratamento das bordas e máscaras. Quando o denominador é zero, o caso precisa ser tratado conforme o protocolo.A Figura~\ref{fig:avaliacao} exemplifica como erros de
+Valores próximos de um indicam maior concordância das frações. Roberts e Lean (2008) \cite{roberts2008scale} introduzem essa avaliação dependente da escala para precipitação. Sua aplicação à
+refletividade exige estabelecer os limiares em dBZ, as dimensões das vizinhanças e o tratamento das bordas e máscaras. Quando o denominador é zero, o caso precisa ser tratado conforme o protocolo.A
+Figura~\ref{fig:avaliacao} exemplifica como erros de
 posição, suavização e intensidade afetam as métricas apresentadas.
 
 \begin{figure}
     \centering
     \includegraphics[width=0.7\linewidth]{imagens/cap2/figura05_avaliacao.png}
-    \caption[Comparação de campos sintéticos com erros de posição, suavização e intensidade.]{O contorno branco indica o limiar de 25 unidades arbitrárias. A segunda linha mostra a classificação de acertos, omissões, falsos alarmes e negativos corretos; o quadrado destaca uma vizinhança ilustrativa de 15 × 15 pontos. RMSE e CSI são calculados nos 96 × 96 pontos. O FSS utiliza janelas móveis de 15 × 15, considerando apenas centros com janela integralmente contida no domínio. Todos os pontos são válidos. Os resultados são do exemplo sintético, sem significado de desempenho experimental do CorrDiff.}
+    \caption[Erros espaciais e métricas de avaliação]{Comparação de campos sintéticos com erros de posição, suavização e intensidade. O contorno branco indica o limiar de 25 unidades arbitrárias. A
+    segunda linha mostra a classificação de acertos, omissões, falsos alarmes e negativos corretos; o quadrado destaca uma vizinhança ilustrativa de 15 $\times$ 15 pontos. RMSE e CSI são calculados
+    nos 96 $\times$ 96 pontos. O FSS utiliza janelas móveis de 15 $\times$ 15, considerando apenas centros com janela integralmente contida no domínio. Todos os pontos são válidos. Os resultados são
+    do exemplo sintético, sem significado de desempenho experimental do CorrDiff.}
     \label{fig:avaliacao}
 \end{figure}
 
@@ -574,7 +710,7 @@ O \textit{Brier Skill Score} compara esse erro a uma referência,
 
 desde que \(\mathrm{BS}_{\mathrm{ref}}>0\). A referência, como uma probabilidade climatológica estimada no treinamento, precisa ser especificada.
 
-Para o alvo contínuo, o \textit{Continuous Ranked Probability Score} (CRPS) compara a distribuição acumulada prevista \(F_i\) à observação,
+Para previsões distribuídas em uma escala numérica ordenada, o \textit{Continuous Ranked Probability Score} (CRPS) compara a distribuição acumulada prevista \(F_i\) à observação,
 
 \[
 \mathrm{CRPS}(F_i,y_i)
@@ -586,35 +722,54 @@ F_i(z)-\mathbf{1}(y_i\leq z)
 \,\mathrm{d}z.
 \]
 
-Brier Score e CRPS são regras de pontuação próprias, que incentivam a representação fiel da distribuição preditiva em termos de desempenho esperado. Valores menores indicam melhor desempenho. O CRPS calculado por pixel avalia distribuições marginais, exigindo medidas adicionais para a organização espacial conjunta (Gneiting e Raftery, 2007 \cite{gneiting2007scoring}
+Brier Score e CRPS são regras de pontuação próprias, que incentivam a representação fiel da distribuição preditiva em termos de desempenho esperado. Valores menores indicam melhor desempenho. O CRPS
+calculado por pixel avalia distribuições marginais, exigindo medidas adicionais para a organização espacial conjunta \citep{gneiting2007scoring}.
 
-A calibração pode ser examinada por diagramas de confiabilidade, comparando probabilidades previstas e frequências observadas, e por diagnósticos de cobertura dos intervalos. Esses resultados complementam as pontuações agregadas e permitem identificar regiões de excesso ou insuficiência de confiança. A interpretação deve considerar a quantidade de casos em cada faixa de probabilidade (Gneiting, Balabdaoui e Raftery, 2007 \cite{gneiting2007scoring}).
+A calibração pode ser examinada por diagramas de confiabilidade, comparando probabilidades previstas e frequências observadas, e por diagnósticos de cobertura dos intervalos. Esses resultados
+complementam as pontuações agregadas e permitem identificar regiões de excesso ou insuficiência de confiança. A interpretação deve considerar a quantidade de casos em cada faixa de probabilidade
+\citep{gneiting2007calibration}.
 
-A discriminação pode ser avaliada pela curva ROC e pela curva precisão–revocação, variando o limiar aplicado à probabilidade prevista. Na ROC, a taxa de falsos positivos é \(F/(F+C)\), distinta da FAR definida anteriormente. A \textit{average precision }(AP) resume a relação entre precisão e revocação ao longo dos limiares. Para eventos raros, Saito e Rehmsmeier (2015) \cite{saito2015precisionrecall} mostram a relevância da curva precisão–revocação, cuja interpretação depende da frequência dos positivos. Essas medidas avaliam a ordenação dos casos e devem ser interpretadas junto aos diagnósticos de calibração.
+A discriminação pode ser avaliada pela curva ROC e pela curva precisão–revocação, variando o limiar aplicado à probabilidade prevista. Na ROC, a taxa de falsos positivos é \(F/(F+Q)\), distinta da FAR
+definida anteriormente. A \textit{average precision }(AP) resume a relação entre precisão e revocação ao longo dos limiares. Para eventos raros, Saito e Rehmsmeier (2015)
+\cite{saito2015precisionrecall} mostram a relevância da curva precisão–revocação, cuja interpretação depende da frequência dos positivos. Essas medidas avaliam a ordenação dos casos e devem ser
+interpretadas junto aos diagnósticos de calibração.
 
-A avaliação desta pesquisa deverá combinar resultados globais e estratificados por intensidade, período e condição meteorológica. Para preservar a interpretação do ganho generativo, serão distinguidas as avaliações dos membros, da média do ensemble e das probabilidades de excedência. Limiares, escalas espaciais, referências e regras de agregação serão definidos no protocolo experimental, considerando o número de eventos efetivamente disponível.
+A avaliação desta pesquisa deverá combinar resultados globais e estratificados por intensidade, período e condição meteorológica. Para preservar a interpretação do ganho generativo, serão distinguidas
+as avaliações dos membros, da média do ensemble e das probabilidades de excedência. Limiares, escalas espaciais, referências e regras de agregação serão definidos no protocolo experimental,
+considerando o número de eventos efetivamente disponível.
 
 
 \section{Avaliação temporal e generalização}
 \label{secao_2_8}
 
-A generalização temporal corresponde à capacidade de aplicar relações aprendidas em determinados períodos a dados de outros períodos. Em aplicações meteorológicas, essa avaliação deve considerar a dependência entre observações próximas, a sazonalidade e as possíveis mudanças na distribuição dos dados. O desempenho em exemplos separados aleatoriamente pode responder a uma pergunta diferente daquela associada à aplicação do modelo em anos posteriores.
+A generalização temporal corresponde à capacidade de aplicar relações aprendidas em determinados períodos a dados de outros períodos. Em aplicações meteorológicas, essa avaliação deve considerar a
+dependência entre observações próximas, a sazonalidade e as possíveis mudanças na distribuição dos dados. O desempenho em exemplos separados aleatoriamente pode responder a uma pergunta diferente
+daquela associada à aplicação do modelo em anos posteriores.
 
-Roberts et al. (2017) \cite{roberts2017cross} discutem como estruturas temporais, espaciais e hierárquicas podem produzir estimativas excessivamente favoráveis de desempenho quando ignoradas na validação. A separação em blocos procura alinhar a avaliação ao tipo de generalização pretendido, embora o tamanho e a organização desses blocos precisem considerar a dependência dos dados e o objetivo do estudo.
+Roberts et al. (2017) \cite{roberts2017crossvalidation} discutem como estruturas temporais, espaciais e hierárquicas podem produzir estimativas excessivamente favoráveis de desempenho quando ignoradas
+na validação. A separação em blocos procura alinhar a avaliação ao tipo de generalização pretendido, embora o tamanho e a organização desses blocos precisem considerar a dependência dos dados e o
+objetivo do estudo.
 
-No conjunto ERA5–radar, recortes sobrepostos de uma mesma imagem compartilham observações. Imagens próximas também podem representar etapas do mesmo episódio meteorológico. Essas propriedades motivam a definição das partições antes da distribuição dos patches entre treinamento, validação e teste. Os recortes provenientes de uma mesma observação devem preservar sua vinculação à partição de origem. Quando episódios ou janelas temporais atravessam fronteiras entre conjuntos, o protocolo deve avaliar a necessidade de agrupamento ou de intervalos de separação.
+No conjunto ERA5–radar, recortes sobrepostos de uma mesma imagem compartilham observações. Imagens próximas também podem representar etapas do mesmo episódio meteorológico. Essas propriedades motivam
+a definição das partições antes da distribuição dos patches entre treinamento, validação e teste. Os recortes provenientes de uma mesma observação devem preservar sua vinculação à partição de origem.
+Quando episódios ou janelas temporais atravessam fronteiras entre conjuntos, o protocolo deve avaliar a necessidade de agrupamento ou de intervalos de separação.
 
-O vazamento de informação também pode ocorrer durante o pré-processamento e a seleção do modelo. Estatísticas de normalização, transformações ajustadas aos dados e parâmetros de referências climatológicas devem ser estimados a partir do conjunto de treinamento. A validação orienta escolhas como arquitetura e hiperparâmetros, enquanto o teste deve permanecer reservado para a avaliação final. Consultas repetidas ao teste para ajustar decisões comprometem sua função como avaliação independente. A Figura~\ref{fig:separacao_temporal} ilustra a vinculação
+O vazamento de informação também pode ocorrer durante o pré-processamento e a seleção do modelo. Estatísticas de normalização, transformações ajustadas aos dados e parâmetros de referências
+climatológicas devem ser estimados a partir do conjunto de treinamento. A validação orienta escolhas como arquitetura e hiperparâmetros, enquanto o teste deve permanecer reservado para a avaliação
+final. Consultas repetidas ao teste para ajustar decisões comprometem sua função como avaliação independente. A Figura~\ref{fig:separacao_temporal} ilustra a vinculação
 das observações às partições e o ajuste da normalização a partir do treinamento.
 
 \begin{figure}
     \centering
     \input{imagens/cap2/figura06_separacao_temporal}
-    \caption[Organização esquemática das partições de treinamento, validação e teste, com episódios distintos e seus recortes vinculados à partição de origem.]{ Estatísticas de normalização são estimadas no treinamento e aplicadas a todos os conjuntos. Os espaçamentos entre os blocos são gráficos e não definem intervalos de exclusão temporal.}
+    \caption[Separação temporal e vínculo dos recortes]{Organização esquemática das partições de treinamento, validação e teste, com episódios distintos e seus recortes vinculados à partição de
+    origem. Estatísticas de normalização são estimadas no treinamento e aplicadas a todos os conjuntos. Os espaçamentos entre os blocos são gráficos e não definem intervalos de exclusão temporal.}
     \label{fig:separacao_temporal}
 \end{figure}
 
-A separação cronológica permite examinar a aplicação a períodos posteriores, mas não garante que esses períodos apresentem a mesma distribuição dos dados de treinamento. O termo \textit{dataset shift} descreve diferenças entre as distribuições envolvidas no aprendizado e na aplicação. Moreno-Torres et al. (2012)~\cite{morenotorres2012shift} sistematizam essas mudanças no contexto de classificação, oferecendo uma base conceitual para distinguir alterações nos preditores e nas relações com o alvo.
+A separação cronológica permite examinar a aplicação a períodos posteriores, mas não garante que esses períodos apresentem a mesma distribuição dos dados de treinamento. O termo \textit{dataset shift}
+descreve diferenças entre as distribuições envolvidas no aprendizado e na aplicação. Moreno-Torres et al. (2012)~\cite{morenotorres2012shift} sistematizam essas mudanças no contexto de classificação,
+oferecendo uma base conceitual para distinguir alterações nos preditores e nas relações com o alvo.
 
 Na notação desta pesquisa, a mudança de covariáveis corresponde à situação em que
 
@@ -643,12 +798,20 @@ p_t(X,Y)
 \pi_{t,r}\,p_t(X,Y\mid R=r),
 \]
 
-em que \(R\) identifica um regime e \(\pi_{t,r}\) representa sua frequência no período \(t\). Essa formulação permite distinguir, conceitualmente, alterações na frequência dos regimes e mudanças nas distribuições dentro de cada regime. No estudo, essa distinção orienta a análise conjunta de frequências e desempenho condicionado, sem pressupor que os regimes tenham comportamento estável.
+em que \(R\) identifica um regime e \(\pi_{t,r}\) representa sua frequência no período \(t\). Essa formulação permite distinguir, conceitualmente, alterações na frequência dos regimes e mudanças nas
+distribuições dentro de cada regime. No estudo, essa distinção orienta a análise conjunta de frequências e desempenho condicionado, sem pressupor que os regimes tenham comportamento estável.
 
-As mudanças no processo de observação também precisam ser consideradas. Variações de disponibilidade, alterações de produto ou diferenças na interpretação dos pixels podem modificar o conjunto utilizado na avaliação. Por exemplo, um período com maior ausência de imagens durante determinados tipos de situação meteorológica pode apresentar uma composição de casos diferente. A comparação entre anos requer, portanto, a leitura conjunta das métricas e dos indicadores de cobertura, validade e proveniência.
+As mudanças no processo de observação também precisam ser consideradas. Variações de disponibilidade, alterações de produto ou diferenças na interpretação dos pixels podem modificar o conjunto
+utilizado na avaliação. Por exemplo, um período com maior ausência de imagens durante determinados tipos de situação meteorológica pode apresentar uma composição de casos diferente. A comparação entre
+anos requer, portanto, a leitura conjunta das métricas e dos indicadores de cobertura, validade e proveniência.
 
-O desempenho fora da distribuição de treinamento, frequentemente denominado \textit{out-of-distribution} (OOD), deve ser definido em relação às características investigadas. Um período posterior pode conter condições amplamente representadas no treinamento, enquanto uma combinação rara de preditores pode exigir extrapolação mesmo dentro de um ano conhecido. Para esta pesquisa, a caracterização das distribuições dos canais e dos regimes ajudará a interpretar essas situações.
+O desempenho fora da distribuição de treinamento, frequentemente denominado \textit{out-of-distribution} (OOD), deve ser definido em relação às características investigadas. Um período posterior pode
+conter condições amplamente representadas no treinamento, enquanto uma combinação rara de preditores pode exigir extrapolação mesmo dentro de um ano conhecido. Para esta pesquisa, a caracterização das
+distribuições dos canais e dos regimes ajudará a interpretar essas situações.
 
-Testes de estresse podem concentrar a avaliação em períodos ou condições previamente definidos como desafiadores, como eventos intensos ou combinações ambientais pouco frequentes. Seus critérios devem ser estabelecidos antes da inspeção dos resultados finais. Como os pixels e patches apresentam dependência, estimativas de incerteza das métricas devem considerar unidades de reamostragem compatíveis com essa estrutura, como episódios ou blocos temporais.
+Testes de estresse podem concentrar a avaliação em períodos ou condições previamente definidos como desafiadores, como eventos intensos ou combinações ambientais pouco frequentes. Seus critérios devem
+ser estabelecidos antes da inspeção dos resultados finais. Como os pixels e patches apresentam dependência, estimativas de incerteza das métricas devem considerar unidades de reamostragem compatíveis
+com essa estrutura, como episódios ou blocos temporais.
 
-A avaliação temporal do CorrDiff deverá estabelecer em quais condições os resultados se mantêm e como variam diante das diferenças entre períodos. A interpretação combinará o desempenho do modelo, a composição meteorológica e a qualidade das observações, permitindo delimitar a abrangência das conclusões obtidas.
+A avaliação temporal do CorrDiff deverá estabelecer em quais condições os resultados se mantêm e como variam diante das diferenças entre períodos. A interpretação combinará o desempenho do modelo, a
+composição meteorológica e a qualidade das observações, permitindo delimitar a abrangência das conclusões obtidas.
