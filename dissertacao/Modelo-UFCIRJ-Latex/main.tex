@@ -1,0 +1,259 @@
+% =====================================================================
+% Modelo de tese e dissertação da UFCIRJ (LaTeX/abnTeX2)
+% Segue o Manual de Elaboração de Teses, Dissertações e Monografias,
+% 2. ed., DIPPG/UFCIRJ, 2026. Compilar com: pdflatex -> biber -> pdflatex -> pdflatex
+% (no Overleaf, basta enviar o .zip e compilar com pdfLaTeX).
+% Textos entre colchetes são exemplos: substitua ou apague antes da entrega.
+% Cuidado: em tabelas, uma célula que começa com colchete logo após \\ precisa de chaves: {[texto]}.
+% =====================================================================
+\documentclass[
+  12pt,
+  oneside,          % versão digital (oficial); para imprimir frente e verso, troque por twoside
+  a4paper,
+  chapter=TITLE,    % seção primária em maiúsculas
+  section=TITLE,    % seção secundária em maiúsculas
+  english,
+  brazil
+]{abntex2}
+
+% citação longa: usa o ambiente citacao do abnTeX2 (recuo de 4 cm, fonte menor, espaço simples)
+\newenvironment{citacaolonga}{\begin{citacao}\relax}{\end{citacao}}
+
+\usepackage[utf8]{inputenc}
+\usepackage{lastpage}
+\usepackage{indentfirst}
+\usepackage{amsmath}
+\usepackage{csquotes}
+\usepackage{ufcirj-tese}
+
+
+% ---------------- sistema de citação: definido pelo programa (seção 6.1 do manual)
+% autor-data (padrão):
+\usepackage[style=abnt,backend=biber]{biblatex}
+% numérico: comente a linha acima e use esta:
+% \usepackage[style=abnt-numeric,backend=biber]{biblatex}
+\addbibresource{referencias.bib}
+
+% ---------------- dados do trabalho
+\titulo{[Título do trabalho]}
+\subtitulo{[Subtítulo, se houver; senão, deixe vazio]}
+\autor{[Nome Completo do Autor]}
+\local{Rio de Janeiro}
+\data{[Ano de entrega]}
+\programa{[Nome do Programa]}
+\areaconcentracao{[Nome da área de concentração]}
+\tipodetrabalho{[Tese]}            % Tese | Dissertação
+\grau{[Doutor]}                    % Doutor | Mestre
+\nomedograu{[Nome da área]}        % por exemplo: Engenharia Elétrica
+\orientador{[Prof(a). Dr(a). Nome Completo]}
+\coorientador{[Prof(a). Dr(a). Nome Completo]}   % se não houver, apague esta linha
+\dataaprovacao{[dia] de [mês] de [ano]}
+
+\makeatletter
+\hypersetup{pdftitle={\@title}, pdfauthor={\@author}, pdfsubject={\ufcirjnatureza},
+  pdflang={pt-BR}, hidelinks, bookmarksdepth=4}
+\makeatother
+
+\begin{document}
+\selectlanguage{brazil}
+\frenchspacing
+
+% =====================================================================
+% ELEMENTOS PRÉ-TEXTUAIS
+% =====================================================================
+\pretextual
+\imprimircapa
+\imprimirfolhaderosto
+
+% Ficha catalográfica: peça à Biblioteca Central pelo sistema institucional, depois que o
+% presidente da banca validar a versão final (IN 05/2026), e insira aqui sem alterações.
+% A página não é contada nem numerada. Ex.: \ufcirjfichacatalografica{\includegraphics{ficha.pdf}}
+\ufcirjfichacatalografica{[Ficha catalográfica elaborada pela Biblioteca Central (BIBCE)]}
+
+% Errata (opcional): apague se não houver.
+\begin{errata}\relax
+[SOBRENOME, Prenome. \textbf{Título do trabalho}. Ano. Tese (Doutorado em ...) -- Universidade Federal de Ciência e Inovação do Rio de Janeiro, Rio de Janeiro, ano.]
+
+\vspace{\onelineskip}
+\begin{table}[htb]
+\centering\footnotesize
+\begin{tabular}{|p{1.4cm}|p{1cm}|p{3cm}|p{3cm}|}
+  \hline
+  \textbf{Folha} & \textbf{Linha} & \textbf{Onde se lê} & \textbf{Leia-se} \\ \hline
+  {[00]} & {[00]} & {[texto]} & {[texto]} \\ \hline
+\end{tabular}
+\end{table}
+\end{errata}
+
+% Folha de aprovação: reproduza todos os membros efetivos da banca, como na ata
+% (doutorado: no mínimo 5 doutores; mestrado: no mínimo 3; mais 1 quando o coorientador
+% participa - Regulamento Geral, art. 58). Se a presidência coube a outro docente, indique.
+\begin{ufcirjaprovacao}
+  \ufcirjmembro{Prof(a). Dr(a). [Nome Completo] -- [Sigla]}{(Orientador(a) e presidente)}
+  \ufcirjmembro{Prof(a). Dr(a). [Nome Completo] -- [Sigla]}{(Coorientador(a))}
+  \ufcirjmembro{Prof(a). Dr(a). [Nome Completo] -- [Sigla]}{}
+  \ufcirjmembro{Prof(a). Dr(a). [Nome Completo] -- [Sigla]}{}
+  \ufcirjmembro{Prof(a). Dr(a). [Nome Completo] -- [Sigla]}{}
+\end{ufcirjaprovacao}
+
+% Dedicatória (opcional)
+\begin{dedicatoria}\relax
+[A ..., por ...]
+\end{dedicatoria}
+
+% Agradecimentos (opcional)
+\begin{agradecimentos}\relax
+[Texto dos agradecimentos.]
+
+% Obrigatório quando houve bolsa ou financiamento da CAPES (Portaria nº 206/2018):
+O presente trabalho foi realizado com apoio da Coordenação de Aperfeiçoamento de Pessoal de
+Nível Superior -- Brasil (CAPES) -- Código de Financiamento 001.
+\end{agradecimentos}
+
+% Epígrafe (opcional)
+\begin{epigrafe}
+``[Texto da epígrafe.]''
+
+\hfill [Autor da epígrafe]
+\end{epigrafe}
+
+% Declaração de uso de IA generativa: obrigatória quando houve uso (IN 04/2026, art. 7º).
+% Se não houve, apague: a informação vai só no formulário entregue antes da defesa.
+\pretextualchapter{Declaração de uso de inteligência artificial generativa}
+Declaro que, na elaboração deste trabalho, utilizei a(s) ferramenta(s) de inteligência
+artificial generativa [nome, versão ou modelo e empresa desenvolvedora], com a finalidade de
+[finalidade].
+
+A(s) ferramenta(s) foi(ram) utilizada(s) [nas seções ou etapas do trabalho].
+
+Todo conteúdo produzido ou modificado com auxílio dessas ferramentas foi verificado, validado
+e revisado por mim, da seguinte forma: [descrever].
+
+Assumo integral responsabilidade pelo conteúdo deste trabalho, incluindo sua originalidade,
+precisão e integridade científica.
+\clearpage
+
+% Resumo (150 a 500 palavras, parágrafo único) e abstract, com o título no idioma de cada um
+\setlength{\absparsep}{18pt}
+\begin{resumo}
+\begin{center}[Título do trabalho em português]\end{center}
+\noindent [Texto em parágrafo único, de 150 a 500 palavras, com verbos na voz ativa e na
+terceira pessoa do singular: objetivo, método, resultados e conclusões.]
+
+\vspace{\onelineskip}
+\noindent Palavras-chave: [termo 1]; [termo 2]; [termo 3].
+\end{resumo}
+
+\begin{resumo}[Abstract]
+\begin{otherlanguage*}{english}
+\begin{center}[Title of the work in English]\end{center}
+\noindent [English version of the abstract, in a single paragraph.]
+
+\vspace{\onelineskip}
+\noindent Keywords: [term 1]; [term 2]; [term 3].
+\end{otherlanguage*}
+\end{resumo}
+
+% Listas (opcionais)
+\pdfbookmark[0]{\listfigurename}{lof}
+\listoffigures*
+\cleardoublepage
+\pdfbookmark[0]{\listtablename}{lot}
+\listoftables*
+\cleardoublepage
+
+\begin{siglas}
+  \item[ABNT] Associação Brasileira de Normas Técnicas
+  \item[UFCIRJ] Universidade Federal de Ciência e Inovação do Rio de Janeiro
+\end{siglas}
+
+\begin{simbolos}
+  \item[$\lambda$] Comprimento de onda
+\end{simbolos}
+
+% Sumário
+\pdfbookmark[0]{\contentsname}{toc}
+\tableofcontents*
+\cleardoublepage
+
+% =====================================================================
+% ELEMENTOS TEXTUAIS
+% =====================================================================
+\textual
+
+\chapter{Introdução}
+[Texto da introdução: tema, problema, objetivos, justificativa e organização do trabalho.
+A partir desta página o número aparece no canto superior direito.]
+
+\section{Objetivos}
+[Texto.]
+
+\subsection{Objetivos específicos}
+[Texto.]
+
+\chapter{Fundamentação teórica}
+[Exemplo de citação direta curta (NBR 10520:2023):]
+
+Segundo \textcite[45]{souza2021}, ``a calibração periódica reduz o erro sistemático''.
+Estudos de campo confirmam esse resultado \parencite{prado2022}.
+
+\begin{citacaolonga}
+[Citação direta com mais de três linhas: recuo de 4 cm, fonte menor, espaço simples, sem
+aspas. O trecho continua até completar mais de três linhas no trabalho real, e a chamada
+vem no final, com a página.] \parencite[46]{souza2021}.
+\end{citacaolonga}
+
+
+[Equação numerada à direita:]
+\begin{equation}
+  E = m c^2
+\end{equation}
+
+\chapter{Metodologia}
+A \autoref{fig:exemplo} mostra o arranjo experimental (título acima, fonte abaixo).
+
+\begin{figure}[htb]
+  \caption{\label{fig:exemplo}[Título da figura]}
+  \begin{center}
+    \fbox{\parbox[c][3cm][c]{8cm}{\centering\footnotesize [Insira a imagem com \textbackslash includegraphics]}}
+  \end{center}
+  \fonte{elaborada pelo autor.}
+\end{figure}
+
+Os resultados estão na \autoref{tab:exemplo} (padrão do IBGE: sem traços verticais nas laterais).
+
+\begin{table}[htb]
+  \caption{\label{tab:exemplo}[Título da tabela]}
+  \centering\footnotesize
+  \begin{tabular}{ccc}
+    \hline
+    \textbf{[Variável]} & \textbf{[Valor 1]} & \textbf{[Valor 2]} \\ \hline
+    {[a]} & {[0,0]} & {[0,0]} \\
+    {[b]} & {[0,0]} & {[0,0]} \\ \hline
+  \end{tabular}
+  \fonte{elaborada pelo autor.}
+\end{table}
+
+\chapter{Resultados e discussão}
+[Texto.]
+
+\chapter{Conclusão}
+[Conclusões, contribuições, limitações e trabalhos futuros.]
+
+% =====================================================================
+% ELEMENTOS PÓS-TEXTUAIS
+% =====================================================================
+\postextual
+\printbibliography[title=Referências, heading=bibintoc]
+
+\begin{apendicesenv}
+\chapter{[Título do apêndice]}
+[Opcional: documento elaborado pelo próprio autor.]
+\end{apendicesenv}
+
+\begin{anexosenv}
+\chapter{[Título do anexo]}
+[Opcional: documento não elaborado pelo autor.]
+\end{anexosenv}
+
+\end{document}

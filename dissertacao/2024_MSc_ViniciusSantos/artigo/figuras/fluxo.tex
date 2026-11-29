@@ -1,0 +1,15 @@
+\begin{tikzpicture}[font=\footnotesize,>=Latex,
+box/.style={draw,rounded corners=2pt,align=center,text width=3.35cm,minimum height=.8cm},
+line/.style={->,semithick}]
+\node[box] (x) {Standardized ERA5 $X'$};
+\node[box,below=5mm of x] (reg) {Regression $\mu_\phi(X')$};
+\node[box,below=5mm of reg] (dif) {Residual diffusion\\frozen regression};
+\node[box,below=5mm of dif] (out) {Generated field\\$\widehat Y^{(k)}=\mu_\phi(X')+\widehat R^{(k)}$};
+\draw[line] (x)--(reg);
+\draw[line] (reg)--(dif);
+\draw[line] (dif)--(out);
+\draw[line] (x.east)--++(.6,0)|-(dif.east);
+\node[align=center,text width=2.1cm,left=7mm of reg] (m) {Target $Y$ and mask $M$\\supervision only};
+\draw[dashed,line] (m)--(reg);
+\draw[dashed,line] (m.south)|-(dif.west);
+\end{tikzpicture}

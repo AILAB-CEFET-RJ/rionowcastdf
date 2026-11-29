@@ -1,0 +1,156 @@
+% ufcirj-tese.sty
+% Ajustes do abnTeX2 para teses e dissertações da UFCIRJ, conforme o
+% Manual de Elaboração de Teses, Dissertações e Monografias (2. ed., DIPPG/UFCIRJ, 2026)
+% e as normas ABNT NBR 14724:2024, 6023:2025, 6024:2012, 6027:2012, 6028:2021 e 10520:2023.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ufcirj-tese}[2026/11/12 Modelo UFCIRJ (DIPPG)]
+
+% ---------------------------------------------------------------- fontes
+% TeX Gyre Heros: equivalente livre da Arial/Helvetica, tamanho 12 em todo o texto (seção 5.1 do manual)
+\RequirePackage[T1]{fontenc}
+\RequirePackage{tgheros}
+\renewcommand{\familydefault}{\sfdefault}
+\RequirePackage{microtype}
+\RequirePackage{graphicx}
+\RequirePackage{xcolor}
+\definecolor{ufcirjteal}{HTML}{0085A1}
+
+% ---------------------------------------------------------------- página
+% margens: superior e esquerda 3 cm; inferior e direita 2 cm (seção 5.2)
+\setlrmarginsandblock{3cm}{2cm}{*}
+\setulmarginsandblock{3cm}{2cm}{*}
+\checkandfixthelayout
+\setlength{\parindent}{1.25cm}   % recuo de parágrafo (seção 5.3)
+\OnehalfSpacing                  % espaçamento 1,5
+
+% ---------------------------------------------------------------- títulos das seções (Quadro 3 do manual)
+% 1 PRIMÁRIA (maiúsculas, negrito); 1.1 SECUNDÁRIA (maiúsculas); 1.1.1 Terciária (negrito);
+% 1.1.1.1 Quaternária (sem destaque); 1.1.1.1.1 Quinária (itálico). Todas em tamanho 12.
+\renewcommand{\ABNTEXchapterfont}{\sffamily\bfseries}
+\renewcommand{\ABNTEXchapterfontsize}{\normalsize}
+\renewcommand{\ABNTEXsectionfont}{\sffamily\mdseries}
+\renewcommand{\ABNTEXsectionfontsize}{\normalsize}
+\renewcommand{\ABNTEXsubsectionfont}{\sffamily\bfseries}
+\renewcommand{\ABNTEXsubsectionfontsize}{\normalsize}
+\renewcommand{\ABNTEXsubsubsectionfont}{\sffamily\mdseries}
+\renewcommand{\ABNTEXsubsubsectionfontsize}{\normalsize}
+\renewcommand{\ABNTEXsubsubsubsectionfont}{\sffamily\mdseries\itshape}
+\renewcommand{\ABNTEXsubsubsubsectionfontsize}{\normalsize}
+% título da seção primária no alto da página, separado do texto por uma linha de espaço 1,5 (NBR 14724:2024, 5.2.2)
+\setlength{\beforechapskip}{0pt}
+\setlength{\afterchapskip}{\baselineskip}
+% sumário com o mesmo destaque do texto
+\renewcommand{\cftchapterfont}{\sffamily\bfseries}
+\renewcommand{\cftchapterpagefont}{\sffamily\bfseries}
+\renewcommand{\cftsectionfont}{\sffamily}
+\renewcommand{\cftsubsectionfont}{\sffamily\bfseries}
+\renewcommand{\cftsubsubsectionfont}{\sffamily}
+\renewcommand{\cftparagraphfont}{\sffamily\itshape}
+
+% ---------------------------------------------------------------- dados do trabalho
+\newcommand{\programa}[1]{\def\ufcirjprograma{#1}}
+\newcommand{\areaconcentracao}[1]{\def\ufcirjarea{#1}}
+\newcommand{\grau}[1]{\def\ufcirjgrau{#1}}               % Doutor | Mestre
+\newcommand{\nomedograu}[1]{\def\ufcirjnomegrau{#1}}     % área do título: "Engenharia Elétrica"
+\newcommand{\tipodetrabalho}[1]{\def\ufcirjtipo{#1}}     % Tese | Dissertação
+\newcommand{\subtitulo}[1]{\def\ufcirjsubtitulo{#1}}
+\newcommand{\dataaprovacao}[1]{\def\ufcirjdataaprov{#1}}
+\subtitulo{}
+
+\newcommand{\ufcirjtitulocompleto}{\MakeTextUppercase{\imprimirtitulo}%
+  \ifx\ufcirjsubtitulo\empty\else: \MakeTextUppercase{\ufcirjsubtitulo}\fi}
+
+\newcommand{\ufcirjnatureza}{%
+  \ufcirjtipo{} apresentada ao Programa de Pós-Graduação em \ufcirjprograma{} da
+  Universidade Federal de Ciência e Inovação do Rio de Janeiro (UFCIRJ), como requisito
+  parcial para obtenção do título de \ufcirjgrau{} em \ufcirjnomegrau.}
+
+% bloco alinhado do meio da área de texto até a margem direita, em espaço simples (seções 2.2 e 5.3)
+\newcommand{\ufcirjblocodireita}[1]{%
+  \begin{flushright}\begin{minipage}{0.5\textwidth}\SingleSpacing\setlength{\parindent}{0pt}#1\end{minipage}\end{flushright}}
+
+% ---------------------------------------------------------------- capa (Apêndice C do manual)
+\renewcommand{\imprimircapa}{%
+  \begin{capa}%
+    \centering
+    \includegraphics[width=7cm]{logo-ufcirj}\par\vspace{6pt}
+    {\bfseries DIRETORIA DE PESQUISA E PÓS-GRADUAÇÃO\par
+     PROGRAMA DE PÓS-GRADUAÇÃO EM \MakeTextUppercase{\ufcirjprograma}\par}
+    \vspace{4pt}{\color{ufcirjteal}\rule{\textwidth}{1pt}}\par
+    \vspace*{2.2cm}
+    \imprimirautor\par
+    \vspace*{2.2cm}
+    {\bfseries\ufcirjtitulocompleto\par}
+    \vfill
+    \imprimirlocal\par
+    \imprimirdata\par
+  \end{capa}}
+
+% ---------------------------------------------------------------- folha de rosto (Apêndice D)
+\renewcommand{\imprimirfolhaderosto}{%
+  \begin{folhaderosto}%
+    \centering
+    \imprimirautor\par
+    \vspace*{3cm}
+    {\bfseries\ufcirjtitulocompleto\par}
+    \vspace*{2.5cm}
+    \ufcirjblocodireita{\ufcirjnatureza\par\medskip
+      Área de concentração: \ufcirjarea\par\vspace{1cm}
+      \raggedright\imprimirorientadorRotulo{} \imprimirorientador\par
+      \ifx\imprimircoorientador\empty\else\imprimircoorientadorRotulo{} \imprimircoorientador\par\fi}
+    \vfill
+    \imprimirlocal\par
+    \imprimirdata\par
+  \end{folhaderosto}}
+
+% ---------------------------------------------------------------- ficha catalográfica
+% Versão digital: página logo após a folha de rosto, sem contagem (seção 2.3).
+\newcommand{\ufcirjfichacatalografica}[1]{%
+  \clearpage\thispagestyle{empty}%
+  \vspace*{\fill}%
+  \begin{center}#1\end{center}%
+  \clearpage\addtocounter{page}{-1}}
+
+% ---------------------------------------------------------------- folha de aprovação (Apêndice F)
+\newcommand{\ufcirjmembro}[2]{% {Prof. Dr. Nome – Sigla}{(papel)}
+  \par\vspace{1.1cm}\noindent\centering\rule{0.75\textwidth}{0.4pt}\par
+  {\small #1 #2\par}}
+\newenvironment{ufcirjaprovacao}{%
+  \clearpage\thispagestyle{empty}\begin{center}%
+    \imprimirautor\par\vspace*{1cm}
+    {\bfseries\ufcirjtitulocompleto\par}\vspace*{1cm}
+  \end{center}
+  \ufcirjblocodireita{\ufcirjnatureza{} Área de concentração: \ufcirjarea.}
+  \vspace{1cm}\noindent Aprovada em: \ufcirjdataaprov.\par
+  \vspace{0.6cm}\begin{center}\bfseries BANCA EXAMINADORA\end{center}\SingleSpacing}%
+  {\clearpage}
+
+% ---------------------------------------------------------------- dedicatória e epígrafe (sem título)
+\renewenvironment{dedicatoria}{\clearpage\thispagestyle{empty}\vspace*{\fill}\begin{flushright}\begin{minipage}{0.5\textwidth}\setlength{\parindent}{0pt}}{\end{minipage}\end{flushright}\clearpage}
+\renewenvironment{epigrafe}{\clearpage\thispagestyle{empty}\vspace*{\fill}\begin{flushright}\begin{minipage}{0.5\textwidth}\setlength{\parindent}{0pt}}{\end{minipage}\end{flushright}\clearpage}
+
+% ---------------------------------------------------------------- referências (NBR 6023:2025): DOI como endereço completo
+\AtBeginDocument{\@ifpackageloaded{biblatex}{%
+  \DeclareFieldFormat{doi}{DOI:\space\url{https://doi.org/#1}}%
+  % endereço eletrônico sem os sinais < > (NBR 6023 desde 2018; o biblatex-abnt 3.4 ainda os usa)
+  \DeclareFieldFormat{url}{\bibstring{urlfrom}\addcolon\addspace\url{#1}}%
+  % "maio" não se abrevia; intervalo de páginas com hífen (p. 101-115)
+  \DefineBibliographyStrings{brazilian}{may={maio}}%
+  \DefineBibliographyExtras{brazilian}{\renewcommand*{\bibrangedash}{-}}}{}}
+
+% ---------------------------------------------------------------- sumário com a mesma grafia do texto
+% seções primárias e secundárias aparecem em maiúsculas também no sumário (NBR 6027:2012).
+% Aplicado na leitura do sumário (\contentsline), sem alterar o que é gravado no arquivo .toc.
+\RequirePackage{ifthen}
+\AtBeginDocument{%
+  \let\ufcirj@cl\contentsline
+  \renewcommand{\contentsline}[1]{%
+    \ifthenelse{\equal{#1}{chapter}\OR\equal{#1}{section}}%
+      {\ufcirj@clmaiusc{#1}}{\ufcirj@cl{#1}}}}
+\newcommand{\ufcirj@clmaiusc}[2]{\ufcirj@cl{#1}{\MakeTextUppercase{#2}}}
+
+% ---------------------------------------------------------------- equações numeradas (1), (2)... e endereços na fonte do texto
+\counterwithout{equation}{chapter}
+\AtBeginDocument{\urlstyle{same}}
+
+\endinput

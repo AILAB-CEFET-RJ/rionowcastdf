@@ -1,0 +1,359 @@
+\providecommand{\articlepath}{}
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\graphicspath{{\articlepath figuras/}}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\begin{document}
+
+\title{Building and Characterizing the ERA5--Sumar\'e Radar Dataset for Generative Downscaling}
+\author{\IEEEauthorblockN{Vinicius Gonçalves dos Santos}
+\IEEEauthorblockA{Graduate Program in Computer Science\\
+Centro Federal de Educação Tecnológica Celso Suckow da Fonseca\\
+Rio de Janeiro, Brazil}}
+\maketitle
+
+\begin{abstract}
+Generating radar fields conditioned on atmospheric reanalysis requires aligning data sources at different scales and distinguishing the absence of displayed echoes from missing observations. This
+paper
+presents the construction, verification, and characterization of the ERA5--Sumar\'e Radar dataset for investigating generative downscaling in Rio de Janeiro. The dataset pairs 12 atmospheric variables
+with reflectivity classes extracted from radar images between 2011 and 2024, comprising 99,098 paired timestamps and 4,756,704 patches. Analyses count each spatial location once per timestamp to avoid
+weighting observations by patch overlap. Displayed echoes occupy 1.3565 percent of valid locations. The hourly echo fraction has a correlation of 0.429 with relative humidity at 500 hPa and a temporal
+correlation of 0.895 at a one-hour lag. In a preliminary evaluation, ridge regression reduces mean squared error by 5.26 percent relative to an always-no-echo prediction but detects no events at the
+20 dBZ threshold. These findings motivate joint evaluation of occurrence, spatial structure, and probabilistic quality. We also present the functional integration of CorrDiff with masked supervision;
+its meteorological performance remains to be assessed through full training experiments.
+\end{abstract}
+
+\begin{IEEEkeywords}
+atmospheric reanalysis, weather radar, dataset construction, downscaling, residual diffusion
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Generating local meteorological fields from larger-scale atmospheric information involves a partially determined relationship: a given environment may support different spatial structures. Statistical
+downscaling methods seek to represent this relationship from examples, but their interpretation depends on the data sources, observed target, and selected population \cite{maraun}. For radar products,
+display thresholds, quantization, gaps, and spatial coverage can affect both supervision and evaluation metrics.
+
+ERA5 provides a global representation of the atmospheric state by assimilating observations into a modeling system \cite{era5}. Pairing it with Sumar\'e radar enables the investigation of local field
+generation in the Rio de Janeiro region. The task considered here is contemporaneous: predictors and target images correspond to nearby times. It is neither radar forecasting at a positive lead time
+nor
+a demonstration that the reanalysis inputs are operationally available in real time.
+
+Generative radar models have been applied to short-term forecasting conditioned on previous observations \cite{ravuri}. CorrDiff instead combines deterministic regression and residual diffusion for
+atmospheric downscaling \cite{corrdiff}. In this study, its application involves synthesizing a variable not directly present among the input channels and handling partially valid targets. Before
+model
+gains can be assessed, a consistent reference dataset must be established and the properties that make the problem difficult must be identified.
+
+This paper makes three contributions: a traceable procedure for pairing ERA5 fields and radar images; a quantitative characterization that distinguishes unique spatiotemporal locations from repeated
+occurrences in patches; and a masked-supervision formulation for integrating the dataset with CorrDiff. The scientific results concern the dataset and preliminary reference models. Short CorrDiff
+experiments demonstrate computational functionality without supporting conclusions about convergence or predictive superiority. The project artifacts and documentation identify the version used
+\cite{projeto}.
+
+\section{Dataset Construction}
+\label{sec:dataset}
+
+\subsection{Sources, Domain, and Target}
+
+The analysis period extends from January 17, 2011, at 02:00 UTC to December 31, 2024, at 23:00 UTC, comprising 122,350 calendar hours. The starting time corresponds to local midnight under the
+historical
+daylight-saving rule. Predictors comprise total column water vapor; temperature at 2 m; zonal and meridional wind components at 10 m; and temperature, relative humidity, and both wind components at
+850 and 500 hPa. These 12 channels are obtained from hourly ERA5 products on a $0.25^\circ$ latitude--longitude grid and organized into monthly Parquet files.
+
+The target comes from PNG images produced by Sumar\'e radar, part of the Alerta Rio system, with seven colors corresponding to reflectivity classes from 20 to 50 dBZ in increments of 5 dBZ.
+Communication from the producer reports that the palette and display threshold were maintained throughout the study period \cite{produtor}. The interpretation therefore preserves displayed classes,
+without recovering continuous reflectivity, linear reflectivity, or precipitation.
+
+The reference grid has 70 rows and 84 columns, with coordinates
+\begin{equation}
+\begin{split}
+\varphi_i&=-23.5+i(2/111),\quad i=0,\ldots,69,\\
+\lambda_j&=-44+j(2/111),\quad j=0,\ldots,83.
+\end{split}
+\label{eq:grade}
+\end{equation}
+The angular spacing corresponds to approximately 2 km in the meridional direction; zonal spacing is smaller and varies with latitude. This grid neither defines a 2 km instrumental resolution nor adds
+independent information to the reanalysis. Radar remapping uses a spherical azimuthal equidistant projection centered at $-22.955139^\circ$, $-43.248278^\circ$, with an Earth radius of 6,371,008.8 m
+and
+a display radius of 138.9 km. Images have 656 columns and 654 rows. Each destination point is assigned to its nearest native pixel, preserving the displayed class. ERA5 is bilinearly interpolated onto
+the same grid without extrapolation.
+
+\subsection{Decoding and Observational Validity}
+
+The inventory examined 3,059,811 files for readability, dimensions, timestamps, colors, and transparency. Of these, 1,697,789 contained palette colors at sampled points, 687,993 contained them only
+outside those points, and 621,744 were fully transparent. The remaining files comprised content requiring review or errors. SHA-256 identifiers enable reuse of decoded identical content while
+retaining
+the timestamp of each occurrence.
+
+According to the producer, a fully transparent image can represent a valid scan with no return above the display threshold \cite{produtor}. Three states were defined: displayed echo, recognized by an
+exact palette color and full opacity; absence of displayed echo, authorized by the product rules; and unknown information. The last state includes partial transparency, unrecognized colors, and
+locations outside the support. Mask $M$ is one for the first two states and zero for the third. Cartographic content is accepted as no echo only after documented review.
+
+This interpretation depends on geometric support whose effective observational coverage has not yet been independently confirmed. Blockage and shadowing may restrict the observed region. Computational
+validity therefore does not constitute instrumental certification. Missing files are likewise not classified as no-echo images.
+
+The numerical target is
+\begin{equation}
+Y=C/50,\qquad C\in\{0,20,25,30,35,40,45,50\},
+\label{eq:alvo}
+\end{equation}
+where a valid zero denotes the absence of displayed echo. Unknown locations receive zero padding and a false mask. The numerical difference between no echo and the first class is greater than that
+between consecutive palette classes; this implicit weighting must be considered when interpreting regression errors.
+
+\subsection{Pairing, Patches, and Temporal Partitions}
+
+PNG filenames are converted from historical S\~ao Paulo civil time to UTC. Ambiguous, nonexistent, or duplicate time labels are excluded from automatic selection. For each ERA5 timestamp, the nearest
+eligible image within an inclusive two-minute window is selected, favoring the earlier image in a tie. All required channels must be available, and both sources must belong to the same temporal
+partition. The symmetric window allows images later than the nominal timestamp and is part of the contemporaneous reconstruction definition.
+
+Inputs are standardized channelwise using population means and standard deviations estimated exclusively from training data, counting each grid point once per timestamp. A $32\times32$ window is
+applied jointly to inputs, targets, and masks, using a nominal stride of eight points and final positions anchored at the boundaries. The 48 patch positions per timestamp cover the entire grid. Each
+patch must contain at least one valid location; fully valid no-echo patches are retained.
+
+Table~\ref{tab:particoes} summarizes the partitions. All patches from a timestamp remain in the same set. A 48-hour exclusion window on each side of the 2021, 2023, and 2024 boundaries reduces
+immediate
+temporal proximity between sets without removing meteorological dependence \cite{cv}. Selection records preserve source times, temporal offsets, patch origins, and source identifiers.
+
+\begin{table}[t]
+\caption{Dataset composition. Periods are nominal and do not imply continuous availability.}
+\label{tab:particoes}
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Partition & Years & Timestamps & Patches\\
+\midrule
+Training & 2011--2020 & 75,319 & 3,615,312\\
+Validation & 2021--2022 & 14,425 & 692,400\\
+Main test & 2023 & 4,931 & 236,688\\
+Stress test & 2024 & 4,423 & 212,304\\
+\midrule
+Total & 2011--2024 & 99,098 & 4,756,704\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The reference dataset represents approximately 81.00\% of calendar hours. The 2023 test set contains no observations from October through December, whereas the 2024 set contains none from January
+through March. Differences between periods therefore combine interannual variability, seasonality, and source availability. The year 2024 is treated as a temporal stress test without assuming that it
+constitutes a domain outside the training distribution.
+
+\section{Verification and Analysis Design}
+
+Four checks provide complementary evidence. The first compares sources, intermediate fields, and patches, including ERA5 reconstruction and repeated decoding of selected radar content. The second
+scans
+the tensors and reproduces normalization statistics. The third examines metadata, temporal separation, and patch counts. The fourth checks reading and reconstruction for 12 timestamps, three per
+partition, totaling 576 patches. In this sample, reconstruction covers all 5,880 grid points, with up to 25 contributions per point.
+
+The checks passed within their respective scopes. Full normalization verification reproduced the stored means and standard deviations of all 12 channels. This demonstrates consistency across
+representations, but it does not independently validate physical coverage or the plausibility of every value. The reference retains relative humidity values outside 0\%--100\%: training data contain
+5,499,756 such occurrences at 850 hPa and 3,216,742 at 500 hPa. A targeted comparison of these extremes with raw CDS files has not been documented; their origin before processing is not asserted.
+
+Statistical characterization reconstructs unique grid locations at each timestamp, termed pixel-hours, avoiding weighting by patch overlap. Target frequencies use the entire valid support. Hourly
+associations and principal component analysis use all 75,319 training timestamps. Spatial diagnostics use 512 training timestamps sampled without replacement with seed 42. Statistical clustering is
+fitted to 20,000 training timestamps and applied to the remaining timestamps with fixed centroids.
+
+Pixel frequency and hourly frequency measure different quantities. For threshold $u$, the former aggregates $\sum M\mathbf{1}\{C\geq u\}/\sum M$, whereas the latter measures the proportion of
+timestamps
+with at least one valid location at or above the threshold. Correlations, contrasts, and differences between periods describe the populations examined. No significance levels assuming independent
+pixels
+or timestamps are assigned. Temporal test sets are characterized descriptively, without using their predictive performance to fit models.
+
+\section{Characterization Results}
+\label{sec:resultados}
+
+\subsection{Imbalance and Rare Events}
+
+The dataset contains 580,372,367 valid pixel-hours, of which 572,499,807 have no displayed echo. The remaining 7,872,560 account for only 1.3565\% of the support. Echo frequency is 1.3256\% in
+training,
+1.3958\% in validation, 1.5837\% in the main test, and 1.5003\% in the stress test. These proportions count unique points rather than occurrences in patches.
+
+Table~\ref{tab:limiares} illustrates the distinction between spatial rarity and hourly occurrence. Echoes of at least 45 dBZ occupy 0.017042\% of valid pixels but occur in 9.177\% of timestamps. The
+50 dBZ class contains only 736 pixel-hours across 499 timestamps; the stress test contains a single occurrence. This limited support restricts inference about the upper class. Timestamps containing an
+event do not represent independent storms.
+
+\begin{table}[t]
+\caption{Exceedances in the full reference: 580,372,367 valid pixel-hours and 99,098 timestamps.}
+\label{tab:limiares}
+\centering
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Threshold (dBZ) & Pixel-hours & Pixels (\%) & Hours (\%)\\
+\midrule
+20 & 7,872,560 & 1.356467 & 55.225\\
+25 & 4,570,235 & 0.787466 & 39.744\\
+30 & 2,703,502 & 0.465822 & 32.651\\
+35 & 1,280,392 & 0.220616 & 25.362\\
+40 & 488,175 & 0.084114 & 18.142\\
+45 & 98,909 & 0.017042 & 9.177\\
+50 & 736 & 0.000127 & 0.504\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Associations with the Atmospheric Environment}
+
+In hourly training statistics, echo fraction has Pearson correlations of 0.429 with relative humidity at 500 hPa, 0.363 with total column water vapor, and 0.207 with relative humidity at 850 hPa.
+The corresponding Spearman correlations are 0.412, 0.482, and 0.355. Total column water vapor also has a Pearson correlation of 0.424 with the maximum field code. These relationships indicate
+associations between atmospheric state and echo extent or intensity without establishing causality.
+
+Across the 7,578 training timestamps containing at least one pixel at or above 45 dBZ, the standardized mean difference between event and non-event environments is 0.972 for total column water vapor
+and 0.642 for relative humidity at 500 hPa. Standardization divides the difference in means by the square root of the average of the two group variances. Wetter environments are associated with these
+events, but the contrasts do not establish that this variable family is sufficient to determine the radar field.
+
+Local temporal correlations estimated from the 512 sampled timestamps have medians of 0.148 for relative humidity at 500 hPa and 0.125 for total column water vapor. Coefficients are defined at 5,452
+of the 5,880 locations; zero variance or insufficient support prevents calculation elsewhere. Lower local correlations are consistent with environmental information that does not precisely determine
+echo locations. Because the two diagnostics use different samples, the reduction cannot be attributed exclusively to spatial scale.
+
+\subsection{Temporal Dependence, Spatial Structure, and Regimes}
+
+In training data, echo frequency per valid pixel is 2.041\% in December--February and 0.541\% in June--August, a ratio of approximately 3.78. The local-time diurnal cycle has a minimum at 10:00
+(0.766\%) and a maximum at 18:00 (2.239\%). Valid exposure is included in the denominator, but this does not remove the effects of missing episodes or allow the maximum to be attributed exclusively to
+local heating.
+
+Hourly echo fraction has a correlation of 0.895 at a one-hour lag and 0.298 at six hours, as shown in Fig.~\ref{fig:diagnosticos}. Pairs are separated by the exact lag and belong to the same
+partition;
+gaps are not filled. Pair counts vary with lag. The observed dependence reinforces that millions of patches are not equivalent to millions of independent events.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{diagnosticos.pdf}
+\caption{Training diagnostics. Top: correlation between hourly echo fractions in pairs separated by the exact lag. Bottom: mean spatial variance after block aggregation in 512 fields. Scales are grid
+points. Values are transcribed from the reference diagnostics, without new estimation.}
+\label{fig:diagnosticos}
+\end{figure}
+
+Spatial organization also limits interpretation based on averages. Across 512 fields, aggregation into non-overlapping blocks with side lengths from one to 16 points reduces mean spatial variance
+from 0.003539 to 0.001403, approximately 60.3\%. Block averages account for valid pixels, and the temporal average weights fields equally. Part of this reduction follows from smoothing itself; it
+neither identifies a characteristic physical scale nor establishes deterministic recoverability of local detail.
+
+Principal component analysis of the hourly means of the 12 channels concentrates 49.80\% of variance in the first two components and 75.61\% in the first four. Five groups fitted by K-means, without
+using radar during fitting, exhibit different frequencies: in one group of 19,259 timestamps, 4.005\% of valid pixels contain echoes; in another group of 11,678 timestamps, the frequency is 0.109\%.
+These groups describe statistical regimes without automatically identifying meteorological systems.
+
+Marginal differences between periods include, in 2024, a shift in mean temperature at 500 hPa of +0.390 training standard deviations and a Kolmogorov--Smirnov distance of approximately 0.162. These
+results may reflect seasonal composition, regimes, and availability. Alone, they do not demonstrate a change in the conditional relationship between ERA5 and radar.
+
+\subsection{Average Error and Detection in Reference Models}
+
+Preliminary models were fitted using 512 training timestamps, with up to 256 valid locations per timestamp, and evaluated on 128 validation timestamps using all valid pixels. The evaluation population
+contains 749,256 pixels. Table~\ref{tab:baselines} compares an always-no-echo prediction with ridge regression; the latter's outputs were clipped to $[0,1]$ before evaluation.
+
+\begin{table}[t]
+\caption{Reference models on 128 validation timestamps. Errors are on the $C/50$ scale; CSI uses the 20 dBZ threshold.}
+\label{tab:baselines}
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Model & MSE & MAE & CSI\\
+\midrule
+Always no echo & 0.003607 & 0.007534 & 0\\
+Ridge regression & 0.003417 & 0.014267 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ridge regression reduces mean squared error (MSE) by 5.26\% but increases mean absolute error (MAE). Both models, as well as the training-mean model, produce zero hits and zero false alarms at the
+20 dBZ threshold, with 12,226 misses. Thus, reducing MSE in this population does not ensure echo detection. The result neither demonstrates that ERA5 lacks information nor anticipates an advantage for
+diffusion; it highlights the need for metrics sensitive to occurrence and class imbalance \cite{saito}.
+
+As a separate contextual diagnostic, one-hour radar persistence was evaluated on 500 validation pairs, comprising 2,919,607 valid pixel pairs. The critical success index (CSI), defined as hits divided
+by the sum of hits, false alarms, and misses, was 0.1288 at the 20 dBZ threshold. High persistence of echo fraction does not imply persistence of echo location. This evaluation uses previous radar and
+a
+different sample; it is not a paired comparison with models conditioned only on ERA5.
+
+\section{CorrDiff Integration and Experimental Protocol}
+\label{sec:corrdiff}
+
+\subsection{Regression and Diffusion with Masked Supervision}
+
+The characterization motivates investigating the conditional distribution $p_\theta(Y\mid X)$ rather than interpreting a single estimate as unambiguous recovery of the field. In CorrDiff
+\cite{corrdiff}, regression produces $\mu_\phi(X')$, where $X'$ denotes standardized predictors. After fitting, its parameters are frozen and diffusion models the residual. Each realization is formed
+as
+\begin{equation}
+\widehat Y^{(k)}=\mu_\phi(X')+\widehat R^{(k)}.
+\end{equation}
+Fig.~\ref{fig:fluxo} summarizes this integration. The mask defines supervision and evaluation support; it is not supplied as a conditioning channel, and the target is not included among meteorological
+inputs.
+
+\begin{figure}[t]
+\centering
+\input{\articlepath figuras/fluxo.tex}
+\caption{Proposed integration. Regression and diffusion are conditioned on ERA5; their sum produces one field realization. The mask acts on losses without becoming an observational input to the
+generator.}
+\label{fig:fluxo}
+\end{figure}
+
+For $N_B=\sum_{b,s}M_{b,s}>0$, regression minimizes
+\begin{equation}
+\mathcal L_R=\frac{1}{N_B}\sum_{b,s:M_{b,s}=1}
+[\mu_\phi(X'_b)_s-Y_{b,s}]^2.
+\end{equation}
+Reduction is performed over valid patch pixels; overlapping locations may contribute repeatedly during optimization. This multiplicity will be removed from final metrics by evaluating reconstructed
+fields. Invalid padding values are replaced before operations, avoiding the assumption that multiplication by zero handles non-finite values.
+
+The residual stage uses the EDM parameterization \cite{edm}. We define $R^*=Y-\mu_\phi(X')$ at valid locations and zero elsewhere, with perturbation $Z=R^*+\sigma\epsilon$, where $\epsilon$ is
+standard
+normal noise. The loss is
+\begin{equation}
+\mathcal L_D=\frac{1}{N_B}\sum_{b,s:M_{b,s}=1}
+\lambda(\sigma_b)[D_\theta(Z_b,X'_b,\sigma_b)_s-R^*_{b,s}]^2,
+\end{equation}
+where $\lambda(\sigma)=(\sigma^2+\sigma_{\mathrm{data}}^2)/(\sigma\sigma_{\mathrm{data}})^2$. At invalid locations, the residual input contains only noise; convolutions still allow it to influence
+neighboring locations. This adaptation does not identify the distribution in unobserved regions. Batches with no valid support are skipped without parameter updates.
+
+\subsection{Functional Evidence and Planned Comparisons}
+
+Four short experiments were completed: regression and diffusion using 12 raw channels and those channels augmented with eight derived variables. The derived variables comprise three wind speeds, two
+temperature differences, one relative humidity difference, and two magnitudes of vector wind differences. They are deterministic functions of the predictors and provide no additional observational
+information.
+
+Each experiment performed two updates with one real patch per batch. Pointwise validation used 1,020 of the patch's 1,024 locations, exercising partial masking. The experiments produced finite losses,
+gradients, parameter updates, and weights with verified integrity. Two additional generation experiments were reported as successful, but their complete outputs do not support a quantitative spatial
+quality assessment in this version. These results establish functional integration, not converged training. Derived-variable normalization in these experiments used 96 timestamps and must be
+re-estimated over the full training set before complete comparisons.
+
+The protocol will compare regression and residual diffusion, isolated humidity, temperature, and wind families, family removal, and the addition of derived variables. Comparisons will use comparable
+partitions, evaluation populations, and training budgets, with three seeds. Benefits associated with variable families will be interpreted as predictive contributions conditional on the remaining
+choices, not as causal effects.
+
+The proposed evaluation combines MAE and RMSE with occurrence at 20, 30, 40, and 45 dBZ thresholds, including false alarms during no-echo periods. The Fractions Skill Score will assess neighborhood
+exceedances \cite{fss}; Brier score and CRPS will assess probabilities and empirical distributions, alongside calibration \cite{scores}. Probabilistic comparisons will use the same number of
+realizations. The upper class will remain exploratory because of its limited support.
+
+For regression, fields will be reconstructed by uniformly averaging overlapping predictions, with the mask applied only during evaluation. For generative realizations, this averaging can reduce
+variance and introduce artificial dependence: sharing a realization index does not make independently generated patches spatially coherent. Reconstruction must be validated before field-level
+probabilistic evaluation. Uncertainty in differences will be examined through paired temporal block resampling, with choices established using training and validation data.
+
+\section{Discussion and Limitations}
+
+The diagnostics identify two complementary challenges. The first is target sparsity: small global losses can coexist with no detection. The second is the distinction between environmental information
+and spatial localization: humidity associations and strong dependence in echo fraction do not determine return locations. Evaluating only MSE or aggregate correlation would therefore be insufficient
+to
+demonstrate generated-field quality.
+
+External validity remains limited to the graphical product, adopted support, and available periods. The palette censors intensities below the display threshold and quantizes higher classes. The mask
+represents the operational construction policy without independent coverage confirmation. Relative humidity extremes require tracing through the sources, and gaps may select meteorological situations
+non-randomly. The absence of confidence intervals accounting for dependence limits the diagnostics to descriptive interpretation.
+
+Test-set characterization was used to make coverage and compositional differences explicit. This is not equivalent to keeping these sets entirely unseen; experimental restrictions concern the use of
+their predictive results for model selection. Generation results and ablations still need to be obtained under the protocol, without treating technical approval as evidence of meteorological skill.
+
+\section{Conclusion}
+
+An ERA5--Sumar\'e Radar reference dataset was constructed with 99,098 timestamps and 4,756,704 patches, preserving provenance, temporal partitions, and the distinction between no echo and unknown
+information. Characterization using unique pixel-hours revealed pronounced sparsity, associations with humidity variables, temporal dependence, and spatial heterogeneity. Preliminary evaluation showed
+that lower MSE can coexist with no detection at the echo threshold, supporting a protocol that combines occurrence, spatial structure, and probabilistic quality.
+
+Functional integration with regression and residual diffusion was verified using masked supervision. The current contribution provides an empirical and methodological basis for studying conditional
+generation; establishing CorrDiff gains requires full training, paired comparisons, evaluation of spatial composition, and uncertainty quantification. These experiments constitute the next stage of
+the
+research.
+
+\IEEEtriggeratref{8}
+\input{\articlepath referencias.tex}
+\end{document}
