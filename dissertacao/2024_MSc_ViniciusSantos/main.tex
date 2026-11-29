@@ -1,6 +1,8 @@
 \documentclass[11pt]{ppcic} 
 \usepackage[brazil]{babel} 
 \usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\setlength{\emergencystretch}{2em}
 \usepackage[pt-BR]{datetime2}
 \usepackage{enumerate}
 \usepackage{amsthm}
@@ -54,6 +56,9 @@
 }
 
 \begin{document}
+\makeatletter
+\immediate\write\@auxout{\string\citation{abnt-url-package=url}}
+\makeatother
 
 \input{cap0-preambulo.tex}
 
@@ -66,9 +71,9 @@
 
 \input{cap3-trab-relac.tex}
 
-\input{cap4-dataset.tex}
+\input{cap4-construcao-caracterizacao.tex}
 
-\input{cap5-diagnostico.tex}
+% A caracterização estatística integra o capítulo de construção do dataset.
 
 \input{cap6-metodologia.tex}
 
@@ -84,6 +89,11 @@
 \renewcommand{\bibsection}{}
 \renewcommand{\bibname}{}
 \bibliography{references}
+
+% O detalhamento complementar integra o PDF após as referências.
+\clearpage
+\appendix
+\input{apendice-a-dataset.tex}
 
 \label{lastpage}
 \end{document}

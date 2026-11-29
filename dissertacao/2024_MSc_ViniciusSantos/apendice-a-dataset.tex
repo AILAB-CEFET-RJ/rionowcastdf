@@ -1,0 +1,564 @@
+\chapter{Detalhamento da construção e caracterização do dataset}
+\label{ap:dataset}
+
+Este apêndice reúne os procedimentos de reprodução, os escopos das verificações e os diagnósticos complementares à construção e caracterização do conjunto ERA5--Radar Sumaré, apresentadas no
+Capítulo~\ref{cap:dados}. As seções detalham o inventário e a paleta, a geometria e o armazenamento, as auditorias, os procedimentos amostrais e as análises estatísticas complementares.
+
+\section{Inventário e semântica da paleta}
+\label{ap:dataset-s1}
+Esta seção documenta as contagens de origem e a conversão de cores utilizadas na construção. As contagens representam arquivos, não horários pareados. A interpretação da transparência depende do
+suporte e das regras expostas no capítulo integrado.
+\begingroup
+\small
+\begin{longtable}{@{}
+    >{\raggedright\arraybackslash}p{0.72\textwidth}
+    >{\raggedleft\arraybackslash}p{0.18\textwidth}
+@{}}
+\caption{Distribuição dos arquivos por categoria do inventário.}
+\label{sup:tab:inventario_arquivos}\\
+\toprule
+Categoria do inventário & Arquivos\\
+\midrule
+\endfirsthead
+\toprule
+Categoria do inventário & Arquivos\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Paleta meteorológica amostrada na grade & 1.697.789\\
+Paleta presente no PNG e ausente dos pontos amostrados & 687.993\\
+Imagens integralmente transparentes & 621.744\\
+Ausência de paleta exata, sujeita a revisão & 38.414\\
+Cartografia ou tela sujeita a revisão & 6.149\\
+Erros & 7.722\\
+\midrule
+Total & 3.059.811\\
+\end{longtable}
+\endgroup
+\begingroup
+\small
+\begin{longtable}{lr}
+\caption{Mapeamento entre valores RGB e classes de refletividade exibida.}
+\label{sup:tab:rgb_dbz}\\
+\toprule
+RGB & Classe exibida em dBZ\\
+\midrule
+\endfirsthead
+\toprule
+RGB & Classe exibida em dBZ\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+(197, 0, 197) & 50\\
+(227, 6, 5) & 45\\
+(255, 112, 0) & 40\\
+(195, 230, 0) & 35\\
+(4, 85, 4) & 30\\
+(19, 122, 19) & 25\\
+(0, 167, 12) & 20\\
+\end{longtable}
+\endgroup
+\begin{figure}[htbp]
+    \centering
+    \input{imagens/cap4/figura05_decodificacao_mascara}
+    \caption[Decodificação dos pixels e construção da máscara]{Exemplo didático de transformação de pixels em código, alvo e máscara. A matriz contém as sete classes da paleta, transparência
+    autorizada como ausência de eco no suporte adotado e estados desconhecidos. O hachurado representa transparência no esquema. Células desconhecidas recebem NaN no campo intermediário e zero de
+    preenchimento no tensor, com máscara falsa. Células válidas sem eco recebem zero e máscara verdadeira. A ausência de eco exibido não deve ser interpretada como refletividade física de 0 dBZ ou
+    ausência de precipitação. A matriz é ilustrativa e não corresponde a uma aquisição real. Fonte: elaboração própria a partir da paleta e do contrato semântico.}
+    \label{sup:fig:decodificacao-mascara}
+\end{figure}\clearpage
+\section{Geometria, recortes e armazenamento}
+\label{ap:dataset-s2}
+Os procedimentos abaixo detalham a reprodução espacial e a organização dos dados. Os caminhos locais de execução não integram o contrato científico.
+\subsection{Harmonização espacial e grade de referência}
+\label{sup:sec:espaco}
+
+O contrato espacial utiliza uma projeção azimutal equidistante esférica centrada na posição de referência do radar, com latitude $-22{,}955139^\circ$ e longitude $-43{,}248278^\circ$. A geometria
+implementada adota raio terrestre de 6.371.008,8 m, aproximadamente 6.371 km, raio de exibição de 138,9 km e imagem de 656 colunas por 654 linhas. Esses parâmetros ficam vinculados à versão do código
+e aos arquivos de geometria \citep{projeto_zarr2026}. A indicação da formulação esférica é necessária para reproduzir o mapeamento, pois a projeção também admite formulações elipsoidais
+\citep{proj_aeqd}.
+
+A grade de destino é definida, em graus, por \[ \varphi_i=-23{,}5+i\,\frac{2}{111}, \quad i=0,\ldots,69, \qquad \lambda_j=-44+j\,\frac{2}{111}, \quad j=0,\ldots,83. \]
+
+As latitudes crescem com o índice de linha do tensor, enquanto a imagem de origem apresenta norte para cima e índice de linha crescente para baixo. O mapeamento geográfico considera essa diferença de
+orientação. A identificação das coordenadas de cada array permite reproduzir visualizações e confrontar os campos. A Figura~\ref{fig:dominio-grade} situa o domínio de estudo e apresenta a distribuição
+dos pontos da grade e sua convenção de indexação.
+
+
+
+O incremento de $2/111$ grau corresponde a aproximadamente 2 km na direção meridional. A distância zonal varia com a latitude e é menor nessa região. A resolução espacial deve, portanto, ser descrita
+pelo incremento angular e pelas coordenadas efetivas. Medidas em quilômetros, incluindo dimensões de vizinhança utilizadas nas métricas, precisam considerar essa geometria.
+
+Para cada ponto da grade, a projeção fornece deslocamentos leste e norte, convertidos em índices da imagem. O mapeamento utiliza centros de referência de coluna 327,5 e linha 326,5, com arredondamento
+para o pixel nativo mais próximo. Pontos fora do círculo de exibição ou dos limites da imagem são removidos do suporte geométrico. Essa seleção pontual preserva a classe de cor encontrada, embora
+possa deixar de representar ecos pequenos situados entre os pontos da grade.
+
+Os campos ERA5 são interpolados bilinearmente em latitude e longitude sobre a mesma grade. Antes da interpolação, o leitor ordena os eixos, verifica a unicidade das coordenadas e exige valores
+finitos. Consultas fora dos limites do domínio de origem são rejeitadas, evitando extrapolação \citep{scipy_regulargrid}. O remapeamento estabelece a correspondência espacial entre os tensores, mas
+conserva o limite informacional da reanálise: o aumento da densidade de pontos na grade de destino não fornece, por si só, informação meteorológica independente nessa escala.
+
+\subsection{Extração de patches e identificação das amostras}
+\label{sup:sec:patches}
+
+O conjunto de referência utiliza patches de $32\times32$ células, com passo nominal de oito células. A janela é aplicada simultaneamente às entradas, ao alvo e à máscara, preservando a correspondência
+geográfica. Para cobrir integralmente a grade sem preenchimento externo, acrescenta-se uma posição final ancorada na última linha ou coluna possível. Os índices iniciais são \[ \mathcal
+R=\{0,8,16,24,32,38\}, \] \[ \mathcal K=\{0,8,16,24,32,40,48,52\}. \]
+
+O produto cartesiano desses conjuntos define 48 posições candidatas por horário. No dataset materializado, todas essas posições foram mantidas para cada uma das 99.098 horas, totalizando 4.756.704
+recortes. O último deslocamento entre origens é de seis linhas no eixo vertical e quatro colunas no eixo horizontal. Esses ajustes permitem alcançar as bordas mantendo o tamanho dos recortes, com
+cobertura geométrica de todos os $70\times84$ pontos \citep{projeto14o2026}.
+
+A Figura~\ref{sup:fig:varredura_patches} apresenta as posições de extração, os ajustes nas bordas e a multiplicidade de recortes por ponto. A conferência dessas posições no conjunto armazenado é
+descrita
+na Seção~\ref{sup:sec:verificacao-particoes}.
+
+\begin{figure}[htbp]
+    \centering
+    \input{imagens/cap4/figura03_varredura_patches}
+    \caption[Geometria de extração e sobreposição dos patches]{Geometria de extração dos patches de $32\times32$ sobre a grade $70\times84$. (a) Deslocamentos iniciais de oito colunas. (b) Conjunto
+    das 48 origens e ajuste dos últimos deslocamentos para alcançar as bordas. Os intervalos de indexação são semiabertos. (c) Multiplicidade calculada por ponto, variando de um a 25 recortes e
+    cobrindo os 5.880 pontos. (d) Critérios de inclusão e recomposição. A cobertura geométrica
+    completa não implica validade observacional completa, determinada pela máscara de cada horário. Fonte: elaboração própria a partir da geometria do contrato.}
+    \label{sup:fig:varredura_patches}
+\end{figure}
+
+O critério de inclusão exige pelo menos uma célula válida para supervisão no patch. Recortes inteiramente sem eco são mantidos quando apresentam suporte válido; recortes sem qualquer célula válida são
+descartados. A seleção se baseia na disponibilidade observacional e preserva as condições sem eco, sem reamostragem orientada à presença de ecos nessa etapa.
+
+A recomposição dos campos a partir dos recortes foi examinada na verificação amostral da leitura, apresentada na Seção~\ref{sup:verificauxe7uxe3o-amostral-do-leitor-nos-dados-reais}.
+
+A sobreposição aumenta o número de exemplos e a frequência com que determinados pontos são apresentados ao modelo durante o treinamento. As observações, entretanto, permanecem dependentes no espaço e
+no tempo. As estatísticas devem indicar se foram calculadas por horário, por ponto único da grade ou por ocorrência de ponto em patch. Na avaliação de campos recompostos, também é necessário registrar
+a quantidade de contribuições em cada célula, distinguindo a cobertura geométrica das contribuições válidas segundo a máscara. O passo e o tamanho da janela integram a identidade do dataset.
+
+\subsection{Organização, metadados e rastreabilidade}
+\label{sup:sec:armazenamento}
+
+As saídas são organizadas em quatro grupos Zarr, correspondentes ao treinamento, à validação, ao teste principal e ao teste de estresse. O formato Zarr versão 2 representa arrays multidimensionais por
+blocos e registra tipo, forma e compressão nos metadados \citep{zarr_v2}. O armazenamento utiliza compressão Zstd por Blosc e blocos com até 48 amostras no primeiro eixo \citep{projeto_zarr2026}. A
+Tabela~\ref{sup:tab:dataset_arrays} apresenta a estrutura dos principais arrays.
+
+\begingroup
+\small
+\setlength{\LTleft}{\fill}
+\setlength{\LTright}{\fill}
+\begin{longtable}{@{}
+    >{\raggedright\arraybackslash}p{0.29\textwidth}
+    >{\raggedright\arraybackslash}p{0.26\textwidth}
+    >{\raggedright\arraybackslash}p{0.37\textwidth}
+@{}}
+\caption{Estrutura dos principais arrays armazenados no conjunto de dados final.}
+\label{sup:tab:dataset_arrays}\\
+\toprule
+Array & Forma & Tipo e significado\\
+\midrule
+\endfirsthead
+\toprule
+Array & Forma & Tipo e significado\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{input} & $N\times12\times32\times32$ & float32, ERA5 em unidades físicas\\
+\texttt{target} & $N\times1\times32\times32$ & float32, código dividido por 50\\
+\texttt{mask} & $N\times1\times32\times32$ & Booleano, validade do alvo\\
+\texttt{timestamps} & $N$ & int64, referência UTC em segundos Unix\\
+\texttt{source\_timestamps} & $N$ & int64, instante UTC da imagem\\
+\texttt{offset\_seconds} & $N$ & int16, instante da imagem menos referência\\
+\texttt{patch\_row}, \texttt{patch\_col} & $N$ & int16, índices iniciais do recorte\\
+\texttt{source\_sha256} & $N$ & 64 caracteres, hash da imagem de origem\\
+\texttt{grid\_lat}, \texttt{grid\_lon} & $70\times84$ & Coordenadas da grade completa\\
+\texttt{grid\_support} & $70\times84$ & Suporte espacial adotado\\
+\end{longtable}
+\endgroup
+
+O número de amostras $N$ é 3.615.312 no treinamento, 692.400 na validação, 236.688 no teste principal e 212.304 no teste de estresse. Os arrays de coordenadas e suporte descrevem a grade completa. O
+manifesto de seleção, o contrato, os arquivos de normalização e os registros de conclusão acompanham os grupos. A associação entre horário de referência, instante radar, posição e hash permite
+recuperar a origem de cada amostra.
+
+O acesso ao conjunto materializado é realizado por um leitor de amostras, responsável por recuperar entradas, alvos, máscaras e metadados dos grupos Zarr e aplicar a normalização das entradas descrita
+na Seção~\ref{sec:numerico}. Esse componente atua após a construção do dataset. O leitor de dados ERA5, apresentado na Seção~\ref{sec:fontes}, atua na preparação dos campos a partir dos arquivos
+Parquet. Essa distinção permite separar a verificação das fontes da verificação da interface utilizada no treinamento e na avaliação.
+
+O armazenamento intermediário compacto do radar, denominado cache, é endereçado pelo hash da imagem. Conteúdos já decodificados podem ser reutilizados após a conferência de seus identificadores de
+integridade. A auditoria integral registrou 99.098 caminhos de imagens selecionadas e 75.682 conteúdos distintos associados ao cache. A diferença entre esses totais evidencia o reaproveitamento de
+conteúdos idênticos em ocorrências distintas, preservando o horário e a proveniência de cada aquisição \citep{projeto_integridade2026}.
+
+A identidade de conteúdo deve ser interpretada em conjunto com os registros temporais. Imagens sem eco, por exemplo, podem apresentar bytes idênticos em diferentes horários. A igualdade de hashes,
+isoladamente, não demonstra que a mesma aquisição foi utilizada em partições diferentes; essa verificação depende dos identificadores e dos instantes das fontes.
+
+A preparação dos campos ERA5 é organizada por mês, com armazenamento intermediário mapeável em memória. Essa organização permite retomar etapas concluídas e reduz a necessidade de carregar o acervo
+completo simultaneamente. Alterações na geometria, na seleção temporal ou nas regras numéricas exigem uma nova versão identificada do conjunto.
+
+A portabilidade depende da preservação conjunta dos dados e de seus metadados. Para leitura em outra máquina, podem ser transferidos os grupos Zarr concluídos e os arquivos que os acompanham. Para
+reconstrução, também são necessárias as fontes e os artefatos do processamento, incluindo o cache e os contratos. Os identificadores de integridade dos arquivos Parquet utilizados são registrados para
+conferir a identidade das entradas. A configuração dos caminhos de acesso é independente do contrato científico, permitindo executar as mesmas regras em diferentes máquinas \citep{projeto_zarr2026}.
+
+\subsection{Organização dos canais e pareamento temporal}
+\begin{figure}[htbp]
+    \centering
+    \resizebox{\linewidth}{!}{\input{imagens/cap4/figura02_canais_tensores}}
+    \caption[Organização dos canais ERA5 e formação dos tensores]{Organização dos canais ERA5 e formação dos tensores. (a) Ordem dos canais, referências verticais e unidades físicas. (b) Empilhamento
+    dos campos na grade de referência, formando uma entrada de $12\times70\times84$, e aplicação de uma janela comum aos canais. Cada amostra contém uma entrada de $12\times32\times32$ e,
+    separadamente, alvo e máscara de $1\times32\times32$. As camadas representam variáveis, não valores de um estado atmosférico observado. As entradas são armazenadas em unidades físicas e
+    normalizadas uma vez durante a leitura das amostras. Fonte: elaboração própria a partir do contrato de dados.}
+    \label{sup:fig:canais-tensores}
+\end{figure}\begin{figure}[htbp]
+    \centering
+    \input{imagens/cap4/figura04_pareamento_temporal}
+    \caption[Critérios de pareamento temporal ERA5--radar]{Exemplos esquemáticos do pareamento pela imagem elegível mais próxima, ilustrando correspondência exata, menor deslocamento absoluto e
+    desempate pela observação anterior. A faixa sombreada representa a tolerância inclusiva de $\pm120$ s em torno da referência ERA5. Os pontos são candidatos hipotéticos utilizados para explicar o
+    critério de seleção. A elegibilidade também exige pertencimento à mesma partição e respeito à purga temporal. Fonte: elaboração própria a partir do contrato temporal.}
+    \label{sup:fig:pareamento-temporal}
+\end{figure}\clearpage
+\section{Procedimentos e escopos das verificações}
+\label{ap:dataset-s3}
+\label{sup:sec:qc}
+
+O controle de qualidade foi organizado em quatro níveis: origem, semântica, alinhamento e armazenamento. No primeiro, foram examinadas a legibilidade, as dimensões, a identificação temporal e a
+integridade dos arquivos. No nível semântico, foram verificadas a correspondência entre cores e classes, as regras de transparência e as decisões sobre conteúdos especiais. O alinhamento compreendeu
+coordenadas, orientação dos campos, limites de interpolação e deslocamento temporal. No armazenamento, foram conferidos formas, tipos, máscaras e identidade dos arrays. A
+Tabela~\ref{sup:tab:verificacoes_dataset} sintetiza os critérios adotados.
+
+\begingroup
+\small
+\setlength{\LTleft}{\fill}
+\setlength{\LTright}{\fill}
+\begin{longtable}{@{}
+    >{\raggedright\arraybackslash}p{0.24\textwidth}
+    >{\raggedright\arraybackslash}p{0.68\textwidth}
+@{}}
+\caption{Verificações de integridade e critérios de aceitação aplicados durante a construção do conjunto de dados.}
+\label{sup:tab:verificacoes_dataset}\\
+\toprule
+Verificação & Critério de aceitação\\
+\midrule
+\endfirsthead
+\toprule
+Verificação & Critério de aceitação\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+PNG & Formato PNG, um frame e dimensões esperadas\\
+Paleta & Classe exata e alpha compatível\\
+Desconhecidos & Máscara falsa e exclusão da supervisão\\
+ERA5 & Canais requeridos completos, coordenadas únicas e valores finitos\\
+Interpolação & Grade contida no domínio de origem e saída finita\\
+Tempo & Desvio de até 120 s e pertencimento à mesma partição\\
+Patch & Ao menos uma célula válida\\
+Proveniência & Hashes coerentes com o manifesto e os contratos\\
+Zarr & Escrita concluída, releitura e conferência dos identificadores de integridade dos arrays\\
+\end{longtable}
+\endgroup
+
+A construção do dataset foi automatizada de acordo com os procedimentos descritos nas seções anteriores. Sua execução exige que a seleção temporal e o contrato espacial estejam definidos e validados.
+Antes de utilizar os dados, são conferidas a identidade do contrato e do manifesto, a compatibilidade do suporte com a geometria e a validade dos códigos do alvo. Discrepâncias entre as fontes e o
+inventário interrompem o processamento. Ao final da construção de cada partição, os arrays são relidos e recebem identificadores de integridade para conferência posterior \citep{projeto_zarr2026}.
+
+\subsection{Auditoria integral do dataset materializado}
+\label{sup:auditoria-integral-do-dataset-materializado}
+
+A auditoria integral verificou a fidelidade do conjunto armazenado às fontes e às transformações previstas no contrato de construção. Sua contribuição foi conferir a cadeia completa de processamento,
+dos arquivos de origem aos patches finais. Realizada após os testes com dados sintéticos, abrangeu as quatro partições e todos os horários selecionados, com aprovação dos critérios de integridade
+examinados \citep{projeto_integridade2026}.
+
+Os conteúdos PNG selecionados foram novamente decodificados, e os campos ERA5 foram reconstruídos a partir dos arquivos utilizados na construção. As entradas armazenadas foram comparadas aos campos
+intermediários, enquanto os alvos e as máscaras foram confrontados com os conteúdos decodificados do radar. A normalização foi recalculada a partir dos horários de treinamento e comparada às
+estatísticas armazenadas. Essa reconstrução permitiu verificar a correspondência entre fontes, transformações e produto final. Como reutiliza as regras de decodificação e interpolação do contrato,
+documenta consistência computacional, sem constituir validação independente dessas regras ou da cobertura física.
+
+A aprovação documenta a concordância das representações comparadas sob os critérios adotados. Os registros de execução, os metadados e os identificadores de integridade permitem rastrear as fontes e
+os resultados dessas comparações.
+
+\subsection{Verificação amostral da leitura e da recomposição dos campos}
+\label{sup:verificauxe7uxe3o-amostral-do-leitor-nos-dados-reais}
+
+A verificação amostral examinou a interface utilizada para recuperar as amostras e recompor campos completos a partir dos patches sobrepostos. Sua contribuição foi avaliar a utilização do produto já
+armazenado, complementando o confronto com as fontes. Foram selecionadas três horas de cada partição, totalizando 12 horas e 576 patches; os critérios de leitura e recomposição foram atendidos nessa
+amostra \citep{projeto_leitor2026}.
+
+Em cada hora examinada, a reunião dos recortes alcançou os 5.880 pontos da grade, com até 25 contribuições por ponto. A conferência das máscaras permitiu distinguir essa cobertura geométrica da
+validade observacional. A amostra também incluiu uma hora de treinamento com todos os pontos válidos e sem eco exibido, verificando a preservação dessa categoria durante a leitura e a recomposição.
+
+Esses resultados se restringem às horas selecionadas. A verificação demonstra o funcionamento da leitura e da recomposição nos casos examinados, sem estender essa evidência a uma inspeção exaustiva do
+leitor em todos os horários.
+
+\subsection{Verificação dos tensores e das estatísticas de normalização}
+\label{sup:sec:verificacao-tensores}
+
+A inspeção dos tensores teve como objeto o conjunto já armazenado e verificou sua organização dimensional, temporal, de canais e de máscaras. A varredura abrangeu as quatro partições e reconstituiu os
+pontos únicos da grade por horário, estabelecendo uma unidade de contagem que evita repetir células presentes em patches sobrepostos. Sua contribuição específica foi conferir a coerência interna das
+representações e fornecer denominadores consistentes para as análises posteriores. Esse procedimento não realizou uma nova decodificação das imagens de origem, atividade abrangida pela auditoria
+integral \citep{projeto_fase0_2026}.
+
+A partir dos pontos únicos dos horários de treinamento, foram recalculadas as médias e os desvios padrão dos 12 canais. Os resultados coincidiram com as estatísticas armazenadas, confirmando a
+reprodução da normalização sem ponderação adicional pela sobreposição dos recortes. Os critérios estruturais e numéricos examinados foram atendidos.
+
+A inspeção identificou valores de umidade relativa fora do intervalo de 0\% a 100\% nos tensores de entrada. A referência preservou essas ocorrências sem truncamento, mantendo os valores disponíveis
+para análise. A reconstrução dos campos ERA5 a partir das fontes confirmou sua consistência com o conjunto armazenado, mas os registros consultados não apresentam uma comparação específica dos
+extremos com os valores dos Parquets antes da interpolação e com os arquivos brutos obtidos do CDS. Assim, a origem dessas ocorrências nos dados anteriores ao processamento não é considerada
+demonstrada por essa verificação.
+
+A presença dos valores fora desse intervalo e a decisão de preservação estão documentadas; sua atribuição a uma etapa específica exige rastreamento adicional entre os arquivos brutos, os Parquets e os
+campos interpolados. A caracterização quantitativa das ocorrências e suas implicações para os experimentos são desenvolvidas no capítulo integrado da dissertação.
+
+\subsection{Verificação da separação temporal e da organização das amostras}
+\label{sup:sec:verificacao-particoes}
+
+A verificação temporal examinou se a atribuição das amostras às partições respeitava os períodos e a faixa de purga estabelecidos na Seção~\ref{sec:tempo}. Utilizou os horários de referência, os
+instantes das imagens de origem e os identificadores dos recortes, sem leitura dos valores dos alvos. Sua contribuição foi conferir a separação e a identidade das amostras, aspectos distintos do
+conteúdo numérico avaliado na inspeção dos tensores \citep{projeto_fase15_2026}.
+
+A análise abrangeu todos os horários da referência e confirmou o atendimento aos critérios de separação examinados. Também verificou a presença de 48 patches por horário, em concordância com as
+posições de extração previstas. O resultado documenta a coerência entre a seleção temporal, os identificadores dos recortes e sua organização nas partições.
+
+A distribuição quantitativa das amostras entre as partições é apresentada na Seção~\ref{sec:cobertura}. A justificativa da separação temporal e o papel de cada conjunto na avaliação dos modelos são
+discutidos no Capítulo~\ref{cap:metodologia}.
+
+\subsection{Síntese das verificações concluídas}
+\label{sup:sec:sintese-verificacoes}
+
+As verificações cobrem quatro objetos complementares: fidelidade às fontes, utilização das amostras pelo leitor, coerência interna dos tensores e organização temporal. A
+Tabela~\ref{sup:tab:auditorias_validacao_dataset} relaciona cada objeto ao procedimento empregado e ao resultado obtido.
+
+\begingroup
+\small
+\setlength{\LTleft}{\fill}
+\setlength{\LTright}{\fill}
+\begin{longtable}{@{}
+    >{\raggedright\arraybackslash}p{0.27\textwidth}
+    >{\raggedright\arraybackslash}p{0.42\textwidth}
+    >{\raggedright\arraybackslash}p{0.23\textwidth}
+@{}}
+\caption{Abrangência e resultados das verificações do conjunto de referência.}
+\label{sup:tab:auditorias_validacao_dataset}\\
+\toprule
+Verificação & Abrangência & Resultado\\
+\midrule
+\endfirsthead
+\toprule
+Verificação & Abrangência & Resultado\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Auditoria integral do dataset &
+Reconstrução a partir das fontes e comparação com os campos e recortes armazenados, nas quatro partições &
+Conformidade com os critérios de integridade examinados\\
+Leitura e recomposição dos campos &
+12 horas e 576 patches, com recomposição dos 5.880 pontos da grade por hora &
+Leitura e recomposição aprovadas na amostra\\
+Tensores e estatísticas de normalização &
+Varredura dos tensores, reconstituição de pontos únicos por horário e conferência da normalização de treino &
+Coerência interna, denominadores sem repetição por patch e estatísticas reproduzidas\\
+Separação temporal e organização das amostras &
+Metadados dos 99.098 horários e dos respectivos recortes, sem leitura dos valores dos alvos &
+Conformidade com os critérios de separação e 48 patches por horário\\
+\end{longtable}
+\endgroup
+
+A Figura~\ref{sup:fig:fluxo-verificacoes} situa a auditoria integral e a verificação amostral no processo de construção e leitura. A inspeção dos tensores e a verificação temporal complementam esse
+fluxo,
+conforme as Seções~\ref{sup:sec:verificacao-tensores} e \ref{sup:sec:verificacao-particoes}.
+
+\begin{figure}[htbp]
+    \centering
+    \input{imagens/cap4/figura06_fluxo_verificacoes}
+    \caption[Construção do dataset e verificações de integridade e leitura]{Fluxo de transformação das fontes em amostras, com destaque para a auditoria integral do conjunto materializado e a
+    verificação amostral da leitura e da recomposição. O conjunto contém 99.098 horários e 4.756.704 patches em quatro partições. A verificação amostral abrangeu 12 horas e 576 patches, com
+    recomposição de 5.880 pontos por hora e multiplicidade máxima de 25. A inspeção dos tensores e das estatísticas de normalização e a verificação da separação temporal complementam esses
+    procedimentos, conforme a Tabela~\ref{sup:tab:auditorias_validacao_dataset}. Fonte: elaboração própria a partir dos contratos e dos resultados das verificações.}
+    \label{sup:fig:fluxo-verificacoes}
+\end{figure}
+
+\subsection{Alcance da aprovação técnica}
+\label{sup:alcance-da-aprovauxe7uxe3o-tuxe9cnica}
+
+Os resultados sustentam a utilização do conjunto como referência de pesquisa dentro dos escopos examinados, mas não estabelecem sua adequação ao uso operacional. A concordância com as fontes, a
+coerência dos tensores e a organização das partições são propriedades verificadas do processamento. A cobertura observacional efetiva, a interpretação física dos valores e a representatividade
+meteorológica dependem de avaliações específicas, discutidas na Seção~\ref{sec:limitacoes}.
+
+A separação temporal também deve ser interpretada dentro de seu alcance: o atendimento aos critérios de atribuição e purga não elimina a dependência entre estados meteorológicos próximos. Da mesma
+forma, a verificação amostral da leitura conserva o limite dos casos examinados.
+
+Alterações nas regras de decodificação, no suporte espacial, no pareamento ou nas transformações numéricas exigem uma nova versão do conjunto e a repetição das verificações afetadas. Essa exigência
+mantém comparáveis os dados utilizados nas análises e nos experimentos.
+
+\clearpage
+\section{Amostragem e estatísticas das variáveis derivadas}
+\label{ap:dataset-s4}
+\begingroup
+\small
+\begin{longtable}{@{}p{0.25\linewidth}p{0.65\linewidth}@{}}
+\caption{Populações e procedimentos de seleção dos diagnósticos.}
+\label{sup:tab:amostragem-diagnostico}\\
+\toprule
+Análise & Abrangência e seleção\\
+\midrule
+\endfirsthead
+\toprule
+Análise & Abrangência e seleção\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Estatísticas integrais e associações horárias & Todos os horários elegíveis da população indicada em cada análise, com posições espaciais únicas.\\
+Distribuições univariadas & 512 horários de treino. Nos preditores, até 256 posições com todos os canais finitos por horário, sorteadas sem reposição; no alvo, todas as posições válidas desses
+horários.\\
+Derivados e estrutura espacial & Campos completos dos mesmos 512 horários de treino; valores finitos dos preditores e máscaras específicas do alvo conforme o diagnóstico.\\
+Agrupamentos & Ajuste em 20.000 horários de treino sorteados sem reposição, com semente 42. Padronização estimada em todo o treino e atribuição posterior de todos os horários aos centroides fixos.\\
+Persistência & Até 512 horários de destino por partição de treino e validação; retenção apenas dos pares com antecedente disponível na defasagem exata. Na validação em 1 h, restam 500 pares.\\
+Modelos de referência & Ajuste em 512 horários de treino, com até 256 posições válidas sorteadas por horário; avaliação em 128 horários por partição examinada, usando todos os pixels válidos.\\
+\end{longtable}
+\endgroup
+\subsection{Representações físicas e variáveis derivadas}\label{sup:sec:derivadas}
+
+Foram calculadas oito variáveis derivadas: três módulos de vento, duas diferenças de temperatura, uma diferença de umidade relativa e duas diferenças vetoriais de vento entre níveis. A caracterização
+utiliza 512 horas de treino e 3.010.560 posições de grade por variável, sem repetição por patches.
+
+O módulo do vento em um nível \(p\) é definido por \(V_p=\sqrt{u_p^2+v_p^2}\). Para dois níveis \(a\) e \(b\), a diferença vetorial é \(D_{a,b}=\sqrt{(u_b-u_a)^2+(v_b-v_a)^2}\). Essa expressão mede
+uma diferença de velocidade em m/s; não é uma derivada vertical em relação à altura. De modo semelhante, \(T_{500}-T_{850}\) é um contraste térmico em kelvin, e não uma taxa de variação por unidade de
+distância vertical.
+
+\begin{center}
+\begin{longtable}{lrrl}
+\caption{Estatísticas descritivas das variáveis derivadas calculadas a partir dos campos meteorológicos do ERA5, apresentando média amostral, desvio-padrão e unidades correspondentes para o período
+analisado.}
+\label{sup:tab:variaveis-derivadas-estatisticas} \\
+\toprule
+Variável derivada & Média amostral & Desvio-padrão & Unidade \\
+\midrule
+\endfirsthead
+\caption[]{Estatísticas descritivas das variáveis derivadas utilizadas como preditoras (continuação).} \\
+\toprule
+Variável derivada & Média amostral & Desvio-padrão & Unidade \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Módulo do vento a 10 m & 2,97 & 2,18 & m/s \\
+Módulo em 850 hPa & 4,73 & 2,74 & m/s \\
+Módulo em 500 hPa & 10,46 & 6,29 & m/s \\
+Temperatura 500--850 hPa & -23,45 & 2,87 & K \\
+Temperatura 850 hPa--2 m & -7,18 & 2,86 & K \\
+Umidade relativa 500--850 hPa & -40,70 & 31,76 & pontos percentuais \\
+Diferença vetorial 10 m--850 hPa & 4,65 & 3,02 & m/s \\
+Diferença vetorial 850--500 hPa & 10,05 & 5,74 & m/s \\
+\end{longtable}
+\end{center}
+
+O maior módulo médio do vento em 500 hPa e o contraste negativo de umidade relativa caracterizam a amostra selecionada. A Tabela~\ref{sup:tab:variaveis-derivadas-estatisticas} reúne esses resultados.
+As
+variáveis derivadas explicitam relações entre canais, mas seu ganho preditivo precisa ser avaliado nas ablações.
+
+Como essas grandezas são funções dos canais originais, sua inclusão modifica a representação dos preditores sem acrescentar novas observações. Pode facilitar o aprendizado de relações ou ampliar
+redundâncias, o que requer comparações com o mesmo particionamento, orçamento computacional e política de normalização.
+
+\clearpage
+\section{Diagnósticos complementares e definições dos estimadores}
+\label{ap:dataset-s5}
+As figuras desta seção preservam os resultados complementares dos diagnósticos. O capítulo integrado apresenta suas conclusões, denominadores e limitações. As figuras não representam novos
+experimentos. O rótulo legado ``teste OOD'' identifica o teste de estresse de 2024.
+\subsection{Definições dos estimadores}
+Para código $C_t(s)$, alvo $Y_t(s)=C_t(s)/50$ e máscara $M_t(s)$, a frequência de uma classe é
+\[
+\widehat p_c=\frac{\sum_{t,s}M_t(s)\mathbf1\{C_t(s)=c\}}{\sum_{t,s}M_t(s)}.
+\]
+O evento horário em um limiar $u$ é $E_{t,u}=\mathbf1\{\sum_s M_t(s)\mathbf1\{C_t(s)\geq u\}>0\}$. Para um canal $j$, o contraste entre grupos de evento utiliza variâncias populacionais:
+\[
+\mathrm{SMD}_{j,u}=\frac{\overline X_{j,E_u=1}-\overline X_{j,E_u=0}}{\sqrt{(s^2_{j,E_u=1}+s^2_{j,E_u=0})/2}}.
+\]
+Na dependência temporal, sejam $a$ e $d$ as contagens de ocorrência em ambos os horários e em nenhum deles, e $b,c$ as ocorrências apenas no anterior e apenas no atual. Então,
+\[
+\phi=\frac{ad-bc}{\sqrt{(a+b)(c+d)(a+c)(b+d)}},\qquad
+RR(\ell)=\frac{P(E_t=1\mid E_{t-\ell}=1)}{P(E_t=1\mid E_{t-\ell}=0)}.
+\]
+A semivariância usa somente pares válidos em ambas as posições, com conjunto $\mathcal P(h)$ e cardinalidade $N(h)$:
+\[
+\widehat\gamma(h)=\frac1{2N(h)}\sum_{(t,s)\in\mathcal P(h)}[Y_t(s+h)-Y_t(s)]^2.
+\]
+Para blocos não sobrepostos $B$, incluindo blocos menores nas bordas, a variância após agregação é
+\[
+V_L(t)=\frac{\sum_B n_B[\overline Y_B-\overline Y_t]^2}{\sum_B n_B},\qquad
+\overline Y_B=\frac{\sum_{s\in B}M_t(s)Y_t(s)}{n_B},
+\]
+em que $n_B$ é o suporte válido do bloco; blocos sem suporte não entram no cálculo.
+O deslocamento entre partições usa somente o desvio-padrão do treino, diferindo do contraste de eventos:
+\[
+\Delta_j^{(S)}=\frac{\overline X_j^{(S)}-\overline X_j^{(\mathrm{treino})}}{s_j^{(\mathrm{treino})}},\qquad
+D_j^{(S)}=\sup_x|\widehat F_j^{(S)}(x)-\widehat F_j^{(\mathrm{treino})}(x)|.
+\]
+As fórmulas definem medidas descritivas. Não foram acrescentados testes de significância ou intervalos de confiança à análise original.
+\subsection{Gráficos complementares}
+\begin{figure}
+    \centering
+    \includegraphics[width=1.0\linewidth]{imagens/cap5/figura_5_06_extremos.png}
+    \caption[Frequência de eventos e contrastes dos preditores]{Frequências por pixel e por horário com denominadores distintos. SMD calculado no treinamento. O limiar 50 reúne apenas 736 pixels e 499
+    horários no conjunto completo; no teste de estresse, um pixel em um horário. Essa escassez limita inferências.}
+    \label{sup:fig:extremos}
+\end{figure}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.7\linewidth]{imagens/cap5/figura_5_07_sazonalidade.png}
+    \caption[Sazonalidade dos ecos]{Taxas calculadas por soma de pixels de evento / soma de pixels válidos no grupo, usando apenas treino. O painel inferior documenta a exposição desigual. Estações:
+    DJF, MAM, JJA e SON.}
+    \label{sup:fig:sazonalidade}
+\end{figure}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.7\linewidth]{imagens/cap5/figura_5_08_ciclo_diurno.png}
+    \caption[Ciclo diurno dos ecos]{Taxas calculadas por soma de pixels de evento / soma de pixels válidos no grupo, usando apenas treino. O painel inferior documenta a exposição desigual. Conversão
+    para America/Sao\_Paulo
+com as regras históricas de fuso, sem impor deslocamento UTC fixo.}
+    \label{sup:fig:ciclo-diurno}
+\end{figure}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{imagens/cap5/figura_5_10_persistencia.png}
+    \caption[Persistência dos campos]{Diagnóstico de persistência em pares amostrados de treino e validação. $\mathrm{RMSE}=\sqrt{\mathrm{MSE}}$ e $\mathrm{CSI}=H/(H+O+F)$; erros no alvo C/50. O
+    suporte varia com a defasagem,
+    portanto as curvas não isolam
+exclusivamente o efeito do horizonte.}
+    \label{sup:fig:persistencia}
+\end{figure}
+\begin{figure}
+    \centering
+    \includegraphics[width=1.0\linewidth]{imagens/cap5/figura_5_12_correlacoes_por_ponto.png}
+    \caption[Correlações locais entre ERA5 e radar]{Correlações temporais ponto a ponto para quatro canais e suporte em pares na amostra de 512 horários de treino. Cinza indica correlação indefinida,
+    inclusive quando não há variância
+suficiente; não representa correlação zero. Os mapas são apresentados em índices da grade. }
+    \label{sup:fig:correlacoes-por-ponto}
+\end{figure}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.7\linewidth]{imagens/cap5/figura_5_13_escalas_espaciais.png}
+    \caption[Variabilidade sob agregação espacial]{Variância espacial após agregação em blocos por campo, resumida nos 512 campos amostrados. A faixa P25–P75 descreve heterogeneidade entre campos, não
+    intervalo de confiança. A razão do painel (b) é entre médias de variâncias, não média das razões individuais.}
+    \label{sup:fig:escalas-espaciais}
+\end{figure}
+\begin{figure}
+    \centering
+    \includegraphics[width=1.0\linewidth]{imagens/cap5/figura_5_14_pca.png}
+    \caption[Componentes principais dos preditores]{PCA das médias horárias padronizadas usando treino. As primeiras quatro componentes explicam aproximadamente 75,61 \% da variância; sete explicam
+    90,74\%. O painel (c) contém coeficientes
+dos autovetores, não correlações entre variável e componente. O sinal de cada componente é arbitrário. }
+    \label{sup:fig:pca}
+\end{figure}
+\begin{figure}
+    \centering
+    \includegraphics[width=1.0\linewidth]{imagens/cap5/figura_5_15_regimes.png}
+    \caption[Centroides e composição dos regimes]{Cinco agrupamentos ajustados em 20.000 horários de treino, com padronização estimada nos 75.319 horários de treino. Rótulos numéricos não identificam
+    automaticamente sistemas
+meteorológicos. Eco por pixel e evento igual ou superior a 40 dBZ por horário usam denominadores diferentes. Partições posteriores são apenas projetadas no ajuste de treino.}
+    \label{sup:fig:regimes}
+\end{figure}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{imagens/cap5/figura_5_17_baselines_validacao.png}
+    \caption[Modelos de referência na validação]{Modelos de referência avaliados nos 128 horários de validação (749.256 \textit{pixels} válidos). Todos apresentam CSI20 = 0; reduções do MSE não
+    demonstram detecção de ecos. Erros no espaço C/50.}
+    \label{sup:fig:baselines_validacao}
+\end{figure}
