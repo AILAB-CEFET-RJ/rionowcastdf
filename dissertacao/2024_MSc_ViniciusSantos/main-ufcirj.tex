@@ -8,6 +8,10 @@
   brazil
 ]{abntex2}
 
+% ============================================================
+% PREÂMBULO: configurações anteriores a \begin{document}
+% ============================================================
+
 % Pacotes do modelo institucional
 \usepackage[utf8]{inputenc}
 \usepackage{lastpage}
@@ -16,7 +20,7 @@
 \usepackage{csquotes}
 \usepackage{ufcirj-tese}
 
-% Suporte ao conteúdo dos capítulos existentes
+% Suporte ao conteúdo dos capítulos
 \usepackage{array}
 \usepackage{booktabs}
 \usepackage{longtable}
@@ -26,12 +30,12 @@
 \usepackage{enumerate}
 \usepackage{amsthm}
 \usepackage{tikz}
-
+\usepackage{pgfgantt}
 \usetikzlibrary{arrows.meta}
 
 \setlength{\emergencystretch}{2em}
 
-% Cores utilizadas pelos diagramas existentes
+% Cores dos diagramas
 \definecolor{fluxTexto}{HTML}{203449}
 \definecolor{fluxAzul}{HTML}{22698E}
 \definecolor{fluxVerde}{HTML}{1F786E}
@@ -39,7 +43,7 @@
 \definecolor{fluxOcre}{HTML}{9E7833}
 \definecolor{fluxCinza}{HTML}{4C6073}
 
-% Compatibilidade com comandos do projeto atual
+% Compatibilidade com os comandos dos capítulos
 \newtheorem{lemma}{Lema}
 \newtheorem{corollary}{Corolário}
 
@@ -57,15 +61,18 @@
   \setlength{\parskip}{0pt}%
 }
 
-% Bibliografia: preserva inicialmente o sistema numérico
-% e os comandos \citep e \citet existentes.
+% Bibliografia da versão UFCIRJ
+% A opção natbib=true permite usar \citep e \citet.
+% Não carregar natbib ou abntex2cite neste documento.
+% Não acrescentar \bibliographystyle ou \bibliography.
 \usepackage[
   style=abnt-numeric,
   backend=biber,
   natbib=true
 ]{biblatex}
 
-\addbibresource{references.bib}
+
+\addbibresource{references-ufcirj.bib}
 
 % Dados do trabalho
 \titulo{Downscaling generativo com modelos de difusão}
@@ -76,33 +83,38 @@
 \data{2027}
 
 \programa{Ciência da Computação}
-\areaconcentracao{[Confirmar a denominação oficial]}
+\areaconcentracao{Ciência de Dados e Inteligência Artificial}
 \tipodetrabalho{Dissertação}
 \grau{Mestre}
 \nomedograu{Ciência da Computação}
 
 \orientador{Prof. Dr. Eduardo Bezerra da Silva}
-\dataaprovacao{[Data a definir]}
+\dataaprovacao{14 de dezembro de 2026}
 
+% Metadados do PDF
 \hypersetup{
-  pdftitle={Downscaling generativo com modelos de difusão},
+  pdftitle={Downscaling generativo com modelos de difusão:
+    geração de campos do radar Sumaré condicionada à reanálise ERA5},
   pdfauthor={Vinicius Gonçalves dos Santos},
   pdflang={pt-BR},
   hidelinks,
   bookmarksdepth=4
 }
 
+% ============================================================
+% DOCUMENTO
+% ============================================================
+
 \begin{document}
 
 \selectlanguage{brazil}
 \frenchspacing
 
-% Pré-textuais próprios da prévia UFCIRJ.
-% O cap0-preambulo.tex original permanece intacto.
+% Elementos pré-textuais da versão UFCIRJ
 \pretextual
 \input{cap0-pretextuais-ufcirj.tex}
 
-% Os capítulos abaixo são os arquivos originais do Overleaf.
+% Capítulos
 \textual
 \justifying
 
@@ -112,15 +124,17 @@
 \input{cap4-construcao-caracterizacao.tex}
 \input{cap6-metodologia.tex}
 \input{cap7-resultados.tex}
-\input{cap8-conclusao-dissertacao.tex};
+\input{cap8-conclusao-qualificacao.tex}
 
+% Elementos pós-textuais
 \postextual
 
 \printbibliography[
-  title=Referências,
+  title={Referências},
   heading=bibintoc
 ]
 
+% Apêndice
 \begin{apendicesenv}
   \input{apendice-a-dataset.tex}
 \end{apendicesenv}

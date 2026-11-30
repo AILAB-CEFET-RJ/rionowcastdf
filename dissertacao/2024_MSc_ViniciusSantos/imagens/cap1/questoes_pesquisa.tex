@@ -1,24 +1,145 @@
-% Versão vetorial editável. Sem ambiente figure, legenda ou label.
-\begingroup\hyphenpenalty=10000\exhyphenpenalty=10000
+% Versão vetorial editável.
+% Sem ambiente figure, legenda ou label.
+
+\begingroup
+
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+
 \definecolor{dBlue}{HTML}{24618A}
 \definecolor{dGreen}{HTML}{287D70}
 \definecolor{dGold}{HTML}{AA7526}
 \definecolor{dPurple}{HTML}{76528E}
-\begin{tikzpicture}[font=\small,>=Stealth,
-box/.style={draw,rounded corners=2pt,line width=.7pt,align=center,inner sep=6pt},
-arr/.style={->,line width=.8pt,draw=black!65},
-note/.style={align=center,font=\footnotesize,text=black!75}]
-\node[note,text width=6cm] at (0,1.5) {\textbf{Informação presente nos dados}};
-\node[note,text width=6cm] at (7.5,1.5) {\textbf{Exploração pelo modelo}};
-\node[box,draw=dBlue,fill=dBlue!6,text width=5.4cm,minimum height=1.7cm] (q1) at (0,0) {\textbf{QP1 — Informação meteorológica}\\[4pt]Ocorrência de eco, área e intensidade};
-\node[box,draw=dBlue,fill=dBlue!6,text width=5.4cm,minimum height=1.7cm] (q2) at (0,-2.4) {\textbf{QP2 — Organização espacial}\\[4pt]Localização, extensão e morfologia};
-\node[box,draw=dGreen,fill=dGreen!6,text width=5.4cm,minimum height=1.7cm] (q4) at (7.5,0) {\textbf{QP4 — Famílias de preditores}\\[4pt]Contribuição de temperatura, umidade e vento};
-\node[box,draw=dGreen,fill=dGreen!6,text width=5.4cm,minimum height=1.7cm] (q5) at (7.5,-2.4) {\textbf{QP5 — Benefício generativo}\\[4pt]CorrDiff frente às referências de comparação};
-\draw[arr] (q1) -- (q4);
-\draw[arr] (q2) -- (q5);
-\node[note,text width=2cm] at (3.75,-1.2) {Orienta};
-\node[box,draw=dGold,fill=dGold!6,text width=12.9cm,minimum height=1.6cm] (q3) at (3.75,-5.2) {\textbf{QP3 — Variação temporal e generalização}\\[4pt]Sazonalidade, cobertura do acervo e mudanças de distribuição\\Estabilidade das relações e do desempenho entre períodos};
-\draw[arr] (q3.north west) -- (q2.south);
-\draw[arr] (q3.north east) -- (q5.south);
+
+\begin{tikzpicture}[
+    font=\small,
+    >=Stealth,
+    node distance=0.9cm,
+    box/.style={
+        draw,
+        rounded corners=3pt,
+        line width=.7pt,
+        align=center,
+        inner xsep=6pt,
+        inner ysep=8pt
+    },
+    arr/.style={
+        ->,
+        line width=.8pt,
+        draw=black!65
+    },
+    note/.style={
+        align=center,
+        font=\footnotesize,
+        text=black!75
+    }
+]
+
+% ==================================================
+% Títulos das colunas
+% ==================================================
+
+\node[note, text width=5.6cm] (t1) at (0,0)
+    {\textbf{Informação presente nos dados}};
+
+\node[note, text width=5.6cm] (t2) at (8.1,0)
+    {\textbf{Exploração pelo modelo}};
+
+% ==================================================
+% Coluna da esquerda
+% ==================================================
+
+\node[
+    box,
+    draw=dBlue,
+    fill=dBlue!6,
+    text width=5.4cm,
+    minimum height=2.0cm,
+    below=0.55cm of t1
+] (q1) {
+    \textbf{QP1 — Informação meteorológica}\\[6pt]
+    Ocorrência de eco, área e intensidade
+};
+
+\node[
+    box,
+    draw=dBlue,
+    fill=dBlue!6,
+    text width=5.4cm,
+    minimum height=2.0cm,
+    below=0.9cm of q1
+] (q2) {
+    \textbf{QP2 — Organização espacial}\\[6pt]
+    Localização, extensão e morfologia
+};
+
+% ==================================================
+% Coluna da direita
+% ==================================================
+
+\node[
+    box,
+    draw=dGreen,
+    fill=dGreen!6,
+    text width=5.4cm,
+    minimum height=2.0cm,
+    below=0.55cm of t2
+] (q4) {
+    \textbf{QP4 — Famílias de preditores}\\[6pt]
+    Contribuição de temperatura, umidade e vento
+};
+
+\node[
+    box,
+    draw=dGreen,
+    fill=dGreen!6,
+    text width=5.4cm,
+    minimum height=2.0cm,
+    below=0.9cm of q4
+] (q5) {
+    \textbf{QP5 — Benefício generativo}\\[6pt]
+    CorrDiff frente às referências de comparação
+};
+
+% ==================================================
+% Setas horizontais entre colunas
+% ==================================================
+
+\draw[arr] (q1.east) -- (q4.west);
+\draw[arr] (q2.east) -- (q5.west);
+
+\node[
+    note,
+    fill=white,
+    inner xsep=3pt,
+    inner ysep=1pt
+] at ($(q2.east)!0.5!(q5.west)+(0,0.32cm)$) {Orienta};
+
+% ==================================================
+% Bloco inferior
+% ==================================================
+
+\coordinate (midbottom) at ($(q2.south)!0.5!(q5.south)$);
+
+\node[
+    box,
+    draw=dGold,
+    fill=dGold!6,
+    text width=12.2cm,
+    minimum height=2.4cm
+] (q3) at ($(midbottom)+(0,-3.0cm)$) {
+    \textbf{QP3 — Variação temporal e generalização}\\[6pt]
+    Sazonalidade, cobertura do acervo e mudanças de distribuição\\[3pt]
+    Estabilidade das relações e do desempenho entre períodos
+};
+
+% ==================================================
+% Conexões do bloco inferior
+% ==================================================
+
+\draw[arr] (q3.north west) -- ++(0,0.5cm) -| (q2.south);
+\draw[arr] (q3.north east) -- ++(0,0.5cm) -| (q5.south);
+
 \end{tikzpicture}
+
 \endgroup

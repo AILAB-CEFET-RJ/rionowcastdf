@@ -8,40 +8,53 @@
 % e declaração de uso de IA serão incorporados na etapa seguinte.
 
 \begin{resumo}
-
 \begin{center}
-  A relação entre o estado atmosférico representado por reanálises e a distribuição espacial dos ecos observados por radares meteorológicos envolve diferenças de escala, de natureza das variáveis e de suporte observacional. Esta dissertação investiga a geração de campos do produto radar Sumaré, no Rio de Janeiro, condicionada a variáveis meteorológicas da reanálise ERA5, por meio de uma adaptação do CorrDiff, que combina regressão determinística e difusão residual. O objetivo é avaliar em que medida o condicionamento fornece informação sobre a ocorrência, a intensidade e a organização espacial dos ecos, bem como examinar a representação da variabilidade condicional e a generalização temporal. Para isso, foi construído um conjunto de dados referente ao período de 2011 a 2024, com 12 canais meteorológicos do ERA5 e alvos derivados das classes de refletividade exibidas em imagens do radar. O processamento estabelece regras explícitas de decodificação, validade observacional, alinhamento espacial, pareamento temporal e rastreabilidade, distinguindo ausência de eco exibido de informação desconhecida. O conjunto de referência reúne 99.098 pares temporais e 4.756.704 recortes espaciais, organizados em partições temporais separadas. A formulação corresponde à geração contemporânea, com seleção de imagens radar em uma janela de até dois minutos em torno do horário da reanálise. A avaliação prevista compreende a caracterização das associações entre as fontes, a comparação com referências climatológicas e determinísticas e experimentos de ablação das famílias de preditores. Serão examinadas a representação das classes de maior intensidade, a estrutura espacial e a qualidade probabilística dos campos gerados, considerando a quantização do alvo, as lacunas do acervo e as limitações do suporte observacional. O estudo busca estabelecer as possibilidades e os limites da adaptação do CorrDiff a um produto radar observacional quantizado e fornecer uma base reprodutível para investigar a geração condicional entre reanálise e radar.}{CorrDiff; ERA5; geração condicional; modelos de difusão; radar meteorológico; modelo generativo
+Downscaling generativo com modelos de difusão:
+geração de campos do radar Sumaré condicionada à reanálise ERA5
 \end{center}
 
 \noindent
-
+A relação entre o estado atmosférico representado por reanálises e a distribuição espacial dos ecos observados por radares meteorológicos envolve diferenças de escala, de natureza das variáveis e de
+suporte observacional. Esta dissertação investiga a geração de campos do produto radar Sumaré, no Rio de Janeiro, condicionada a variáveis meteorológicas da reanálise ERA5, por meio de uma adaptação
+do CorrDiff, que combina regressão determinística e difusão residual. O objetivo é avaliar em que medida o condicionamento fornece informação sobre a ocorrência, a intensidade e a organização espacial
+dos ecos, bem como examinar a representação da variabilidade condicional e a generalização temporal. Para isso, foi construído um conjunto de dados referente ao período de 2011 a 2024, com 12 canais
+meteorológicos do ERA5 e alvos derivados das classes de refletividade exibidas em imagens do radar. O processamento estabelece regras explícitas de decodificação, validade observacional, alinhamento
+espacial, pareamento temporal e rastreabilidade, distinguindo ausência de eco exibido de informação desconhecida. O conjunto de referência reúne 99.098 pares temporais e 4.756.704 recortes espaciais,
+organizados em partições temporais separadas. A formulação corresponde à geração contemporânea, com seleção de imagens radar em uma janela de até dois minutos em torno do horário da reanálise.
+A avaliação prevista compreende a caracterização das associações entre as fontes, a comparação com referências climatológicas e determinísticas e experimentos de ablação das famílias de preditores.
+Serão examinadas a representação das classes de maior intensidade, a estrutura espacial e a qualidade probabilística dos campos gerados, considerando a quantização do alvo, as lacunas do acervo e as
+limitações do suporte observacional. O estudo busca estabelecer as possibilidades e os limites da adaptação do CorrDiff a um produto radar observacional quantizado e fornecer uma base reprodutível
+para investigar a geração condicional entre reanálise e radar.
 
 \vspace{\onelineskip}
-
-\noindent
-Palavras-chave: CorrDiff; ERA5; geração condicional;
-modelos de difusão; radar meteorológico; modelo generativo.
-
+\noindent Palavras-chave: CorrDiff; ERA5; geração condicional; modelos de difusão; radar meteorológico.
 \end{resumo}
 
 \begin{resumo}[Abstract]
 \begin{otherlanguage*}{english}
-
 \begin{center}
-  The relationship between the atmospheric state—represented by reanalysis data—and the spatial distribution of weather systems—observed via meteorological radar—involves discrepancies in scale, the nature of the variables, and the observational framework. This dissertation investigates the generation of radar-based fields for the Sumaré site in Rio de Janeiro, conditioned on atmospheric variations from the ERA5 reanalysis, using an adaptation of the CorrDiff model, which combines deterministic regression with residual diffusion. The objective is to assess the extent to which this conditioning provides information regarding the occurrence, intensity, and spatial organization of weather systems, while also examining the representation of conditional variability and the model's temporal generalization capabilities. To this end, a dataset covering the period from 2011 to 2024 was constructed, incorporating 12 meteorological channels from ERA5 alongside target data derived from reflectivity classes observed in radar imagery. The processing pipeline establishes explicit rules for decoding, observational validity, spatial alignment, temporal pairing, and traceability—distinguishing between the absence of an echo and the presence of unknown or missing information. The reference dataset comprises 99,098 temporal pairs and 4,756,704 spatial patches, organized into distinct temporal partitions. The approach focuses on contemporaneous generation, selecting radar images within a two-minute window of the reanalysis timestamp. The evaluation includes characterizing the associations between the data sources, comparing results against climatological and deterministic benchmarks, and conducting ablation experiments on the predictor sets. The study will examine how the model represents high-intensity classes and spatial structure, as well as the probabilistic quality of the generated fields, while accounting for target quantization, data gaps, and the inherent limitations of the observational framework. The study seeks to establish the possibilities and limitations of adapting CorrDiff to a quantized observational radar product, and to provide a reproducible foundation for investigating conditional generation between reanalysis data and radar data.}{CorrDiff; ERA5; conditional generation; diffusion models; weather radar; generative model
+Generative downscaling with diffusion models:
+generation of Sumaré radar fields conditioned on ERA5 reanalysis
 \end{center}
 
 \noindent
-[Copy the current abstract text here.]
+The relationship between the atmospheric state represented by reanalysis and the spatial distribution of echoes observed by weather radar involves differences in scale, variable type, and observational
+support. This dissertation investigates the generation of fields from the Sumaré radar product in Rio de Janeiro, conditioned on meteorological variables from ERA5 reanalysis, through an adaptation of
+CorrDiff that combines deterministic regression and residual diffusion. The objective is to assess how much information the conditioning provides about echo occurrence, intensity, and spatial
+organization, and to examine the representation of conditional variability and temporal generalization. A dataset covering 2011--2024 was constructed with 12 ERA5 meteorological channels and targets
+derived from the reflectivity classes displayed in radar images. Processing establishes explicit rules for decoding, observational validity, spatial alignment, temporal pairing, and traceability,
+distinguishing the absence of displayed echoes from unknown information. The reference dataset comprises 99,098 temporal pairs and 4,756,704 spatial patches, organized into separate temporal partitions.
+The formulation addresses contemporaneous generation, selecting radar images within a window of up to two minutes around the reanalysis timestamp. The planned evaluation includes characterizing
+associations between the sources, comparing models against climatological and deterministic baselines, and conducting ablation experiments on predictor families. The representation of higher-intensity
+classes, spatial structure, and probabilistic quality of generated fields will be examined, accounting for target quantization, gaps in the archive, and limitations of observational support.
+The study seeks to establish the capabilities and limitations of adapting CorrDiff to a quantized observational radar product and to provide a reproducible basis for investigating conditional
+generation from reanalysis to radar fields.
 
 \vspace{\onelineskip}
-
-\noindent
-Keywords: CorrDiff; ERA5; conditional generation;
-diffusion models; weather radar; generative model.
-
+\noindent Keywords: CorrDiff; ERA5; conditional generation; diffusion models; weather radar.
 \end{otherlanguage*}
 \end{resumo}
+
 
 \pdfbookmark[0]{\listfigurename}{lof}
 \listoffigures*
@@ -49,6 +62,368 @@ diffusion models; weather radar; generative model.
 
 \pdfbookmark[0]{\listtablename}{lot}
 \listoftables*
+\cleardoublepage
+
+\begin{siglas}
+  \item[4D-Var] Four-Dimensional Variational Data Assimilation — assimilação variacional de dados em quatro dimensões
+
+  \item[AP] Average Precision — precisão média
+
+  \item[BS] Brier Score — escore de Brier
+
+  \item[BSS] Brier Skill Score — habilidade do escore de Brier em relação a uma referência
+
+  \item[CDS] Climate Data Store — serviço de acesso aos dados climáticos do Copernicus
+
+  \item[COSMO] Consortium for Small-Scale Modelling — consórcio de modelagem atmosférica em pequena escala
+
+  \item[COSMO-CLM] Versão climática do modelo atmosférico COSMO
+
+  \item[CRPS] Continuous Ranked Probability Score — escore probabilístico contínuo ordenado
+
+  \item[CSI] Critical Success Index — índice de sucesso crítico
+
+  \item[DDPM] Denoising Diffusion Probabilistic Models — modelos probabilísticos de difusão com remoção de ruído
+
+  \item[DGMR] Deep Generative Model of Radar — modelo generativo profundo de radar
+
+  \item[DJF] December--January--February — dezembro, janeiro e fevereiro
+
+  \item[ECMWF] European Centre for Medium-Range Weather Forecasts — Centro Europeu de Previsões Meteorológicas de Médio Prazo
+
+  \item[EDM] Elucidated Diffusion Models — formulação de modelos de difusão utilizada na geração residual
+
+  \item[ERA5] Quinta geração da reanálise atmosférica global do ECMWF
+
+  \item[ETS] Equitable Threat Score — escore de ameaça equitativo
+
+  \item[FAR] False Alarm Ratio — razão de falsos alarmes
+
+  \item[FSS] Fractions Skill Score — escore de habilidade baseado em frações locais
+
+  \item[GAN] Generative Adversarial Network — rede generativa adversarial
+
+  \item[GPU] Graphics Processing Unit — unidade de processamento gráfico
+
+  \item[IBGE] Instituto Brasileiro de Geografia e Estatística
+
+  \item[IFS] Integrated Forecasting System — sistema integrado de previsão do ECMWF
+
+  \item[JJA] June--July--August — junho, julho e agosto
+
+  \item[KS] Kolmogorov--Smirnov — estatística utilizada na comparação de distribuições
+
+  \item[MAE] Mean Absolute Error — erro absoluto médio
+
+  \item[MAM] March--April--May — março, abril e maio
+
+  \item[MSE] Mean Squared Error — erro quadrático médio
+
+  \item[NOAA] National Oceanic and Atmospheric Administration — agência dos Estados Unidos para oceanos e atmosfera
+
+  \item[OOD] Out-of-Distribution — fora da distribuição de referência
+
+  \item[PCA] Principal Component Analysis — análise de componentes principais
+
+  \item[PNG] Portable Network Graphics — formato de armazenamento das imagens radar
+
+  \item[POD] Probability of Detection — probabilidade de detecção
+
+  \item[RGB] Red, Green, Blue — canais de cor vermelho, verde e azul
+
+  \item[RMSE] Root Mean Squared Error — raiz do erro quadrático médio
+
+  \item[ROC] Receiver Operating Characteristic — curva característica de operação do receptor
+
+  \item[RR] Risk Ratio — razão de risco
+
+  \item[SDSM] Statistical DownScaling Model — modelo de downscaling estatístico
+
+  \item[SHA-256] Secure Hash Algorithm de 256 bits — algoritmo utilizado na identificação e verificação de integridade dos arquivos
+
+  \item[SMD] Standardized Mean Difference — diferença padronizada entre médias
+
+  \item[SON] September--October--November — setembro, outubro e novembro
+
+  \item[UFCIRJ] Universidade Federal de Ciência e Inovação do Rio de Janeiro
+
+  \item[UTC] Coordinated Universal Time — Tempo Universal Coordenado
+
+  \item[VAE] Variational Autoencoder — autocodificador variacional
+
+  \item[WRF] Weather Research and Forecasting — modelo de pesquisa e previsão atmosférica
+\end{siglas}
+
+\cleardoublepage
+
+\begin{simbolos}
+  \item[{$t$}]
+  Horário de referência da reanálise ou índice temporal da observação
+
+  \item[{$t_0$}]
+  Instante de emissão de uma previsão
+
+  \item[{$t_v$}]
+  Instante de validade de uma previsão
+
+  \item[{$\Delta t$}]
+  Intervalo temporal; seu significado específico é definido no contexto de previsão ou de medição por radar
+
+  \item[{$\tau$}]
+  Horizonte de previsão ou limiar de excedência, conforme a formulação em que aparece
+
+  \item[{$s(t)$}]
+  Instante da imagem radar selecionada para o horário de referência $t$
+
+  \item[{$s$}]
+  Posição espacial na grade
+
+  \item[{$\varphi_i$}]
+  Latitude do ponto de índice $i$ da grade, em graus
+
+  \item[{$\lambda_j$}]
+  Longitude do ponto de índice $j$ da grade, em graus
+
+  \item[{$r$}]
+  Distância entre o radar e o alvo na equação de medição; também utilizado como índice de regime estatístico em outras seções
+
+  \item[{$c$}]
+  Velocidade de propagação da onda eletromagnética na equação do radar; também utilizado como índice de canal ou código de classe
+
+  \item[{$D$}]
+  Diâmetro das partículas na definição do fator de refletividade
+
+  \item[{$N(D)$}]
+  Distribuição de concentração das partículas em função do diâmetro
+
+  \item[{$Z$}]
+  Fator de refletividade do radar, expresso em $\mathrm{mm}^{6}\,\mathrm{m}^{-3}$
+
+  \item[{$Z_{\mathrm{dBZ}}$}]
+  Representação logarítmica do fator de refletividade, expressa em dBZ
+
+  \item[{$X_t$}]
+  Campos meteorológicos do ERA5 associados ao horário $t$
+
+  \item[{$X'$ ou $\widetilde{X}$}]
+  Campos de entrada após padronização com estatísticas do treinamento
+
+  \item[{$n_c$}]
+  Número de canais utilizados no condicionamento do modelo
+
+  \item[{$H,W$}]
+  Número de linhas e colunas dos tensores na descrição de suas dimensões
+
+  \item[{$C_t$}]
+  Campo de códigos do produto radar associado ao horário $t$
+
+  \item[{$\mathcal{C}$}]
+  Conjunto de códigos admissíveis do alvo: $\{0,20,25,30,35,40,45,50\}$
+
+  \item[{$Y_t$}]
+  Alvo numérico do modelo, definido por $Y_t=C_t/50$
+
+  \item[{$M_t(s)$}]
+  Máscara de validade observacional; vale um nas posições válidas e zero nas posições desconhecidas
+
+  \item[{$\mu_c$}]
+  Média do canal $c$, estimada exclusivamente no conjunto de treinamento
+
+  \item[{$\sigma_c$}]
+  Desvio-padrão populacional do canal $c$, estimado exclusivamente no conjunto de treinamento
+
+  \item[{$\mathcal{R},\mathcal{K}$}]
+  Conjuntos de índices iniciais de linha e coluna utilizados na extração dos patches
+
+  \item[{$p_\theta(Y\mid X)$}]
+  Distribuição condicional do alvo dados os preditores, representada por um modelo com parâmetros $\theta$
+
+  \item[{$\mathcal{I}_t$}]
+  Conjunto de informações disponíveis até o instante de emissão $t$
+
+  \item[{$f_\theta$}]
+  Função determinística parametrizada utilizada na estimação do alvo
+
+  \item[{$G_\theta$}]
+  Função geradora condicionada aos preditores e a uma entrada aleatória
+
+  \item[{$\theta,\phi$}]
+  Conjuntos de parâmetros aprendidos pelas redes, conforme a etapa de modelagem
+
+  \item[{$\mathbb{E}[Y\mid X]$}]
+  Esperança condicional do alvo dados os preditores
+
+  \item[{$\widehat{\mu}(X)$}]
+  Estimativa determinística produzida pela etapa de regressão, também representada por $\mu_\phi(X')$ na formulação com entradas padronizadas
+
+  \item[{$R$}]
+  Campo residual, definido pela diferença entre o alvo e a estimativa de regressão; em formulações de mistura, também designa o regime estatístico
+
+  \item[{$R_b^*$}]
+  Residual da amostra $b$, definido no suporte válido e preenchido com zero nas posições inválidas
+
+  \item[{$\widehat{Y}^{(k)}$}]
+  Campo gerado correspondente à realização $k$
+
+  \item[{$\widehat{R}^{(k)}$}]
+  Realização $k$ do campo residual gerado por difusão
+
+  \item[{$\xi$}]
+  Variável aleatória utilizada como entrada de um modelo generativo
+
+  \item[{$\varepsilon$ ou $\epsilon$}]
+  Ruído gaussiano padrão utilizado na perturbação dos dados
+
+  \item[{$\mathcal{N}(0,I)$}]
+  Distribuição normal multivariada com média zero e matriz de covariância identidade
+
+  \item[{$\beta_k$}]
+  Parâmetro que controla a quantidade de ruído introduzida na etapa $k$ da formulação DDPM
+
+  \item[{$\bar{\alpha}_k$}]
+  Fator acumulado de preservação do sinal na etapa $k$ da formulação DDPM
+
+  \item[{$\sigma$}]
+  Nível de ruído na formulação de difusão
+
+  \item[{$D_\theta$}]
+  Rede de remoção de ruído condicionada aos preditores e ao nível de ruído
+
+  \item[{$Z_b$}]
+  Residual perturbado utilizado como entrada da rede de difusão para a amostra $b$
+
+  \item[{$P_{\mathrm{mean}}$}]
+  Média da distribuição normal utilizada para sortear $\log\sigma$
+
+  \item[{$P_{\mathrm{std}}$}]
+  Desvio-padrão da distribuição normal utilizada para sortear $\log\sigma$
+
+  \item[{$\sigma_{\mathrm{data}}$}]
+  Parâmetro de escala dos dados utilizado na ponderação e no precondicionamento EDM
+
+  \item[{$\lambda(\sigma)$}]
+  Peso da perda de difusão em função do nível de ruído
+
+  \item[{$B$}]
+  Número de amostras de um lote; na análise por agregação, também identifica um bloco espacial
+
+  \item[{$N_B$}]
+  Número total de posições válidas no lote utilizado no cálculo da perda mascarada
+
+  \item[{$\mathcal{L}_R$}]
+  Função de perda da regressão determinística
+
+  \item[{$\mathcal{L}_D$}]
+  Função de perda da difusão residual
+
+  \item[{$\mathcal{V}$}]
+  Conjunto de posições espaço-temporais válidas e únicas utilizado na avaliação
+
+  \item[{$N$}]
+  Número de observações ou posições avaliadas, definido conforme o estimador
+
+  \item[{$e_i$}]
+  Erro na posição $i$, definido por $\widehat{y}_i-y_i$
+
+  \item[{$u$}]
+  Limiar de excedência expresso na escala dos códigos do produto radar
+
+  \item[{$H,F,O,Q$}]
+  Contagens de acertos, falsos alarmes, omissões e rejeições corretas na avaliação categórica
+
+  \item[{$H_r$}]
+  Número esperado de acertos ao acaso utilizado no cálculo do ETS
+
+  \item[{$F_1$}]
+  Média harmônica entre precisão e probabilidade de detecção
+
+  \item[{$w$}]
+  Tamanho da vizinhança utilizada na avaliação espacial
+
+  \item[{$f_{u,w},o_{u,w}$}]
+  Frações locais previstas e observadas de excedência do limiar $u$ na vizinhança de tamanho $w$
+
+  \item[{$K$}]
+  Número de membros do conjunto de realizações na avaliação probabilística; em formulações de mistura, número de regimes
+
+  \item[{$M$}]
+  Número de realizações na formulação introdutória da geração probabilística; a metodologia utiliza $K$ para essa quantidade
+
+  \item[{$\widehat{p}_{i,u}$}]
+  Probabilidade estimada de excedência do limiar $u$ na posição $i$
+
+  \item[{$\mathbf{1}\{\cdot\}$}]
+  Função indicadora, igual a um quando a condição é satisfeita e a zero caso contrário
+
+  \item[{$F_i(z)$}]
+  Função de distribuição acumulada da previsão probabilística na posição $i$
+
+  \item[{$D_{a,u,w}$}]
+  Discrepância média entre frações locais previstas pelo modelo $a$ e observadas, para limiar $u$ e vizinhança $w$
+
+  \item[{$G_{u,w}$}]
+  Ganho relativo da discrepância espacial do modelo C00 em relação à regressão ridge
+
+  \item[{$\widehat{p}_c$}]
+  Frequência estimada do código $c$ entre as posições válidas do produto radar
+
+  \item[{$E_{t,u}$}]
+  Indicador da ocorrência de pelo menos uma posição válida com código igual ou superior a $u$ no horário $t$
+
+  \item[{$\phi$}]
+  Coeficiente de associação entre variáveis binárias na análise de dependência temporal
+
+  \item[{$\ell$}]
+  Defasagem temporal utilizada nas análises de dependência
+
+  \item[{$h$}]
+  Deslocamento espacial utilizado na estimativa da semivariância
+
+  \item[{$\mathcal{P}(h)$}]
+  Conjunto de pares válidos de posições separados pelo deslocamento $h$
+
+  \item[{$N(h)$}]
+  Número de pares válidos utilizados na estimativa da semivariância para o deslocamento $h$
+
+  \item[{$\widehat{\gamma}(h)$}]
+  Semivariância empírica para o deslocamento espacial $h$
+
+  \item[{$V_L(t)$}]
+  Variância espacial após agregação em blocos de escala $L$, no horário $t$
+
+  \item[{$n_B$}]
+  Número de posições válidas no bloco espacial $B$, utilizado na agregação
+
+  \item[{$\Delta_j^{(S)}$}]
+  Deslocamento padronizado da média do preditor $j$ na partição $S$ em relação ao treinamento
+
+  \item[{$D_j^{(S)}$}]
+  Distância de Kolmogorov--Smirnov entre as distribuições do preditor $j$ na partição $S$ e no treinamento
+
+  \item[{$\pi_{t,r}$}]
+  Proporção do regime $r$ na distribuição referente ao período $t$
+
+  \item[{$L_t$}]
+  Erro quadrático médio do campo reconstruído no horário $t$, calculado nas posições válidas únicas
+
+  \item[{$\overline{L}_{a,r}$}]
+  Média dos erros horários no período $a$ e no regime $r$
+
+  \item[{$w_r$}]
+  Proporção de horários de treinamento pertencentes ao regime $r$
+
+  \item[{$\widetilde{w}_r$}]
+  Peso do regime $r$, renormalizado sobre os regimes com suporte comum
+
+  \item[{$\mathcal{R}_*$}]
+  Conjunto de regimes com suporte em todos os períodos comparados
+
+  \item[{$L_a^{\mathrm{pad}}$}]
+  Erro do período $a$ padronizado pela composição de regimes do treinamento
+\end{simbolos}
+
+\cleardoublepage
+
 \cleardoublepage
 
 \pdfbookmark[0]{\contentsname}{toc}

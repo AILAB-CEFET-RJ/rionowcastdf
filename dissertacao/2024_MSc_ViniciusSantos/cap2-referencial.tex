@@ -335,7 +335,7 @@ equiprováveis e sua média ponto a ponto.
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.5\linewidth]
+    \includegraphics[width=0.8\linewidth]
     {imagens/cap2/figura03_media_condicional.png}
     \caption[Média condicional e variabilidade espacial]{Exemplo sintético de duas configurações equiprováveis
     sob o mesmo condicionamento hipotético. A média é calculada
@@ -574,7 +574,6 @@ entre regressão, geração residual e recomposição do campo.
 \begin{figure}
     \centering
     \includegraphics[width=1.0\linewidth]{imagens/cap2/diagramaCorrdiff.png}
-    %\input{imagens/cap2/diagrama_tikz}
     \caption[Regressão e geração residual por difusão]{Esquema conceitual da regressão e da geração residual condicionadas aos preditores ERA5. O campo final é obtido pela soma da estimativa
     determinística e de uma realização residual. Os painéis inferiores são construções sintéticas para ilustrar ruído, estado intermediário, residual e recomposição. A sequência não resulta da
     execução de um \textit{sampler} treinado e não representa evolução meteorológica. O residual contém correções positivas e negativas, em unidades arbitrárias.}
@@ -681,7 +680,7 @@ posição, suavização e intensidade afetam as métricas apresentadas.
 
 \begin{figure}
     \centering
-    \includegraphics[width=0.7\linewidth]{imagens/cap2/figura05_avaliacao.png}
+    \includegraphics[width=0.8\linewidth]{imagens/cap2/figura05_avaliacao.png}
     \caption[Erros espaciais e métricas de avaliação]{Comparação de campos sintéticos com erros de posição, suavização e intensidade. O contorno branco indica o limiar de 25 unidades arbitrárias. A
     segunda linha mostra a classificação de acertos, omissões, falsos alarmes e negativos corretos; o quadrado destaca uma vizinhança ilustrativa de 15 $\times$ 15 pontos. RMSE e CSI são calculados
     nos 96 $\times$ 96 pontos. O FSS utiliza janelas móveis de 15 $\times$ 15, considerando apenas centros com janela integralmente contida no domínio. Todos os pontos são válidos. Os resultados são
@@ -760,7 +759,7 @@ das observações às partições e o ajuste da normalização a partir do trein
     \centering
     \input{imagens/cap2/figura06_separacao_temporal}
     \caption[Separação temporal e vínculo dos recortes]{Organização esquemática das partições de treinamento, validação e teste, com episódios distintos e seus recortes vinculados à partição de
-    origem. Estatísticas de normalização são estimadas no treinamento e aplicadas a todos os conjuntos. Os espaçamentos entre os blocos são gráficos e não definem intervalos de exclusão temporal.}
+    origem. Estatísticas de normalização são estimadas no treinamento e aplicadas a todos os conjuntos. Os espaçamentos entre os blocos são gráficos e não definem intervalos de exclusão temporal. Fonte: Elaboração Própria}
     \label{fig:separacao_temporal}
 \end{figure}
 

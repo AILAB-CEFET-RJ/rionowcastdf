@@ -28,6 +28,6 @@ note/.style={align=center,font=\footnotesize,text=black!75}]
 \draw[arr] (p.south) -- (o1.north);
 \node[box,draw=dGreen,fill=dGreen!6,text width=2.9cm,minimum height=1.4cm] (o2) at (12,-5.8) {\textbf{Máscara}\\[4pt]$1\times32\times32$};
 \draw[arr] (p.south) -- (o2.north);
-\node[box,draw=dGold,fill=dGold!6,text width=14cm,minimum height=1.8cm] (f) at (4,-8.3) {\textbf{Contrato numérico}\\[4pt]Zarr: $X$ físico em float32; normalização no leitor\\$z=(X-\mu_{\rm treino})/\max(\sigma_{\rm treino},10^{-8})$; $Y=\text{código}/50$\\$M$: valores finitos e suporte autorizado};
+\node[box,draw=dGold,fill=dGold!6,text width=14cm,minimum height=1.8cm] (f) at (4,-8.3) {\textbf{Contrato numérico}\\[4pt]Zarr: $X$ físico em float32; normalização no leitor\\$z=(X-\mu_{\mathrm{treino}})/\max(\sigma_{\mathrm{treino}},10^{-8})$; $Y=\text{código}/50$\\$M$: valores finitos e suporte autorizado};
 \end{tikzpicture}
 \endgroup

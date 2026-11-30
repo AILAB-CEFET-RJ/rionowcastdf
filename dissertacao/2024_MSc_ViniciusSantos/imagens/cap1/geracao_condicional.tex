@@ -1,23 +1,166 @@
-% Versão vetorial editável. Sem ambiente figure, legenda ou label.
-\begingroup\hyphenpenalty=10000\exhyphenpenalty=10000
+% Versão vetorial editável.
+% Sem ambiente figure, legenda ou label.
+
+\begingroup
+
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+
 \definecolor{dBlue}{HTML}{24618A}
 \definecolor{dGreen}{HTML}{287D70}
 \definecolor{dGold}{HTML}{AA7526}
 \definecolor{dPurple}{HTML}{76528E}
-\begin{tikzpicture}[font=\small,>=Stealth,
-box/.style={draw,rounded corners=2pt,line width=.7pt,align=center,inner sep=6pt},
-arr/.style={->,line width=.8pt,draw=black!65},
-note/.style={align=center,font=\footnotesize,text=black!75}]
-\node[box,draw=dBlue,fill=dBlue!6,text width=3.5cm,minimum height=2cm] (x) at (0,0) {\textbf{Condicionamento ERA5}\\[4pt]$X_t$: 12 canais\\Temperatura, umidade, vento e vapor na coluna};
-\node[box,draw=dPurple,fill=dPurple!6,text width=3.5cm,minimum height=2cm] (m) at (5,0) {\textbf{Geração condicional}\\[4pt]CorrDiff\\$p_\theta(Y_{s(t)}\mid X_t)$};
-\node[box,draw=dGreen,fill=dGreen!6,text width=3.5cm,minimum height=2cm] (o) at (10,0) {\textbf{Realizações geradas}\\[4pt]$\widehat Y^{(1)}_{s(t)},\ldots,\widehat Y^{(K)}_{s(t)}$\\Mesmo condicionamento};
-\draw[arr] (x) -- (m);
-\draw[arr] (m) -- (o);
-\node[note,text width=3cm] at (5,2) {Ruído $z$};
-\draw[arr] (5,1.7)--(m.north);\node[box,draw=dGold,fill=dGold!6,text width=3.5cm,minimum height=2cm] (r) at (0,-3.7) {\textbf{Referência observada}\\[4pt]Radar $Y_{s(t)}$ e máscara $M_{s(t)}$\\$|s(t)-t|\leq120\,\mathrm{s}$};
-\node[box,draw=dGreen,fill=dGreen!6,text width=7.5cm,minimum height=2cm] (e) at (8,-3.7) {\textbf{Treinamento e avaliação}\\[4pt]Supervisão nas posições válidas\\Intensidade, estrutura espacial e qualidade probabilística};
-\draw[arr] (r) -- (e);
-\draw[arr] (o.south) -- (e.north);
-\draw[arr,dashed] (r.north) -- (0,-1.7) -| (m.south);\node[note,text width=4cm] at (2.5,-2.15) {Supervisão no treinamento};
+
+\begin{tikzpicture}[
+    font=\small,
+    >=Stealth,
+    node distance=1.0cm,
+    box/.style={
+        draw,
+        rounded corners=3pt,
+        line width=.7pt,
+        align=center,
+        inner xsep=6pt,
+        inner ysep=8pt,
+        text width=3.4cm,
+        minimum height=2.5cm
+    },
+    arr/.style={
+        ->,
+        line width=.8pt,
+        draw=black!65
+    },
+    note/.style={
+        align=center,
+        font=\footnotesize,
+        text=black!75
+    }
+]
+
+% ==================================================
+% Linha superior: condicionamento, geração e saída
+% ==================================================
+
+\node[
+    box,
+    draw=dBlue,
+    fill=dBlue!6
+] (x) {
+    \textbf{Condicionamento ERA5}\\[6pt]
+    $X_t$: 12 canais\\[3pt]
+    Temperatura, umidade,\\
+    vento e vapor na coluna
+};
+
+\node[
+    box,
+    draw=dPurple,
+    fill=dPurple!6,
+    right=1.0cm of x
+] (m) {
+    \textbf{Geração condicional}\\[6pt]
+    CorrDiff\\[4pt]
+    $p_\theta(Y_{s(t)}\mid X_t)$
+};
+
+\node[
+    box,
+    draw=dGreen,
+    fill=dGreen!6,
+    right=1.0cm of m
+] (o) {
+    \textbf{Realizações geradas}\\[6pt]
+    $\widehat{Y}^{(1)}_{s(t)},\ldots,
+     \widehat{Y}^{(K)}_{s(t)}$\\[4pt]
+    Mesmo\\
+    condicionamento
+};
+
+% Fluxo principal
+
+\draw[arr] (x.east) -- (m.west);
+\draw[arr] (m.east) -- (o.west);
+
+% ==================================================
+% Entrada estocástica
+% ==================================================
+
+\node[
+    note,
+    above=0.9cm of m.north
+] (z) {
+    Ruído $z$
+};
+
+\draw[arr] (z.south) -- (m.north);
+
+% ==================================================
+% Linha inferior: referência e avaliação
+% ==================================================
+
+\node[
+    box,
+    draw=dGold,
+    fill=dGold!6,
+    below=2.5cm of x
+] (r) {
+    \textbf{Referência observada}\\[6pt]
+    Radar $Y_{s(t)}$\\
+    Máscara $M_{s(t)}$\\[4pt]
+    $|s(t)-t|\leq120\,\mathrm{s}$
+};
+
+% Ponto intermediário entre CorrDiff e realizações
+
+\coordinate (evalcenter) at
+    ($(m.center)!0.5!(o.center)$);
+
+\node[
+    box,
+    draw=dGreen,
+    fill=dGreen!6,
+    text width=6.5cm,
+    minimum height=2.5cm
+] (e) at (evalcenter |- r.center) {
+    \textbf{Treinamento e avaliação}\\[6pt]
+    Supervisão nas posições válidas\\[4pt]
+    Intensidade, estrutura espacial\\
+    e qualidade probabilística
+};
+
+% Referência observada para avaliação
+
+\draw[arr] (r.east) -- (e.west);
+
+% Realizações geradas para avaliação
+
+\draw[arr]
+    (o.south) -- (o.south |- e.north);
+
+% ==================================================
+% Supervisão durante o treinamento
+% ==================================================
+
+\coordinate (sup1) at
+    ($(r.north)+(0,1.1cm)$);
+
+\coordinate (sup2) at
+    (m.south |- sup1);
+
+\draw[arr,dashed]
+    (r.north)
+    -- (sup1)
+    -- (sup2)
+    -- (m.south);
+
+\node[
+    note,
+    below=5pt,
+    text width=3.8cm
+] at ($(sup1)!0.5!(sup2)$) {
+    Supervisão no treinamento
+};
+
 \end{tikzpicture}
+
 \endgroup
