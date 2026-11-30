@@ -1,0 +1,176 @@
+\chapter{Conclusões Parciais}
+\label{cap:conclusoes_parciais}
+
+% Apresentar brevemente o propósito do capítulo: sintetizar os avanços alcançados até a qualificação e estabelecer as atividades necessárias à conclusão da dissertação.
+% Distinguir resultados científicos já obtidos, entregas técnicas concluídas e experimentos ainda pendentes.
+
+Este capítulo sintetiza os avanços alcançados até a etapa de qualificação e apresenta o planejamento das atividades necessárias à conclusão da dissertação. A Seção~\ref{sec:sintese_qualificacao} resume o trabalho realizado e os resultados disponíveis, a Seção~\ref{sec:atividades_pendentes} descreve as atividades restantes, e a Seção~\ref{sec:cronograma_dissertacao} apresenta o cronograma previsto para sua execução.
+
+\section{Síntese do Trabalho Realizado}
+\label{sec:sintese_qualificacao}
+
+% Retomar brevemente o objetivo geral: investigar a geração contemporânea de campos de refletividade do Radar Sumaré condicionada por variáveis meteorológicas do ERA5, utilizando uma adaptação do CorrDiff.
+% Sintetizar as principais atividades efetivamente realizadas, organizadas em quatro frentes:
+%
+% 1. Fundamentação teórica e trabalhos relacionados:
+% - Estudo de downscaling, aprendizado de campos geofísicos, geração probabilística e modelos de difusão.
+% - Revisão dos trabalhos relacionados e delimitação da lacuna científica.
+% - Formulação das questões de pesquisa QP1–QP5 e hipóteses H1–H5.
+%
+% 2. Construção do dataset ERA5–Radar Sumaré:
+% - Integração das fontes no período de 2011 a 2024.
+% - Decodificação das imagens PNG, definição das classes de refletividade e máscara de validade.
+% - Harmonização espacial e temporal, normalização e extração dos patches.
+% - Organização das partições de treinamento, validação e teste.
+% - Informar as dimensões do conjunto materializado: 99.098 horários pareados e 4.756.704 patches.
+% - Sintetizar as verificações de integridade e rastreabilidade, sem reproduzir os detalhes técnicos do Capítulo IV.
+%
+% 3. Caracterização estatística e meteorológica:
+% - Distribuição das classes e desbalanceamento do alvo.
+% - Associações observadas entre os preditores ERA5 e a ocorrência e intensidade dos ecos.
+% - Características temporais e espaciais, regimes meteorológicos e diferenças entre partições.
+% - Destacar apenas os achados relevantes para as questões de pesquisa e para o planejamento experimental.
+% - Mencionar limitações ainda não resolvidas, especialmente a cobertura observacional do radar e a origem dos valores anômalos de umidade relativa.
+%
+% 4. Integração do CorrDiff e experimentos:
+% - Descrever a adaptação do carregamento dos dados, das máscaras e das funções de perda.
+% - Informar os testes funcionais de regressão, difusão residual e geração condicionada.
+% - Na versão examinada, estão documentados quatro ensaios curtos para C00 e C07, além de dois ensaios de geração relatados como aprovados.
+% - Esses ensaios demonstram funcionamento dos componentes, mas não desempenho meteorológico ou convergência dos modelos.
+% - Atualizar esta parte com os treinamentos prolongados e resultados efetivamente obtidos até a entrega da qualificação.
+% - Se houver resultados do C00, sintetizar os principais achados e remeter ao capítulo de resultados preliminares.
+%
+% Encerrar a seção distinguindo explicitamente o que já foi demonstrado do que ainda depende dos experimentos.
+% Não apresentar a integração funcional do CorrDiff como comprovação de sua superioridade.
+% Não repetir figuras, tabelas ou análises extensas dos capítulos anteriores.
+
+Até a etapa de qualificação, o trabalho avançou na fundamentação teórica, na revisão da literatura, na construção e caracterização do conjunto ERA5–Radar Sumaré e na definição do protocolo experimental. A integração funcional dos dados com os componentes de regressão e difusão residual do CorrDiff também foi verificada por ensaios de execução reduzida.
+
+% Complementar este parágrafo com uma síntese dos principais resultados da caracterização do dataset, indicando sua relevância para QP1, QP2 e QP3.
+% Acrescentar um parágrafo sobre os resultados de treinamento eventualmente concluídos antes da qualificação.
+% Finalizar com uma avaliação objetiva do estágio atual da pesquisa e de sua viabilidade de conclusão.
+
+\section{Atividades Pendentes}
+\label{sec:atividades_pendentes}
+
+% Identificar as atividades necessárias para concluir a dissertação, distinguindo as indispensáveis das complementares.
+% Para cada atividade, explicar brevemente o que será realizado e qual resultado se espera obter.
+% Não incluir como pendentes atividades já concluídas.
+% Atualizar a relação abaixo de acordo com os resultados disponíveis na data da qualificação.
+
+As atividades restantes estão organizadas conforme as dependências entre treinamento, seleção dos modelos, avaliação experimental e consolidação dos resultados.
+
+\paragraph{1. Conclusão e avaliação do experimento de referência C00.}
+
+% Concluir os treinamentos de regressão e difusão residual com os 12 canais originais do ERA5, conforme o protocolo definido no Capítulo V.
+% Verificar estabilidade do treinamento, salvamento e retomada dos checkpoints.
+% Avaliar os modelos na validação e compará-los com as referências climatológicas e determinísticas.
+% Produzir os primeiros resultados sobre ocorrência, intensidade e organização espacial dos ecos.
+% Se algum desses procedimentos já estiver concluído na qualificação, transferir sua descrição para a seção anterior.
+
+\paragraph{2. Experimentos de ablação das famílias meteorológicas.}
+
+% Executar as regressões C01–C03, utilizando separadamente as famílias de umidade, temperatura e vento.
+% Comparar esses modelos com C00 para investigar a hipótese H4.
+% Realizar posteriormente os experimentos C04–C06, que removem uma família de cada vez.
+% Manter partições, critérios de seleção, orçamento de treinamento e métricas comparáveis.
+% Considerar a necessidade de repetições com diferentes sementes para sustentar as conclusões.
+
+\paragraph{3. Avaliação das representações derivadas.}
+
+% Executar os experimentos C07–C10, que investigam a inclusão de variáveis derivadas dos canais originais.
+% Verificar a normalização dessas representações sobre todo o conjunto de treinamento.
+% Avaliar se as representações derivadas produzem ganhos de desempenho em comparação com C00.
+% Registrar que essas representações não acrescentam informação observacional independente.
+% Definir a prioridade dessas configurações conforme os resultados anteriores e o orçamento computacional disponível.
+
+\paragraph{4. Avaliação da contribuição da difusão residual.}
+
+% Comparar o estágio determinístico de regressão com o CorrDiff completo.
+% Priorizar C00 e, conforme o planejamento do Capítulo V, as configurações selecionadas para confirmação generativa.
+% Avaliar a qualidade probabilística por escores próprios, incluindo probabilidades de excedência dos limiares de refletividade.
+% Examinar a calibração, a representação das classes de maior intensidade e a organização espacial.
+% Investigar se os ganhos probabilísticos são acompanhados de melhorias espaciais ou de possíveis perdas em métricas determinísticas.
+% Relacionar os resultados à hipótese H5.
+
+\paragraph{5. Avaliação temporal e análise por regimes.}
+
+% Após a seleção dos modelos e dos hiperparâmetros, executar a avaliação final nos conjuntos de teste reservados.
+% Utilizar 2023 como teste principal e 2024 como teste de estresse, respeitando a composição temporal efetiva das partições.
+% Analisar os resultados por estação, regime meteorológico e intensidade.
+% Investigar a relação entre mudanças na composição dos regimes e diferenças de desempenho, conforme H3.
+% Considerar as limitações de suporte amostral e a dependência espacial e temporal na estimação das incertezas.
+% Evitar novas decisões de ajuste com base nos resultados dos testes.
+
+\paragraph{6. Consolidação dos resultados e redação final.}
+
+% Organizar os resultados experimentais em função das questões QP1–QP5 e hipóteses H1–H5.
+% Discutir evidências favoráveis, contrárias ou inconclusivas para cada hipótese.
+% Documentar as limitações relacionadas aos dados, ao modelo e ao protocolo experimental.
+% Atualizar o resumo, as contribuições e a conclusão da dissertação de acordo com os resultados efetivamente demonstrados.
+% Revisar e reduzir eventuais redundâncias, preservando a interpretação científica dos resultados.
+% Preparar a versão final para avaliação pela banca.
+
+% Acrescentar ao final desta seção um parágrafo explicando a priorização das atividades.
+% As comparações envolvendo C00 e a difusão residual são centrais para avaliar a proposta.
+% Os demais experimentos devem ser organizados conforme sua contribuição para as hipóteses, a disponibilidade computacional e os prazos.
+% Não apresentar experimentos como opcionais quando forem necessários para responder às questões de pesquisa mantidas no escopo final.
+
+\section{Cronograma de Execução}
+\label{sec:cronograma_dissertacao}
+
+% Apresentar o cronograma das atividades pendentes.
+% O exemplo abaixo utiliza 16 semanas após a qualificação, como estrutura ilustrativa.
+% Substituir essa duração pelo prazo efetivamente disponível até a entrega final da dissertação.
+% Ajustar as barras conforme o tempo estimado de treinamento e a disponibilidade de GPUs.
+% Verificar se todas as atividades da seção anterior estão contempladas.
+% Os experimentos complementares só devem ser mantidos no escopo se houver condições de concluí-los adequadamente.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{
+\begin{ganttchart}[
+    hgrid,
+    vgrid,
+    x unit=0.8cm,
+    y unit chart=0.7cm,
+    bar height=0.6,
+    bar label font=\small,
+    title label font=\small\bfseries,
+    milestone label font=\small,
+    milestone/.append style={fill=black}
+]{1}{16}
+
+\gantttitle{Planejamento até a conclusão da dissertação}{16} \\
+\gantttitle{Mês 1}{4}
+\gantttitle{Mês 2}{4}
+\gantttitle{Mês 3}{4}
+\gantttitle{Mês 4}{4} \\
+\gantttitlelist{1,...,16}{1} \\
+
+\ganttbar{Treinamento e avaliação C00}{1}{3} \\
+\ganttbar{Ablações C01--C06}{2}{7} \\
+\ganttbar{Representações derivadas C07--C10}{5}{9} \\
+\ganttbar{Confirmação generativa}{4}{10} \\
+\ganttmilestone{Modelos e protocolo fixados}{10} \\
+\ganttbar{Avaliação final nos testes}{11}{12} \\
+\ganttbar{Análise temporal e por regimes}{12}{14} \\
+\ganttbar{Redação e discussão dos resultados}{7}{15} \\
+\ganttbar{Revisão final da dissertação}{14}{16} \\
+\ganttmilestone{Entrega da dissertação}{16}
+
+\end{ganttchart}
+}
+\caption{Cronograma preliminar das atividades restantes até a conclusão da dissertação.}
+\label{fig:cronograma_dissertacao}
+\end{figure}
+
+% Explicar a organização das atividades e suas dependências.
+% Destacar a prioridade do experimento C00 e da comparação entre regressão e difusão.
+% Justificar a sobreposição entre treinamentos e análise dos resultados.
+% Explicar que a avaliação final nos testes ocorrerá somente após a fixação das decisões experimentais.
+% Confirmar que a duração e os marcos são compatíveis com os recursos computacionais e com o prazo institucional.
+
+A Figura~\ref{fig:cronograma_dissertacao} apresenta o planejamento preliminar das atividades restantes, organizado em 16 semanas. O treinamento e a avaliação da configuração C00 constituem a prioridade inicial, pois estabelecem a referência para as ablações e para a avaliação da contribuição da difusão residual. Os experimentos subsequentes serão executados de acordo com suas dependências e com a disponibilidade computacional. A avaliação final nos conjuntos de teste ocorrerá após a definição dos modelos e do protocolo de comparação. A redação e a discussão dos resultados serão realizadas em paralelo às etapas experimentais, reservando-se o período final para a revisão e a entrega da dissertação.
+
+% Substituir os períodos ilustrativos pelos prazos reais acordados com a orientação.

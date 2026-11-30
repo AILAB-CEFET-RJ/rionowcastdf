@@ -6,7 +6,7 @@
 %% Load additional packages and commands.
 \RequirePackage[a4paper, left=2.5cm, right=2cm, top=2.5cm, bottom=2cm]{geometry} 
 \RequirePackage[utf8]{inputenc}
-\RequirePackage[square,numbers]{natbib}
+\RequirePackage[square,authoryear]{natbib}
 \RequirePackage[dvipsnames,svgnames,table]{xcolor}
 \RequirePackage{amsmath}
 \RequirePackage{booktabs}
@@ -33,9 +33,9 @@
 \RequirePackage{wrapfig} 
 \RequirePackage{xcolor}
 \RequirePackage{subfig}
-
+\RequirePackage{algorithm}
 \RequirePackage{amssymb}
-
+\RequirePackage{algpseudocode,algorithm}
 \RequirePackage{pdfpages}
 
 %% Additional TeX/LaTeX code...

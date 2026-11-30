@@ -1,8 +1,7 @@
 \chapter{Fundamentação teórica}
 \label{sec_fund_teorica}
 
-Este capítulo reúne os fundamentos de radar e reanálise, das relações entre escalas e do aprendizado de campos geofísicos. A exposição avança da observação e do condicionamento atmosférico à
-regressão, à geração por difusão e aos critérios de avaliação. Esses conceitos sustentam a revisão dos trabalhos relacionados e o protocolo experimental dos capítulos seguintes.
+  Este capítulo apresenta os fundamentos teóricos que sustentam a geração condicional de campos de refletividade a partir de variáveis atmosféricas da reanálise ERA5. A Seção~\ref{secao_2_1} descreve os princípios de funcionamento do radar meteorológico, o significado físico da refletividade e as limitações da observação e de sua representação em imagens. A Seção~\ref{secao_2_2} apresenta os fundamentos das reanálises, as características do ERA5 e o papel das variáveis de temperatura, umidade e vento no condicionamento atmosférico. A Seção~\ref{secao_2_3} discute as escalas meteorológicas, situa o problema no contexto do \textit{downscaling} e delimita sua relação com a super-resolução e o \textit{nowcasting}. Na Seção~\ref{secao_2_4}, são abordados o aprendizado supervisionado para campos geofísicos, as redes convolucionais e a arquitetura U-Net, a interpretação da regressão como estimativa da média condicional, o desbalanceamento dos dados e os estudos de ablação. A Seção~\ref{secao_2_5} introduz a modelagem probabilística e generativa, a representação da incerteza por conjuntos de realizações e os conceitos de calibração e concentração das distribuições. A Seção~\ref{secao_2_6} apresenta os modelos de difusão e a decomposição do CorrDiff em regressão determinística e geração residual. Por fim, a Seção~\ref{secao_2_7} reúne critérios de avaliação pontual, categórica, espacial e probabilística, enquanto a Seção~\ref{secao_2_8} discute a generalização temporal, a prevenção de vazamento de informação e as mudanças na distribuição dos dados. Essa fundamentação estabelece a base conceitual para a revisão dos trabalhos relacionados, a caracterização do conjunto ERA5--Radar Sumaré e a definição do protocolo experimental nos capítulos seguintes.
 
 
 \section{Radar Meteorológico e refletividade}
@@ -23,8 +22,7 @@ em que \(c\) representa a velocidade de propagação da onda eletromagnética e 
 sinal. Cada medida representa a resposta de um volume de amostragem, cujas dimensões dependem das características do pulso, da largura angular do feixe e da distância ao radar. Consequentemente, o
 campo observado possui suporte espacial que deve ser considerado em sua interpretação.
 
-A intensidade do retorno depende das propriedades dos alvos. Para uma população de gotas aproximadamente esféricas, sob as condições de espalhamento de Rayleigh, o fator de refletividade \(Z\)
-~\citep{noaa_refletividade} é expresso por
+A intensidade do retorno depende das propriedades dos alvos. Para uma população de gotas aproximadamente esféricas, sob as condições de espalhamento de Rayleigh, o fator de refletividade \(Z\)~\citep{noaa_refletividade} é expresso por
 
 \[
 Z=\int_{0}^{\infty}N(D)\,D^{6}\,\mathrm{d}D,
@@ -60,7 +58,7 @@ A pesquisa efetuada nesta dissertação utiliza como alvo de interesse o campo d
 presentes no produto radar. Assim, as expressões “evento intenso” e “extremo”, quando associadas ao alvo, devem ser interpretadas em relação aos critérios de refletividade estabelecidos no protocolo
 experimental. Uma afirmação sobre extremos de precipitação superficial exigiria uma definição própria e evidências compatíveis com essa grandeza.
 
-A geometria da observação, ilustrada na Figura ~\ref{fig:geometria-radar} também influencia a qualidade e a representatividade dos campos. O feixe se alarga com a distância, aumentando o volume
+A geometria da observação, ilustrada na Figura~\ref{fig:geometria-radar} também influencia a qualidade e a representatividade dos campos. O feixe se alarga com a distância, aumentando o volume
 amostrado e reduzindo a capacidade de distinguir estruturas pequenas~\citep{noaa_feixe_radar}. Sua trajetória depende da refração atmosférica e, em condições usuais de propagação, sua altura em
 relação à superfície tende a aumentar com a distância ao equipamento. Como resultado, diferentes regiões de uma imagem podem representar volumes de dimensões e alturas distintas. A adoção de uma grade
 regular para apresentar os dados deve ser interpretada à luz dessas diferenças de amostragem.
@@ -82,7 +80,7 @@ estimada dos eventos.
 Caso a ausência de eco seja representada por zero no tensor utilizado pelo modelo, esse valor deve ser definido como uma convenção de codificação. Sua interpretação depende do contrato numérico do
 conjunto de dados, pois o valor físico de 0 dBZ possui significado próprio na escala de refletividade. A máscara de validade deve permitir identificar os pontos efetivamente observados, de modo que
 perdas de treinamento e métricas de avaliação considerem apenas as regiões pertinentes ao experimento. A especificação dessa codificação, dos produtos selecionados e das regras de validade espacial é
-apresentada no capítulo ~\ref{cap:dados}, dedicado à construção do conjunto de dados.
+apresentada no capítulo~\ref{cap:dados}, dedicado à construção do conjunto de dados.
 
 Esses fundamentos orientam o uso do radar Sumaré como referência observacional para a geração condicional de campos de refletividade. O alvo disponibilizado ao modelo resulta da medição, do
 processamento do produto e de sua representação numérica. Compreender essas etapas permite delimitar o significado físico dos valores gerados e interpretar as diferenças entre os campos observados e
@@ -103,23 +101,23 @@ simulados
 As reanálises atmosféricas fornecem estimativas retrospectivas do estado da atmosfera a partir da combinação de observações e modelos numéricos. Essa combinação é realizada por assimilação de dados,
 procedimento que considera as informações disponíveis e suas incertezas para estimar campos atmosféricos espacialmente completos. As observações contribuem para restringir a solução, enquanto o modelo
 estabelece relações físicas entre as variáveis e permite representar regiões com menor disponibilidade de medições. Por seu caráter retrospectivo, a reanálise pode incorporar observações e revisões
-que não estavam disponíveis no momento de uma previsão operacional ~\citep{c3s_era5_single}.
+que não estavam disponíveis no momento de uma previsão operacional~\citep{c3s_era5_single}.
 
 A utilização de um sistema de processamento consistente ao longo de um período extenso favorece análises da variabilidade atmosférica e a construção de conjuntos de dados para aprendizado de máquina.
 Entretanto, a qualidade das estimativas depende também da quantidade, da distribuição e das características das observações assimiladas. Mudanças no sistema de observação podem afetar a representação
-de diferentes períodos. Por essa razão, a consistência do processamento deve ser considerada em conjunto com as incertezas e limitações das fontes observacionais ~\citep{hersbach2020era5}.
+de diferentes períodos. Por essa razão, a consistência do processamento deve ser considerada em conjunto com as incertezas e limitações das fontes observacionais~\citep{hersbach2020era5}.
 
 O ERA5 corresponde à quinta geração de reanálises produzidas pelo \textit{European Centre for Medium-Range Weather Forecasts} (ECMWF), no âmbito do \textit{Copernicus Climate Change Service}. Sua
 configuração atmosférica principal possui resolução horizontal nominal de aproximadamente 31 km, 137 níveis verticais de modelo e saídas horárias. Essas características permitem descrever a evolução
-tridimensional de diversas variáveis atmosféricas, oferecendo uma base para estudos que relacionam condições ambientais e fenômenos observados em escalas locais ~\citep{hersbach2020era5}.
+tridimensional de diversas variáveis atmosféricas, oferecendo uma base para estudos que relacionam condições ambientais e fenômenos observados em escalas locais~\citep{hersbach2020era5}.
 
 A produção do ERA5 utiliza o \textit{Integrated Forecasting System} (IFS) e a assimilação variacional em quatro dimensões, denominada 4D-Var. O procedimento considera a evolução temporal do estado
 atmosférico e as observações disponíveis em janelas de assimilação de 12 horas. Dessa forma, o horário de validade de um campo identifica o instante representado pela estimativa, enquanto a informação
-utilizada para produzi-la pode estar distribuída ao longo da janela de assimilação ~\citep{ecmwf_era5_documentacao}.
+utilizada para produzi-la pode estar distribuída ao longo da janela de assimilação~\citep{ecmwf_era5_documentacao}.
 
 Os produtos ERA5 são disponibilizados em diferentes representações verticais. Os dados em níveis de pressão incluem campos interpolados para superfícies isobáricas, como 850 e 500 hPa. Já a coleção
 denominada \textit{single levels }reúne variáveis próximas à superfície e outras grandezas bidimensionais, incluindo integrais da coluna atmosférica. Portanto, a classificação nessa coleção não
-implica que todas as variáveis correspondam a uma medida junto ao solo ~\citep{ecmwf_era5_documentacao}.
+implica que todas as variáveis correspondam a uma medida junto ao solo~\citep{ecmwf_era5_documentacao}.
 
 No planejamento deste trabalho, o condicionamento é formado por 12 canais ERA5 que representam aspectos de umidade, temperatura e escoamento atmosférico. O conjunto inclui o conteúdo total de vapor
 d’água na coluna, a temperatura a 2 m, as componentes zonal e meridional do vento a 10 m e, nos níveis de 850 e 500 hPa, temperatura, umidade relativa e as duas componentes horizontais do vento. A
@@ -128,12 +126,12 @@ organização dessas variáveis em famílias permite formular hipóteses sobre q
 O conteúdo total de vapor d’água na coluna, identificado por \texttt{tcwv}, expressa a massa de vapor integrada verticalmente por unidade de área, usualmente em \(\mathrm{kg}\,\mathrm{m}^{-2}\). A
 temperatura a 2 m, identificada por \texttt{t2m}, representa a condição térmica do ar nessa altura em relação à superfície. As componentes \texttt{u10} e \texttt{v10}, expressas em
 \(\mathrm{m}\,\mathrm{s}^{-1}\), descrevem o vento a 10 m nas direções zonal e meridional. Pela convenção adotada, valores positivos correspondem respectivamente ao movimento para leste e para norte,
-como indicado em ~\citep{c3s_era5_single}.
+como indicado em~\citep{c3s_era5_single}.
 
 Nos níveis de pressão, as temperaturas são expressas em Kelvin, a umidade relativa em porcentagem e as componentes do vento em \(\mathrm{m}\,\mathrm{s}^{-1}\). As superfícies de 850 e 500 hPa permitem
 amostrar condições em diferentes porções da troposfera. Sua altura geométrica varia conforme o estado atmosférico e a localização, de modo que um nível de pressão não corresponde a uma altitude fixa.
 A umidade relativa nesses níveis descreve a proximidade da saturação segundo a definição termodinâmica do produto, enquanto as componentes do vento descrevem o escoamento horizontal em cada superfície
-isobárica ~\citep{c3s_era5_pressure}.
+isobárica~\citep{c3s_era5_pressure}.
 
 Para esta pesquisa, a combinação entre o vapor integrado na coluna e a umidade relativa em dois níveis oferece representações complementares da condição de umidade. A primeira informa o conteúdo
 integrado, enquanto as demais acrescentam informação sobre níveis específicos. Essa seleção permite investigar se ambientes com conteúdos semelhantes de vapor apresentam relações distintas com o radar
@@ -149,8 +147,7 @@ interpolação posterior para a resolução do radar estabelece correspondência
 \textit{downscaling}.
 
 O alinhamento temporal requer atenção semelhante. Os canais selecionados descrevem estados associados a horários de validade, e sua disponibilização horária deve ser interpretada de acordo com a
-semântica temporal de cada variável. A documentação do ERA5 distingue parâmetros instantâneos, médias e acumulações, distinção necessária para construir pares coerentes com o produto radar utilizado
-(~\citep{ecmwf_era5_documentacao}). No presente estudo, a regra de associação temporal entre entrada e alvo integra o contrato de dados apresentado no capítulo ~\ref{cap:dados}.
+semântica temporal de cada variável. A documentação do ERA5 distingue parâmetros instantâneos, médias e acumulações, distinção necessária para construir pares coerentes com o produto radar utilizado~\citep{ecmwf_era5_documentacao}. No presente estudo, a regra de associação temporal entre entrada e alvo integra o contrato de dados apresentado no Capítulo~\ref{cap:dados}.
 
 O ERA5 fornece, portanto, a representação ambiental que condiciona a geração do campo de refletividade. A seleção dos 12 canais estabelece quais aspectos desse ambiente estarão disponíveis ao modelo.
 A análise experimental deverá quantificar sua contribuição e avaliar em que medida essas informações permitem representar a intensidade, a organização espacial e a variabilidade dos ecos observados
@@ -179,7 +176,7 @@ vento descrevem aspectos do estado atmosférico associados à formação e à or
 núcleos, gradientes e regiões de diferentes intensidades. A relação entre essas representações constitui o problema investigado na geração condicional ERA5–radar.
 
 A reanálise ERA5 possui resolução horizontal nominal de aproximadamente 31 km em sua configuração atmosférica de alta resolução e disponibiliza resultados horários, conforme descrito por Hersbach et
-al. (2020) ~\citep{hersbach2020era5}. Essas características permitem acompanhar a evolução do ambiente atmosférico, mas impõem limites à representação explícita de estruturas de menor escala. A
+al. (2020~\citep{hersbach2020era5}. Essas características permitem acompanhar a evolução do ambiente atmosférico, mas impõem limites à representação explícita de estruturas de menor escala. A
 resolução nominal, o espaçamento da grade utilizada para distribuir os dados e a escala efetivamente representada pelo sistema devem ser considerados separadamente na interpretação dos campos.
 
 Essa distinção é relevante quando os preditores são interpolados para a grade do radar. A interpolação calcula valores nas coordenadas de destino a partir dos valores disponíveis na grade de origem.
@@ -221,7 +218,7 @@ espacial não precisa coincidir com nenhuma imagem individual da janela. A opera
 dos resultados.
 
 Essa questão também delimita a relação entre \textit{downscaling} e\textit{ nowcasting}. A Organização Meteorológica Mundial caracteriza \textit{nowcasting} como a previsão com detalhe local para o
-período que vai do presente até seis horas à frente, incluindo a descrição das condições atuais (\textit{World Meteorological Organization} ~\citep{wmo_nowcasting} ). Para avaliar especificamente a
+período que vai do presente até seis horas à frente, incluindo a descrição das condições atuais (\textit{World Meteorological Organization}~\citep{wmo_nowcasting} ). Para avaliar especificamente a
 capacidade de previsão futura, é necessário estabelecer o instante de emissão, o horizonte previsto e as informações efetivamente disponíveis naquele instante.
 
 Na formulação contemporânea, o objetivo pode ser representado por \(p(Y_t\mid X_t)\), em que entrada e alvo se referem ao mesmo instante nominal. Uma formulação de previsão futura corresponde a
@@ -284,7 +281,7 @@ provenientes das representações mais profundas.
 Embora tenha sido apresentada originalmente para segmentação de imagens biomédicas, a organização da U-Net oferece uma referência
 para tarefas que exigem uma saída densa, com uma estimativa em cada posição. Na aplicação desta pesquisa, o objetivo é produzir valores
 contínuos associados ao alvo radar. A configuração das camadas de saída, das transformações numéricas e da função de perda deve ser
-coerente com esse objetivo. A arquitetura empregada nos experimentos será especificada no capítulo ~\ref{cap:metodologia}.
+coerente com esse objetivo. A arquitetura empregada nos experimentos será especificada no capítulo~\ref{cap:metodologia}.
 
 Uma função de perda comum em regressão é o erro quadrático médio.
 Considerando \(N\) amostras com \(P\) posições válidas cada uma,
@@ -594,7 +591,7 @@ representação. A conversão para a escala física será necessária para inter
 acompanhar todo o processamento.
 
 Outro aspecto é a coerência temporal. A geração de campos para instantes sucessivos, quando realizada sem um mecanismo explícito de acoplamento temporal, pode produzir variações entre imagens que não
-correspondem à evolução observada. Mardani et al. (2025)\cite{mardani2025corrdiff} reconhecem essa limitação na geração de estruturas de pequena escala. No estudo ERA5–Sumaré, a qualidade de campos
+correspondem à evolução observada. Mardani et al. (2025)~\cite{mardani2025corrdiff} reconhecem essa limitação na geração de estruturas de pequena escala. No estudo ERA5–Sumaré, a qualidade de campos
 individuais e a consistência de sequências constituem propriedades que exigem avaliações específicas.
 
 A utilização do CorrDiff será avaliada a partir da comparação entre o estágio de regressão, os membros gerados e as observações. Essa comparação deverá estabelecer se a correção residual contribui

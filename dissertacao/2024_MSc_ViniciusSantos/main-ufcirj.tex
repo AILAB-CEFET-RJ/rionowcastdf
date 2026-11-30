@@ -1,0 +1,130 @@
+\documentclass[
+  12pt,
+  oneside,
+  a4paper,
+  chapter=TITLE,
+  section=TITLE,
+  english,
+  brazil
+]{abntex2}
+
+% Pacotes do modelo institucional
+\usepackage[utf8]{inputenc}
+\usepackage{lastpage}
+\usepackage{indentfirst}
+\usepackage{amsmath,amssymb}
+\usepackage{csquotes}
+\usepackage{ufcirj-tese}
+
+% Suporte ao conteúdo dos capítulos existentes
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{ragged2e}
+\usepackage{enumerate}
+\usepackage{amsthm}
+\usepackage{tikz}
+
+\usetikzlibrary{arrows.meta}
+
+\setlength{\emergencystretch}{2em}
+
+% Cores utilizadas pelos diagramas existentes
+\definecolor{fluxTexto}{HTML}{203449}
+\definecolor{fluxAzul}{HTML}{22698E}
+\definecolor{fluxVerde}{HTML}{1F786E}
+\definecolor{fluxRoxo}{HTML}{765293}
+\definecolor{fluxOcre}{HTML}{9E7833}
+\definecolor{fluxCinza}{HTML}{4C6073}
+
+% Compatibilidade com comandos do projeto atual
+\newtheorem{lemma}{Lema}
+\newtheorem{corollary}{Corolário}
+
+\newcommand{\warn}[1]{{\color{red}#1}}
+
+\newcommand{\warnadv}[2]{%
+  {\color{red}#1}%
+  {\color{blue}\begin{quote}\emph{\small #2}\end{quote}}%
+}
+
+\newcommand{\field}[1]{\textsc{#1}}
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}%
+  \setlength{\parskip}{0pt}%
+}
+
+% Bibliografia: preserva inicialmente o sistema numérico
+% e os comandos \citep e \citet existentes.
+\usepackage[
+  style=abnt-numeric,
+  backend=biber,
+  natbib=true
+]{biblatex}
+
+\addbibresource{references.bib}
+
+% Dados do trabalho
+\titulo{Downscaling generativo com modelos de difusão}
+\subtitulo{Geração de campos do radar Sumaré condicionada à reanálise ERA5}
+
+\autor{Vinicius Gonçalves dos Santos}
+\local{Rio de Janeiro}
+\data{2027}
+
+\programa{Ciência da Computação}
+\areaconcentracao{[Confirmar a denominação oficial]}
+\tipodetrabalho{Dissertação}
+\grau{Mestre}
+\nomedograu{Ciência da Computação}
+
+\orientador{Prof. Dr. Eduardo Bezerra da Silva}
+\dataaprovacao{[Data a definir]}
+
+\hypersetup{
+  pdftitle={Downscaling generativo com modelos de difusão},
+  pdfauthor={Vinicius Gonçalves dos Santos},
+  pdflang={pt-BR},
+  hidelinks,
+  bookmarksdepth=4
+}
+
+\begin{document}
+
+\selectlanguage{brazil}
+\frenchspacing
+
+% Pré-textuais próprios da prévia UFCIRJ.
+% O cap0-preambulo.tex original permanece intacto.
+\pretextual
+\input{cap0-pretextuais-ufcirj.tex}
+
+% Os capítulos abaixo são os arquivos originais do Overleaf.
+\textual
+\justifying
+
+\input{cap1-intro.tex}
+\input{cap2-referencial.tex}
+\input{cap3-trab-relac.tex}
+\input{cap4-construcao-caracterizacao.tex}
+\input{cap6-metodologia.tex}
+\input{cap7-resultados.tex}
+\input{cap8-conclusao-dissertacao.tex};
+
+\postextual
+
+\printbibliography[
+  title=Referências,
+  heading=bibintoc
+]
+
+\begin{apendicesenv}
+  \input{apendice-a-dataset.tex}
+\end{apendicesenv}
+
+\label{lastpage}
+
+\end{document}

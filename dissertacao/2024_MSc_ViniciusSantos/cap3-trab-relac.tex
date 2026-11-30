@@ -3,13 +3,13 @@
 
 Este capítulo apresenta uma revisão crítica dos trabalhos relacionados à estimação de campos meteorológicos em escala local, com ênfase nas evidências relevantes para a geração de refletividade do
 Radar Sumaré condicionada por variáveis da reanálise ERA5. A análise considera quais propriedades dos campos foram reproduzidas, quais informações estavam disponíveis aos modelos e sob quais condições
-os resultados foram obtidos. Seu objetivo é estabelecer a relação entre as contribuições da literatura e as perguntas de pesquisa apresentadas no capítulo \ref{cap:introducao}, delimitando os aspectos
+os resultados foram obtidos. Seu objetivo é estabelecer a relação entre as contribuições da literatura e as perguntas de pesquisa apresentadas no capítulo~~\ref{cap:introducao}, delimitando os aspectos
 que permanecem sujeitos à investigação no problema ERA5--Sumaré.
 
-A Seção \ref{sec:escopo-comparacao} apresenta o escopo e os critérios de comparação dos estudos. A Seção \ref{sec:tradicional} discute a passagem do downscaling tradicional ao aprendizado profundo,
-enquanto a Seção \ref{sec:deep-learning} examina o papel da informação condicionante nas diferentes tarefas de geração. A Seção \ref{sec:nowcasting-generativo} compara as evidências de desempenho dos
-modelos generativos, e a Seção \ref{sec:corrdiff-nvidia} analisa o CorrDiff e abordagens de difusão relacionadas. A Seção \ref{sec:generalizacao-preditores} discute generalização temporal e
-contribuição dos preditores. Por fim, a Seção \ref{sec:limitacoes-relacionados} sintetiza as questões ainda abertas, e a Seção \ref{sec:posicionamento} delimita a lacuna científica e o posicionamento
+A Seção~~\ref{sec:escopo-comparacao} apresenta o escopo e os critérios de comparação dos estudos. A Seção~\ref{sec:tradicional} discute a passagem do downscaling tradicional ao aprendizado profundo,
+enquanto a Seção~\ref{sec:deep-learning} examina o papel da informação condicionante nas diferentes tarefas de geração. A Seção~\ref{sec:nowcasting-generativo} compara as evidências de desempenho dos
+modelos generativos, e a Seção ~\ref{sec:corrdiff-nvidia} analisa o CorrDiff e abordagens de difusão relacionadas. A Seção~\ref{sec:generalizacao-preditores} discute generalização temporal e
+contribuição dos preditores. Por fim, a Seção~\ref{sec:limitacoes-relacionados} sintetiza as questões ainda abertas, e a Seção ~\ref{sec:posicionamento} delimita a lacuna científica e o posicionamento
 desta dissertação.
 
 
@@ -65,7 +65,7 @@ No ERA5--Sumaré, os canais condicionantes não incluem uma imagem de refletivid
 os canais ERA5 constitui uma operação de harmonização geométrica, mas não fornece uma referência direta de refletividade. As referências de avaliação precisam produzir o mesmo alvo e respeitar a
 informação disponível no experimento.
 
-A Figura \ref{fig:resumo-abordagens} organiza as famílias metodológicas consideradas. Sua função é contextualizar os mecanismos utilizados. A comparação de desempenho depende dos resultados e
+A Figura~\ref{fig:resumo-abordagens} organiza as famílias metodológicas consideradas. Sua função é contextualizar os mecanismos utilizados. A comparação de desempenho depende dos resultados e
 protocolos discutidos nas seções seguintes.
 
 \begin{figure}[htbp]
@@ -103,17 +103,17 @@ O nowcasting introduz outra condição de informação. O Pysteps, apresentado p
 observações recentes. O histórico de radar permite estimar deslocamentos e fornece uma configuração inicial dos sistemas. Essa informação ajuda a explicar por que o desempenho em nowcasting não pode
 ser transferido diretamente para uma estimação contemporânea condicionada apenas por variáveis atmosféricas.
 
-Essa distinção situa o ERA5--Sumaré na estimação contemporânea entre fontes, conforme formalizado no Capítulo~\ref{cap:introducao}. Os resultados de nowcasting contextualizam métodos generativos e
+Essa distinção situa o ERA5--Sumaré na estimação contemporânea entre fontes, conforme formalizado no Capítulo~~\ref{cap:introducao}. Os resultados de nowcasting contextualizam métodos generativos e
 métricas, mas não são comparações diretas de desempenho para essa tarefa.
 
-A Figura \ref{fig:alvos-tarefas} sintetiza essas diferenças. Ela permite interpretar a proximidade dos trabalhos pela informação fornecida ao modelo e pela relação com o alvo.
+A Figura~\ref{fig:alvos-tarefas} sintetiza essas diferenças. Ela permite interpretar a proximidade dos trabalhos pela informação fornecida ao modelo e pela relação com o alvo.
 
 \begin{figure}[htbp]
     \centering
     \input{imagens/cap3/figura_3_2_tarefas}
     \caption[Super-resolução, estimação entre fontes e nowcasting]{Comparação entre super-resolução de uma observação degradada, estimação entre fontes e nowcasting. Os painéis distinguem a origem das
     entradas, sua relação com o alvo e a presença de antecedência temporal. A investigação ERA5--Sumaré situa-se na estimação entre fontes, com pareamento contemporâneo e tolerância temporal de até
-    120 segundos, conforme o contrato de dados do capítulo~\ref{cap:dados}}
+    120 segundos, conforme o contrato de dados do capítulo~~\ref{cap:dados}}
     \label{fig:alvos-tarefas}
 \end{figure}
 
@@ -185,7 +185,7 @@ R_{\theta}^{(k)}(X),
 em que $X$ reúne os preditores, $\mu_{\phi}(X)$ corresponde à estimativa de regressão e $R_{\theta}^{(k)}(X)$ representa uma realização residual. Essa composição ocorre no espaço de treinamento.
 Quando o alvo é transformado, a avaliação em sua escala de representação exige a inversão correspondente.
 
-A Figura \ref{fig:formulacoes-generativas} situa essa decomposição entre as formulações generativas discutidas. O esquema destaca por que a comparação com a regressão isolada é necessária para
+A Figura~\ref{fig:formulacoes-generativas} situa essa decomposição entre as formulações generativas discutidas. O esquema destaca por que a comparação com a regressão isolada é necessária para
 identificar o efeito da etapa residual.
 
 \begin{figure}[htbp]
@@ -218,7 +218,7 @@ presença de recortes do mesmo campo em partições distintas. Roberts et al. \c
 de estratégias de validação.
 
 Para a QP3, essa literatura motiva separar os períodos de ajuste e avaliação e examinar sua composição sazonal e observacional. Uma diferença de desempenho entre anos pode combinar mudanças na
-frequência dos regimes, na intensidade dos eventos e na cobertura do acervo. O diagnóstico do Capítulo~\ref{cap:diagnostico} caracteriza essas diferenças, e o Capítulo~\ref{cap:metodologia} define sua
+frequência dos regimes, na intensidade dos eventos e na cobertura do acervo. O diagnóstico do Capítulo~~\ref{cap:diagnostico} caracteriza essas diferenças, e o Capítulo~~\ref{cap:metodologia} define sua
 relação com a avaliação dos modelos.
 
 A contribuição dos preditores introduz uma questão complementar. O desempenho de um modelo com todos os canais não identifica quanto cada família acrescenta. Temperatura, umidade e vento podem conter
@@ -244,7 +244,7 @@ Os trabalhos examinados oferecem evidências complementares sobre geração de c
 nowcasting explora sua evolução a partir de observações recentes. O pós-processamento relaciona previsões e observações. A emulação regional aprende relações com campos produzidos por modelos de maior
 resolução. A combinação dessas contribuições fundamenta a investigação ERA5--Sumaré, mas suas diferenças precisam permanecer explícitas.
 
-A Tabela \ref{tab:trabalhos_relacionados_radar} reúne as características dos estudos segundo a tarefa, entradas, origem do alvo e formulação. O quadro funciona como referência para a comparação. A
+A Tabela~\ref{tab:trabalhos_relacionados_radar} reúne as características dos estudos segundo a tarefa, entradas, origem do alvo e formulação. O quadro funciona como referência para a comparação. A
 análise das questões ainda abertas decorre da relação entre essas características, os resultados discutidos e as perguntas da dissertação.
 
 \begin{center} \small \begin{longtable}{@{} >{\raggedright\arraybackslash}p{0.11\linewidth} >{\raggedright\arraybackslash}p{0.12\linewidth} >{\raggedright\arraybackslash}p{0.14\linewidth}
@@ -314,7 +314,7 @@ O benefício generativo será examinado pela relação entre probabilidades, int
 apresenta desempenho semelhante ou superior e quais condições restringem a interpretação. A possibilidade de resultados distintos entre métricas integra a pergunta experimental e precisa permanecer
 explícita na discussão.
 
-A Figura \ref{fig:posicionamento} sintetiza a relação entre as contribuições metodológicas da literatura e os componentes da investigação. O esquema é interpretado à luz das perguntas de pesquisa e
+A Figura~\ref{fig:posicionamento} sintetiza a relação entre as contribuições metodológicas da literatura e os componentes da investigação. O esquema é interpretado à luz das perguntas de pesquisa e
 das comparações estabelecidas neste capítulo.
 
 \begin{figure}[htbp]
@@ -327,7 +327,7 @@ das comparações estabelecidas neste capítulo.
 \end{figure}
 
 A contribuição científica pretendida é produzir evidências sobre as capacidades e os limites dessa estimação condicional, distinguindo o efeito do condicionamento atmosférico do benefício associado à
-geração residual. O uso de uma arquitetura existente permite concentrar a investigação nessas relações, com critérios de avaliação vinculados às perguntas e hipóteses do capítulo~\ref{cap:introducao}.
+geração residual. O uso de uma arquitetura existente permite concentrar a investigação nessas relações, com critérios de avaliação vinculados às perguntas e hipóteses do capítulo~~\ref{cap:introducao}.
 
 Os capítulos seguintes apresentam a construção dos dados, sua caracterização e o protocolo experimental necessário à investigação. A interpretação final deverá permanecer vinculada ao produto radar
 utilizado, aos períodos avaliados e à informação disponível nos preditores. Qualquer extensão para previsão futura ou utilização operacional exigirá uma formulação adicional que considere antecedência
