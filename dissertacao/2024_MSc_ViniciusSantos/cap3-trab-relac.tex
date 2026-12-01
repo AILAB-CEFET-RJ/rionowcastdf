@@ -249,35 +249,59 @@ análise das questões ainda abertas decorre da relação entre essas caracterí
 
 \begingroup
 
+% ==================================================
+% Configurações tipográficas
+% ==================================================
+
 \small
+\linespread{1.12}\selectfont
 
-% Configurações de espaçamento
-\renewcommand{\arraystretch}{1.25}
+\renewcommand{\arraystretch}{1.30}
 \setlength{\extrarowheight}{2pt}
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{6pt}
 
-% Espaçamento entre linhas de texto dentro das células
-\setlength{\baselineskip}{12pt}
-
-% Centralização da tabela
+% Centralização
 \setlength{\LTleft}{\fill}
 \setlength{\LTright}{\fill}
 
+% Espaçamento antes e depois da tabela
+\setlength{\LTpre}{10pt}
+\setlength{\LTpost}{10pt}
+
+% Largura útil:
+% seis colunas, cinco separações internas.
+% Cada separação possui 2\tabcolsep.
+\def\RelatedTableWidth{%
+    \dimexpr\linewidth-10\tabcolsep\relax
+}
+
 \begin{longtable}{
     @{}
-    >{\raggedright\arraybackslash}p{0.11\linewidth}
-    >{\raggedright\arraybackslash}p{0.12\linewidth}
-    >{\raggedright\arraybackslash}p{0.14\linewidth}
-    >{\raggedright\arraybackslash}p{0.16\linewidth}
-    >{\raggedright\arraybackslash}p{0.12\linewidth}
-    >{\raggedright\arraybackslash}p{0.21\linewidth}
+    >{\raggedright\arraybackslash}
+        p{0.145\RelatedTableWidth}
+    >{\raggedright\arraybackslash}
+        p{0.150\RelatedTableWidth}
+    >{\raggedright\arraybackslash}
+        p{0.165\RelatedTableWidth}
+    >{\raggedright\arraybackslash}
+        p{0.180\RelatedTableWidth}
+    >{\raggedright\arraybackslash}
+        p{0.160\RelatedTableWidth}
+    >{\raggedright\arraybackslash}
+        p{0.200\RelatedTableWidth}
     @{}
 }
 
-\caption{Comparação de trabalhos representativos de
-downscaling, super-resolução, nowcasting e modelos
-generativos aplicados à previsão e síntese de campos
-meteorológicos.}
+% ==================================================
+% Legenda e cabeçalho
+% ==================================================
+
+\caption[Comparação dos trabalhos relacionados.]{
+    Comparação de trabalhos representativos de
+    downscaling, super-resolução, nowcasting e modelos
+    generativos aplicados à previsão e síntese de
+    campos meteorológicos.
+}
 \label{tab:trabalhos_relacionados_radar}
 \\
 
@@ -293,10 +317,17 @@ meteorológicos.}
 \midrule
 \endfirsthead
 
-\caption[Comparação de trabalhos representativos.] {
-Downscaling, super-resolução, nowcasting e modelos
-generativos aplicados à previsão e síntese de campos
-meteorológicos (continuação).} \\
+% ==================================================
+% Cabeçalho das páginas seguintes
+% ==================================================
+
+\caption[]{
+    Comparação de trabalhos representativos de
+    downscaling, super-resolução, nowcasting e modelos
+    generativos aplicados à previsão e síntese de
+    campos meteorológicos (continuação).
+}
+\\
 
 \toprule
 
@@ -310,107 +341,217 @@ meteorológicos (continuação).} \\
 \midrule
 \endhead
 
-\bottomrule
+% ==================================================
+% Rodapés
+% ==================================================
+
+\midrule
+\multicolumn{6}{r@{}}{
+    \footnotesize\itshape Continua na próxima página.
+}
+\\
 \endfoot
 
+\bottomrule
+\endlastfoot
+
 % ==================================================
-% Trabalhos relacionados
+% SDSM
 % ==================================================
 
-SDSM\newline
+\textbf{SDSM}\newline
 Wilby et al. (2002) &
+
 Downscaling estatístico &
+
 Preditores de grande escala &
+
 Variáveis locais observadas &
+
 Regressão + geração estocástica &
-Relações condicionais e cenários locais \\
 
-\addlinespace[5pt]
+Relações condicionais e cenários locais
+\\
 
-DeepSD\newline
+\addlinespace[8pt]
+
+% ==================================================
+% DeepSD
+% ==================================================
+
+\textbf{DeepSD}\newline
 Vandal et al. (2017) &
+
 Downscaling de precipitação diária &
+
 Precipitação grosseira e informação auxiliar &
+
 Precipitação em grade fina de referência &
+
 Redes convolucionais de super-resolução &
-Refinamento espacial aprendido \\
 
-\addlinespace[5pt]
+Refinamento espacial aprendido
+\\
 
-Leinonen et al. (2021) &
+\addlinespace[8pt]
+
+% ==================================================
+% Leinonen et al. (2021)
+% ==================================================
+
+Leinonen et al.\newline
+(2021) &
+
 Super-resolução estocástica temporal &
+
 Sequências degradadas do próprio campo &
+
 Precipitação radar e espessura óptica de nuvens &
+
 GAN recorrente &
-Diversidade e consistência temporal \\
 
-\addlinespace[5pt]
+Diversidade e consistência temporal
+\\
 
-Harris et al. (2022) &
+\addlinespace[8pt]
+
+% ==================================================
+% Harris et al. (2022)
+% ==================================================
+
+Harris et al.\newline
+(2022) &
+
 Downscaling de previsões &
+
 Previsão numérica e informação auxiliar &
+
 Precipitação derivada de radar &
+
 GAN e VAE--GAN &
-Relação entre fontes independentes \\
 
-\addlinespace[5pt]
+Relação entre fontes independentes
+\\
 
-RainNet\newline
+\addlinespace[8pt]
+
+% ==================================================
+% RainNet
+% ==================================================
+
+\textbf{RainNet}\newline
 Ayzel et al. (2020) &
+
 Nowcasting &
+
 Histórico de precipitação radar &
+
 Precipitação futura derivada de radar &
+
 Rede convolucional &
-Referência determinística e suavização espacial \\
 
-\addlinespace[5pt]
+Referência determinística e suavização espacial
+\\
 
-DGMR\newline
+\addlinespace[8pt]
+
+% ==================================================
+% DGMR
+% ==================================================
+
+\textbf{DGMR}\newline
 Ravuri et al. (2021) &
+
 Nowcasting probabilístico &
+
 Histórico de precipitação radar &
+
 Precipitação futura derivada de radar &
+
 Modelo generativo adversarial &
-Realizações futuras condicionadas \\
 
-\addlinespace[5pt]
+Realizações futuras condicionadas
+\\
 
-NowcastNet\newline
+\addlinespace[8pt]
+
+% ==================================================
+% NowcastNet
+% ==================================================
+
+\textbf{NowcastNet}\newline
 Zhang et al. (2023) &
-Nowcasting de precipitação extrema &
-Histórico de precipitação radar &
-Precipitação futura derivada de radar &
-Evolução física + geração aprendida &
-Estrutura e evolução de eventos intensos \\
 
-\addlinespace[5pt]
+Nowcasting de precipitação extrema &
+
+Histórico de precipitação radar &
+
+Precipitação futura derivada de radar &
+
+Evolução física + geração aprendida &
+
+Estrutura e evolução de eventos intensos
+\\
+
+\addlinespace[8pt]
+
+% ==================================================
+% Leinonen et al. (2023)
+% ==================================================
 
 Leinonen et al.\newline
 (2023, preprint) &
+
 Nowcasting probabilístico &
+
 Histórico de precipitação radar &
+
 Precipitação futura derivada de radar &
+
 Difusão latente &
-Diversidade, calibração e custo de geração \\
 
-\addlinespace[5pt]
+Diversidade, calibração e custo de geração
+\\
 
-Tomasi et al. (2025) &
+\addlinespace[8pt]
+
+% ==================================================
+% Tomasi et al. (2025)
+% ==================================================
+
+Tomasi et al.\newline
+(2025) &
+
 Downscaling regional &
+
 Reanálise ERA5 &
+
 Temperatura e vento simulados por COSMO &
+
 Difusão latente &
-ERA5 condicionado a uma referência simulada \\
 
-\addlinespace[5pt]
+ERA5 condicionado a uma referência simulada
+\\
 
-CorrDiff\newline
+\addlinespace[8pt]
+
+% ==================================================
+% CorrDiff
+% ==================================================
+
+\textbf{CorrDiff}\newline
 Mardani et al. (2025) &
+
 Downscaling multivariado e síntese de canal &
+
 Reanálise ERA5 &
+
 Campos de refletividade derivados de WRF &
+
 Regressão + difusão residual &
-Decomposição média--resíduo e origem simulada do alvo \\
+
+Decomposição média--resíduo e origem simulada do alvo
+\\
 
 \end{longtable}
 
