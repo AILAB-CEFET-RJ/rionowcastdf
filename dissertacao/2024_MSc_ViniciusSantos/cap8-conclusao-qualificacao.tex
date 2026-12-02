@@ -40,27 +40,27 @@ O estágio atual da pesquisa permite, portanto, distinguir três resultados: a c
 
 As atividades restantes estão organizadas segundo as dependências entre diagnóstico, treinamento, seleção de configurações, avaliação confirmatória e redação. A configuração C00 já executada será preservada como referência experimental, sem substituição retrospectiva de seus pesos, critérios ou resultados.
 
-\paragraph{1. Aprofundamento e consolidação do experimento de referência C00.}
+\subsection{Aprofundamento e consolidação do experimento de referência C00.}
 
 Investigar a limitação das amplitudes e a influência do desbalanceamento e da reconstrução espacial. Devem ser priorizadas comparações de baixo custo com os checkpoints existentes: ampliação da amostra de validação, sensibilidade aos parâmetros do amostrador, avaliação das predições antes e depois da composição dos patches e comparação pareada com as referências climatológicas e ridge. A diferença entre capacidade discriminativa e amplitude das saídas orienta o estudo de eventual calibração ou de representações específicas de ocorrência. Se necessário, configurações adicionais de treinamento investigarão épocas, funções de perda ou ponderações por ocorrência, com identidade experimental distinta. A escolha será documentada na validação e não utilizará os resultados dos testes.
 
-\paragraph{2. Experimentos de ablação das famílias meteorológicas.}
+\subsection{Experimentos de ablação das famílias meteorológicas.}
 
 Executar os casos C01--C03, utilizando separadamente as famílias de umidade, temperatura e vento, e compará-los ao C00 conforme o critério estabelecido para H4. Os casos C04--C06 complementarão a investigação pela remoção de uma família de cada vez. Serão preservadas partições, máscaras, critérios de seleção e condições comparáveis de otimização. A variabilidade entre sementes deverá ser examinada conforme o protocolo, para distinguir diferenças de condicionamento de oscilações associadas ao ajuste.
 
-\paragraph{3. Avaliação das representações derivadas.}
+\subsection{Avaliação das representações derivadas.}
 
 Consolidar as estatísticas de normalização dos oito derivados no conjunto completo de treinamento e executar os condicionamentos C07--C10. A comparação com C00 permitirá investigar se a explicitação de contrastes térmicos, de umidade e de vento facilita a aprendizagem. Como essas representações são funções determinísticas dos canais originais, eventuais ganhos não serão interpretados como introdução de informação observacional independente. A investigação da origem das anomalias de umidade relativa deverá anteceder qualquer alteração da referência; tratamentos alternativos, caso adotados, serão versionados separadamente.
 
-\paragraph{4. Comparações confirmatórias de ocorrência, estrutura espacial e contribuição generativa.}
+\subsection{Comparações confirmatórias de ocorrência, estrutura espacial e contribuição generativa.}
 
 Executar a comparação calendário versus calendário e ERA5 de H1 e a comparação C00 versus ridge de H2 no mesmo suporte. Para H5, ampliar a avaliação generativa e verificar a consistência espacial da reconstrução, estabelecendo o número de membros, o amostrador e os demais parâmetros antes de consultar os testes. A configuração inicial de 32 membros por horário e o Brier Score em 30~dBZ permanecem como desenho confirmatório; eventual alteração deve ser justificada e registrada exclusivamente a partir de treinamento e validação. As confirmações generativas dos condicionamentos definidos no Capítulo~\ref{cap:metodologia} deverão utilizar critérios equivalentes. Métricas probabilísticas próprias, calibração, intensidade e organização espacial serão examinadas conjuntamente, sem utilizar diversidade visual como substituto de habilidade.
 
-\paragraph{5. Avaliação temporal e análise por regimes.}
+\subsection{Avaliação temporal e análise por regimes.}
 
 Após a fixação dos modelos e do protocolo, executar a avaliação nos conjuntos reservados de 2023 e 2024, respeitando os períodos efetivamente disponíveis. Para H3, comparar os erros por período antes e após padronizar a composição dos regimes, com centroides e pesos definidos no treino. Os resultados deverão ser estratificados por disponibilidade, intensidade, estação e regime, considerando a suficiência do suporte. As incertezas deverão preservar a dependência temporal dos campos, evitando tratar pixels e patches sobrepostos como réplicas independentes. A avaliação de estresse não será utilizada para selecionar modelos ou redefinir parâmetros.
 
-\paragraph{6. Consolidação da dissertação e preparação da defesa.}
+\subsection{Consolidação da dissertação e preparação da defesa.}
 
 Consolidar as evidências favoráveis, contrárias e inconclusivas de H1--H5, atualizar o texto de resultados, o resumo, as contribuições e as conclusões definitivas, e revisar a coerência entre o protocolo e as análises executadas. As limitações relacionadas às fontes, à representação do alvo, à composição espacial e à estabilidade dos modelos deverão permanecer explícitas. A revisão final contemplará também a consistência das referências, figuras, tabelas e dos artefatos disponibilizados no repositório.
 

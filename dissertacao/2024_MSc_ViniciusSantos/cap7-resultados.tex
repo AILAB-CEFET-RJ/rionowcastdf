@@ -1,9 +1,23 @@
 \chapter{Resultados preliminares}
 \label{chap_resultados}
 
-Este capítulo apresenta os resultados disponíveis até a qualificação, referentes ao experimento C00, que utiliza os doze canais originais do ERA5. A exposição distingue a conclusão do treinamento e a verificação da integridade das execuções da avaliação da qualidade dos campos produzidos. São examinados os erros determinísticos, a ocorrência e a intensidade dos ecos, a variabilidade espacial, a qualidade probabilística e a heterogeneidade entre horários. A discussão relaciona esses resultados à caracterização do dataset do Capítulo~\ref{cap:dados} e às hipóteses operacionalizadas no Capítulo~\ref{cap:metodologia}.
+Este capítulo apresenta e discute os resultados experimentais obtidos até a etapa de qualificação, referentes à configuração
+de referência C00, que utiliza os doze canais meteorológicos originais do ERA5 como condicionamento do CorrDiff. A análise
+abrange tanto o comportamento dos modelos durante o treinamento quanto a qualidade determinística, espacial e probabilística
+dos campos gerados, considerando as propriedades e limitações do conjunto de dados caracterizado nos capítulos anteriores.
 
-A avaliação tem caráter exploratório: foi realizada na partição de validação, com uma semente de treinamento e quatro membros por horário. A realização de uma época completa em cada estágio não constitui evidência de convergência. Os resultados não correspondem à avaliação confirmatória nos testes reservados, nem à comparação completa dos condicionamentos C00--C10. Todos os indicadores referem-se ao produto radar codificado; o código zero significa ausência de eco exibido, e não refletividade física igual a 0~dBZ. Os erros são expressos na escala normalizada $C/50$. Os artefatos e os procedimentos de avaliação encontram-se no repositório do projeto~\citep{rionowcast2026metodo}.
+A Seção~\ref{sec:res-treinamento} apresenta os resultados dos treinamentos de regressão e difusão residual, suas curvas
+de aprendizado e os indicadores obtidos na validação integral. A Seção~\ref{sec:res-campanha} caracteriza a campanha inicial
+de geração, o suporte observacional e as unidades utilizadas na avaliação. A Seção~\ref{sec:res-deterministicos} examina
+os erros determinísticos, sua decomposição segundo a ocorrência e a intensidade dos ecos, as distribuições marginais das
+saídas e os efeitos do truncamento das predições. A Seção~\ref{sec:res-deteccao} investiga a capacidade de
+detecção dos ecos nos limiares de refletividade da paleta, complementada pela avaliação do poder discriminativo dos
+modelos mediante curvas ROC e de precisão--revocação.
+
+A Seção~\ref{sec:res-espacial} analisa a organização espacial dos campos e a representação da variabilidade em diferentes
+escalas, utilizando métricas de vizinhança e espectros de potência. A Seção~\ref{sec:res-probabilidade} avalia a qualidade probabilística das realizações generativas, abrangendo escores probabilísticos, confiabilidade, dispersão
+e calibração do conjunto de membros. A Seção~\ref{sec:res-horarios} investiga a heterogeneidade do desempenho entre os horários avaliados e a sensibilidade dos resultados agregados à composição da amostra, enquanto a Seção~\ref{sec:res-casos} examina casos selecionados para
+ilustrar diferentes comportamentos dos modelos. Por fim, a Seção~\ref{sec:res-discussao} integra as evidências obtidas, relacionando-as aos diagnósticos estatísticos do dataset, às questões e hipóteses de pesquisa e às limitações que orientam as etapas experimentais subsequentes.
 
 \section{Conclusão dos treinamentos e validação integral}
 \label{sec:res-treinamento}
@@ -36,7 +50,7 @@ As Figuras~\ref{fig:res-curva-reg} e~\ref{fig:res-curva-dif} apresentam os regis
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.95\linewidth]{imagens/cap7/curva_regression.pdf}
-\caption[Trajetória de treinamento da regressão C00]{Trajetória de treinamento da regressão C00. Perdas dos lotes registrados, mediana por 100 registros e validações amostral e integral. Fonte: auditoria da Fase 19.}
+\caption[Trajetória de treinamento da regressão C00]{Trajetória de treinamento da regressão C00. Perdas dos lotes registrados, mediana por 100 registros e validações amostral e integral.}
 \label{fig:res-curva-reg}
 \end{figure}
 
@@ -45,7 +59,7 @@ Na regressão, a perda amostral oscila principalmente entre valores próximos de
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.95\linewidth]{imagens/cap7/curva_diffusion.pdf}
-\caption[Trajetória de treinamento da difusão C00]{Trajetória da função objetivo EDM mascarada da difusão residual C00. O marcador final corresponde à validação integral. Fonte: auditoria da Fase 19.}
+\caption[Trajetória de treinamento da difusão C00]{Trajetória da função objetivo EDM mascarada da difusão residual C00. O marcador final corresponde à validação integral.}
 \label{fig:res-curva-dif}
 \end{figure}
 
@@ -149,7 +163,7 @@ A distribuição marginal evidencia a forte atenuação da amplitude na regress�
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.95\linewidth]{imagens/cap7/histograma.pdf}
-\caption[Distribuições marginais do C00]{Distribuições marginais dos códigos observados e previstos na campanha de validação. As classes do alvo são discretas e as saídas dos modelos são contínuas. O piso gráfico de $10^{-12}$ permite representar intervalos com frequência nula em escala logarítmica. Fonte: avaliação da Fase 19.}
+\caption[Distribuições marginais do C00]{Distribuições marginais dos códigos observados e previstos na campanha de validação. As classes do alvo são discretas e as saídas dos modelos são contínuas. O piso gráfico de $10^{-12}$ permite representar intervalos com frequência nula em escala logarítmica.}
 \label{fig:res-histograma}
 \end{figure}
 
@@ -239,7 +253,7 @@ Em 20~dBZ, a regressão apresenta AUC de 0,8478 e AP de 0,11414, esta última ce
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{imagens/cap7/D07_roc_pr_20.pdf}
-\caption[Discriminação em 20 dBZ]{Curvas ROC e precisão--revocação para ocorrência de eco no limiar de 20~dBZ. As curvas contínuas avaliam a ordenação dos escores, enquanto a probabilidade empírica utiliza somente os níveis disponíveis em quatro membros. Fonte: diagnóstico D07.}
+\caption[Discriminação em 20 dBZ]{Curvas ROC e precisão--revocação para ocorrência de eco no limiar de 20~dBZ. As curvas contínuas avaliam a ordenação dos escores, enquanto a probabilidade empírica utiliza somente os níveis disponíveis em quatro membros.}
 \label{fig:res-roc-pr}
 \end{figure}
 
@@ -274,7 +288,7 @@ O FSS em 20~dBZ aumenta até a janela de nove pontos e diminui na janela maior, 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.92\linewidth]{imagens/cap7/fss.pdf}
-\caption[Habilidade espacial por vizinhança]{Fractions Skill Score para 20 e 35~dBZ por dimensão da janela, para a regressão, o primeiro membro e a média. Denominadores nulos não são convertidos em zero. Fonte: avaliação da Fase 19.}
+\caption[Habilidade espacial por vizinhança]{Fractions Skill Score para 20 e 35~dBZ por dimensão da janela, para a regressão, o primeiro membro e a média. Denominadores nulos não são convertidos em zero.}
 \label{fig:res-fss}
 \end{figure}
 
@@ -286,7 +300,7 @@ A Figura~\ref{fig:res-espectros} apresenta os espectros radiais de potência dos
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{imagens/cap7/espectros_exploratorios.pdf}
-\caption[Espectros radiais de potência]{Espectros radiais exploratórios dos campos observados e gerados. A frequência está expressa em ciclos por pixel; a conversão para comprimento de onda em quilômetros é nominal. Fonte: avaliação da Fase 19.}
+\caption[Espectros radiais de potência]{Espectros radiais exploratórios dos campos observados e gerados. A frequência está expressa em ciclos por pixel; a conversão para comprimento de onda em quilômetros é nominal.}
 \label{fig:res-espectros}
 \end{figure}
 
@@ -350,7 +364,7 @@ A votação por membros permite examinar a informação presente no ensemble sem
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{imagens/cap7/D06_voting_reliability.pdf}
-\caption[Confiabilidade e votação dos membros]{Métricas de votação do ensemble em 20~dBZ (à esquerda) e confiabilidade em 20, 25 e 30~dBZ (à direita). Os níveis de probabilidade são múltiplos de 0,25 e possuem suportes amostrais distintos. Fonte: diagnóstico D06.}
+\caption[Confiabilidade e votação dos membros]{Métricas de votação do ensemble em 20~dBZ (à esquerda) e confiabilidade em 20, 25 e 30~dBZ (à direita). Os níveis de probabilidade são múltiplos de 0,25 e possuem suportes amostrais distintos.}
 \label{fig:res-confiabilidade}
 \end{figure}
 
@@ -362,7 +376,7 @@ O histograma global de ranks apresenta concentração nas posições intermediá
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{imagens/cap7/D02_ranks.pdf}
-\caption[Histograma de ranks condicionado]{Histograma de ranks global, condicionado à ausência de eco e condicionado à presença de eco observado, respectivamente. O traço indica a referência uniforme global. A estratificação pelo próprio alvo não pressupõe uniformidade dentro de cada estrato. Fonte: diagnóstico D02.}
+\caption[Histograma de ranks condicionado]{Histograma de ranks global, condicionado à ausência de eco e condicionado à presença de eco observado, respectivamente. O traço indica a referência uniforme global. A estratificação pelo próprio alvo não pressupõe uniformidade dentro de cada estrato.}
 \label{fig:res-ranks}
 \end{figure}
 
@@ -414,7 +428,7 @@ Seis horários com cobertura de eco igual ou superior a 5\% concentram 77,06\% d
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{imagens/cap7/D09_delta.pdf}
-\caption[Variação do erro entre horários]{Diferença entre MSE da média do CorrDiff e MSE da regressão para os horários da campanha. Valores positivos representam deterioração pela inclusão da difusão. Fonte: diagnóstico D09.}
+\caption[Variação do erro entre horários]{Diferença entre MSE da média do CorrDiff e MSE da regressão para os horários da campanha. Valores positivos representam deterioração pela inclusão da difusão.}
 \label{fig:res-delta}
 \end{figure}
 
@@ -451,7 +465,7 @@ No caso A, o radar exibe regiões extensas de eco no setor oeste do domínio, en
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{imagens/cap7/D08_A_campos.pdf}
-\caption[Caso A: maior ganho quadrático]{Caso A, 28/10/2022 às 19:00 UTC. Radar, regressão, média do CorrDiff, dispersão RMS local e quatro realizações. Posições brancas representam observações inválidas. Fonte: diagnóstico D08.}
+\caption[Caso A: maior ganho quadrático]{Caso A, 28/10/2022 às 19:00 UTC. Radar, regressão, média do CorrDiff, dispersão RMS local e quatro realizações. Posições brancas representam observações inválidas.}
 \label{fig:res-caso-a}
 \end{figure}
 
@@ -460,14 +474,14 @@ No caso B, de maior aumento absoluto do MSE, os mapas de diagnóstico mostram qu
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{imagens/cap7/D08_B_diagnosticos.pdf}
-\caption[Caso B: maior deterioração quadrática]{Caso B, 03/01/2021 às 00:00 UTC. Erros absolutos, diferença dos campos, diferença de erro absoluto, probabilidade de excedência de 20~dBZ e evento observado. Fonte: diagnóstico D08.}
+\caption[Caso B: maior deterioração quadrática]{Caso B, 03/01/2021 às 00:00 UTC. Erros absolutos, diferença dos campos, diferença de erro absoluto, probabilidade de excedência de 20~dBZ e evento observado.}
 \label{fig:res-caso-b}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{imagens/cap7/D08_C_campos.pdf}
-\caption[Caso C: segundo maior aumento do erro]{Caso C, 30/12/2021 às 17:00 UTC. Comparação das realizações com o radar e a regressão. Fonte: diagnóstico D08.}
+\caption[Caso C: segundo maior aumento do erro]{Caso C, 30/12/2021 às 17:00 UTC. Comparação das realizações com o radar e a regressão.}
 \label{fig:res-caso-c}
 \end{figure}
 
@@ -476,7 +490,7 @@ O caso D apresenta MSE semelhante nos dois modelos, apesar de cobertura de eco d
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{imagens/cap7/D08_F_campos.pdf}
-\caption[Caso F: horário sem eco]{Caso F, 28/01/2021 às 03:00 UTC. Campos gerados e dispersão local em horário sem eco exibido no radar. Fonte: diagnóstico D08.}
+\caption[Caso F: horário sem eco]{Caso F, 28/01/2021 às 03:00 UTC. Campos gerados e dispersão local em horário sem eco exibido no radar.}
 \label{fig:res-caso-f}
 \end{figure}
 
