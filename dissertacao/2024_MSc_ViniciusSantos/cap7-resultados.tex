@@ -1,16 +1,513 @@
-\chapter{Resultados}
+\chapter{Resultados preliminares}
 \label{chap_resultados}
 
-\section{Resultados do regression model de referência C00}
-\section{Resultados das ablações de suficiência}
-\section{Resultados de necessidade condicional}
-\section{Variáveis derivadas}
-\section{Regression versus CorrDiff}
-\section{Avaliação probabilística}
-\section{Teste temporal de 2023}
-\section{Stress/OOD 2024}
-\section{Resultados por estação}
-\section{Resultados por regime meteorológico- particularmente} 
-\section{Análise de casos}
-\section{Discussão geral}
-\section{Relação entre os diagnósticos das Fases 0–14 e o desempenho do CorrDiff}
+Este capítulo apresenta os resultados disponíveis até a qualificação, referentes ao experimento C00, que utiliza os doze canais originais do ERA5. A exposição distingue a conclusão do treinamento e a verificação da integridade das execuções da avaliação da qualidade dos campos produzidos. São examinados os erros determinísticos, a ocorrência e a intensidade dos ecos, a variabilidade espacial, a qualidade probabilística e a heterogeneidade entre horários. A discussão relaciona esses resultados à caracterização do dataset do Capítulo~\ref{cap:dados} e às hipóteses operacionalizadas no Capítulo~\ref{cap:metodologia}.
+
+A avaliação tem caráter exploratório: foi realizada na partição de validação, com uma semente de treinamento e quatro membros por horário. A realização de uma época completa em cada estágio não constitui evidência de convergência. Os resultados não correspondem à avaliação confirmatória nos testes reservados, nem à comparação completa dos condicionamentos C00--C10. Todos os indicadores referem-se ao produto radar codificado; o código zero significa ausência de eco exibido, e não refletividade física igual a 0~dBZ. Os erros são expressos na escala normalizada $C/50$. Os artefatos e os procedimentos de avaliação encontram-se no repositório do projeto~\citep{rionowcast2026metodo}.
+
+\section{Conclusão dos treinamentos e validação integral}
+\label{sec:res-treinamento}
+
+A regressão e a difusão residual do C00 concluíram uma época sobre os 3.615.312 patches da partição de treinamento. Com tamanhos de lote de oito e quatro, respectivamente, foram contabilizadas 451.914 e 903.828 atualizações do otimizador na trajetória consolidada. Ambos os estágios foram submetidos à validação integral dos 692.400 patches de 14.425 horários. A auditoria registrou estado \texttt{COMPLETED} nas duas execuções e resultado \texttt{PASS} na verificação final. A identidade da referência, dos manifestos e dos checkpoints foi preservada; o checkpoint da regressão utilizado na definição dos resíduos corresponde ao empregado na geração posterior. Os estados registram ausência de acesso preditivo aos testes bloqueados.
+
+A Tabela~\ref{tab:res-validacao-integral} sintetiza os indicadores finais. A perda da regressão corresponde ao MSE mascarado e a da difusão ao objetivo residual EDM ponderado em função do nível de ruído. Portanto, a comparação de seus valores numéricos não mede o ganho proporcionado pela difusão. A avaliação de ambos os estágios sobre o mesmo suporte confirma a consistência da supervisão observacional, não a equivalência das funções objetivo.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Resultados finais dos treinamentos C00 e da validação integral por patches.}
+\label{tab:res-validacao-integral}
+\begin{tabular}{lrr}
+\toprule
+Indicador & Regressão & Difusão residual\\
+\midrule
+Épocas completas & 1 & 1\\
+Atualizações & 451.914 & 903.828\\
+Patches de validação & 692.400 & 692.400\\
+Lotes de validação & 86.550 & 173.100\\
+Posições válidas & 706.116.268 & 706.116.268\\
+Posições com eco & 9.268.621 & 9.268.621\\
+Perda final & 0,0031042154 & 0,0123709120\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As Figuras~\ref{fig:res-curva-reg} e~\ref{fig:res-curva-dif} apresentam os registros da trajetória de treinamento. Os pontos de treino correspondem aos lotes registrados, e a linha representa a mediana por 100 registros consecutivos; não se trata de uma média sobre todos os lotes da época. Os pontos de validação intermediária correspondem ao subconjunto fixo de 64 horários, enquanto o marcador final representa a validação integral. A comparação direta entre esse marcador e os anteriores deve considerar a diferença de suporte.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{imagens/cap7/curva_regression.pdf}
+\caption[Trajetória de treinamento da regressão C00]{Trajetória de treinamento da regressão C00. Perdas dos lotes registrados, mediana por 100 registros e validações amostral e integral. Fonte: auditoria da Fase 19.}
+\label{fig:res-curva-reg}
+\end{figure}
+
+Na regressão, a perda amostral oscila principalmente entre valores próximos de $2,7\times10^{-3}$ e $2,9\times10^{-3}$, com aumentos pontuais. A mediana dos lotes registrados permanece em ordem de grandeza reduzida durante boa parte do percurso. Essa diferença é compatível com a concentração de recortes com pouca ou nenhuma ocorrência de eco e com a diferença entre uma mediana de lotes e um erro agregado por suporte. Não demonstra, isoladamente, sobreajuste ou convergência.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{imagens/cap7/curva_diffusion.pdf}
+\caption[Trajetória de treinamento da difusão C00]{Trajetória da função objetivo EDM mascarada da difusão residual C00. O marcador final corresponde à validação integral. Fonte: auditoria da Fase 19.}
+\label{fig:res-curva-dif}
+\end{figure}
+
+A difusão apresenta redução mais pronunciada da perda de validação amostral no início, seguida por redução mais lenta e oscilações ao longo do percurso. Os valores finais da validação amostral se concentram em torno de $1,3\times10^{-2}$. Esse comportamento indica diminuição do objetivo de remoção de ruído durante a execução, mas não estabelece que a distribuição gerada esteja calibrada ou que épocas adicionais não produzam alterações. A interrupção térmica e a retomada da execução foram registradas na auditoria, com 19 registros duplicados na regressão e 24 na difusão consolidados pela regra descrita no Capítulo~\ref{cap:metodologia}. Os tempos de sessão não foram interpretados como duração total dos treinamentos, pois houve retomadas.
+
+\subsection{Desbalanceamento e decomposição do erro na validação integral}
+\label{sec:res-decomp-integral}
+
+Das 709.017.600 posições nos patches de validação, 706.116.268 (99,59\%) são válidas. Entre estas, apenas 1,3126\% correspondem a eco exibido. Seja $f_e$ a proporção de eco, $E_e$ o MSE condicionado ao eco observado e $E_0$ o MSE nas posições válidas sem eco. A decomposição do MSE global é dada por
+\begin{equation}
+E=f_eE_e+(1-f_e)E_0.
+\label{eq:res-decomp-mse}
+\end{equation}
+
+A partir dos totais da validação integral da regressão, obtém-se $E_e=0,2310908031$ e, por diferença, $E_0\simeq0,0000718147$. Os pixels com eco concentram 97,72\% da soma dos erros quadráticos, apesar de corresponderem a apenas 1,31\% do suporte válido. A comparação é ponderada pela multiplicidade dos patches, e não por posições espaciais únicas. O baixo MSE agregado deve, portanto, ser interpretado juntamente com os erros condicionados, uma vez que as ocorrências de maior interesse meteorológico apresentam desvios muito mais elevados.
+
+\section{Campanha de geração e unidade de avaliação}
+\label{sec:res-campanha}
+
+Foram selecionados 64 dos 14.425 horários disponíveis na validação, por índices equidistantes, abrangendo o período de 3 de janeiro de 2021 a 29 de dezembro de 2022. Cada horário foi representado pelos seus 48 patches; quatro realizações foram geradas com o amostrador determinístico de Heun, 12 passos e faixa de ruído de 0,01 a 8,0, a partir dos checkpoints finais auditados. A reconstrução resultou em 64 campos de regressão e 256 campos generativos na grade de $70\times84$ pontos, além das respectivas médias e dispersões. A denominação de amostrador determinístico refere-se à integração a partir de um latente fixado, não à ausência de variabilidade entre latentes.
+
+Das 376.320 posições de pixel-hora possíveis, 374.963 (99,64\%) são válidas; 4.760 apresentam eco, equivalentes a 1,2695\%. A frequência é próxima daquela observada na validação integral por patches, embora as unidades e as ponderações não sejam as mesmas. Os 64 horários correspondem a cerca de 0,44\% da partição de validação. A seleção por índice não assegura representatividade dos regimes ou intervalos uniformes de tempo, dada a existência de lacunas observacionais.
+
+As métricas desta campanha contam cada posição válida uma vez por horário e por realização. A agregação dos quatro membros totaliza 1.499.852 pares previsão--observação, mas não quadruplica o número de observações independentes. A geração e os diagnósticos complementares D01--D10 foram concluídos sem consulta aos resultados preditivos dos testes. O relatório D10 registra o processamento dos diagnósticos em 30,73 segundos, exclusivamente sobre os mosaicos já produzidos; esse tempo não representa o custo do treinamento nem da geração. A referência nula foi avaliada no mesmo suporte; a comparação pareada com as referências ridge, média de treino e calendário, previstas no protocolo, permanece pendente. Os resultados dessas referências apresentados no Capítulo~\ref{cap:diagnostico} utilizam 128 horários e não são diretamente comparáveis aos valores desta campanha.
+
+\section{Erros determinísticos e distribuição das intensidades}
+\label{sec:res-deterministicos}
+
+A Tabela~\ref{tab:res-metricas-globais} compara o preditor constante de ausência de eco, a regressão, o primeiro membro, as realizações agregadas e a média do ensemble. Para o CorrDiff agregado, a soma dos erros é acumulada sobre as quatro realizações antes de calcular as métricas. As saídas permanecem contínuas e sem truncamento na comparação principal.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Erros globais na campanha C00, na escala $C/50$.}
+\label{tab:res-metricas-globais}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrr}
+\toprule
+Modelo & MSE & RMSE & MAE & Viés\\
+\midrule
+Ausência de eco & 0,002952 & 0,054331 & 0,005973 & $-0,005973$\\
+Regressão & 0,002785 & 0,052774 & 0,010936 & $-0,004613$\\
+CorrDiff (membro 1) & 0,003946 & 0,062815 & 0,021968 & $+0,001642$\\
+CorrDiff (agregado) & 0,003888 & 0,062353 & 0,021744 & $+0,001563$\\
+CorrDiff (média) & 0,003145 & 0,056082 & 0,017364 & $+0,001563$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A regressão reduz o MSE em 5,65\% em relação à referência nula, mas não a supera em MAE. A média do CorrDiff aumenta o MSE em 12,93\% e o MAE em 58,78\% em relação à regressão. A correção residual altera o sinal do viés agregado e reduz sua magnitude em aproximadamente 66,11\%; essa redução não implica ganho de acurácia, pois erros positivos e negativos podem se compensar. O desempenho da média é melhor que o dos membros agregados em MSE, com redução de 19,10\%. Isso é compatível com a decomposição entre o erro da média e a variância empírica entre realizações, não com a recuperação necessária de uma realização meteorologicamente plausível.
+
+\subsection{Erros condicionados à ocorrência e à intensidade observadas}
+\label{sec:res-condicionados}
+
+A Tabela~\ref{tab:res-mse-condicionado} separa as posições com e sem eco. Na presença de eco, a média do CorrDiff apresenta redução de 14,90\% do MSE em relação à regressão, enquanto, na ausência de eco, seu erro é cerca de 8,34 vezes maior. Aplicando a Equação~\ref{eq:res-decomp-mse} à diferença entre modelos, a contribuição ponderada das posições com eco é $-3,99494\times10^{-4}$ e a contribuição das posições sem eco é $+7,59577\times10^{-4}$. O saldo de $+3,60083\times10^{-4}$ explica o aumento global do MSE. A melhora localizada nas ocorrências é superada pelo erro adicional no restante do domínio.
+
+\begin{table}[htbp]
+\centering\small
+\caption{MSE condicionado à presença de eco observado nos 64 horários.}
+\label{tab:res-mse-condicionado}
+\begin{tabular}{lrr}
+\toprule
+Modelo & Com eco & Sem eco\\
+\midrule
+Ausência de eco & 0,232529 & 0\\
+Regressão & 0,211240 & 0,00010483\\
+CorrDiff (membro 1) & 0,181718 & 0,00165998\\
+CorrDiff (agregado) & 0,183725 & 0,00157561\\
+CorrDiff (média) & 0,179771 & 0,00087418\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A análise por classe observada (Tabela~\ref{tab:res-classes}) mostra redução do erro quadrático da média do CorrDiff em todas as classes com ocorrências. As amplitudes médias previstas, contudo, permanecem muito inferiores aos códigos observados. Na classe de 35~dBZ, por exemplo, a média gerada é 0,1063, diante do código esperado de 0,7. Na classe de 45~dBZ, há somente dez posições e nenhuma na classe de 50~dBZ; não se sustentam conclusões gerais para as intensidades extremas.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Erro quadrático e resposta média por classe observada. Reg. indica regressão e CD indica média do CorrDiff.}
+\label{tab:res-classes}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Classe & Ocorrências & MSE Reg. & MSE CD & Média Reg. & Média CD\\
+\midrule
+Sem eco & 370.203 & 0,000105 & 0,000874 & 0,001077 & 0,006788\\
+20 dBZ & 2.865 & 0,143618 & 0,123383 & 0,021712 & 0,057599\\
+25 dBZ & 960 & 0,225999 & 0,190281 & 0,025231 & 0,072388\\
+30 dBZ & 572 & 0,329396 & 0,280281 & 0,026623 & 0,078557\\
+35 dBZ & 210 & 0,445672 & 0,360762 & 0,032963 & 0,106349\\
+40 dBZ & 143 & 0,608186 & 0,528674 & 0,020462 & 0,076876\\
+45 dBZ & 10 & 0,810436 & 0,786647 & $-0,000215$ & 0,013517\\
+50 dBZ & 0 & -- & -- & -- & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Distribuição marginal e valores fora do intervalo nominal}
+\label{sec:res-distribuicoes}
+
+A distribuição marginal evidencia a forte atenuação da amplitude na regressão. Apenas quatro das 374.963 predições atingem 0,1; o máximo é 0,10246, muito inferior ao menor código de eco, 0,4. Na difusão, ocorre ampliação da distribuição positiva e geração de valores acima de 0,4, mas essas excedências representam apenas 0,09034\% das realizações agregadas, contra 1,2695\% das observações. Na média do ensemble, correspondem a 0,00107\%. Aproximadamente 2,93\% dos valores dos membros agregados encontram-se entre 0,1 e 0,4, intervalo sem códigos discretos do alvo. Como a saída é contínua, esses valores não representam por si só falha computacional; revelam uma diferença entre as distribuições gerada e observada.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{imagens/cap7/histograma.pdf}
+\caption[Distribuições marginais do C00]{Distribuições marginais dos códigos observados e previstos na campanha de validação. As classes do alvo são discretas e as saídas dos modelos são contínuas. O piso gráfico de $10^{-12}$ permite representar intervalos com frequência nula em escala logarítmica. Fonte: avaliação da Fase 19.}
+\label{fig:res-histograma}
+\end{figure}
+
+O diagnóstico D04 mostra que 63,48\% das predições da regressão são negativas, com mediana dos valores negativos de $-0,003118$ e mínimo de $-0,014577$. Nos membros agregados do CorrDiff, a frequência de negativos é menor (47,64\%), mas sua amplitude é maior: mediana de $-0,005570$ e mínimo de $-0,771688$. A média do ensemble apresenta 43,60\% de negativos, mínimo de $-0,196827$ e máximo de 0,623614. Nenhum dos campos avaliados contém valor superior a 1. Entre as posições com eco, os máximos são 0,102464 para a regressão, 0,396962 para a média e 0,840771 para os membros agregados. Assim, todas as excedências de 20~dBZ na média ocorrem fora do eco observado.
+
+\subsection{Sensibilidade ao truncamento das saídas}
+\label{sec:res-clipping}
+
+O diagnóstico D05 avalia a projeção das saídas no intervalo $[0,1]$, mantendo os resultados originais como referência. Essa projeção não pode aumentar o erro absoluto ou quadrático de um campo fixo cujo alvo pertence ao intervalo. A Tabela~\ref{tab:res-clipping} distingue o truncamento da média já formada do truncamento de cada membro antes de sua agregação; são operações diferentes.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Sensibilidade das métricas globais ao truncamento dos campos.}
+\label{tab:res-clipping}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+Modelo & MSE bruto & MSE trunc. & MAE bruto & MAE trunc.\\
+\midrule
+Regressão & 0,002785 & 0,002769 & 0,010936 & 0,008831\\
+CorrDiff (membro 1) & 0,003946 & 0,003720 & 0,021968 & 0,016862\\
+CorrDiff (agregado) & 0,003888 & 0,003677 & 0,021744 & 0,016752\\
+CorrDiff (média) & 0,003145 & 0,003088 & 0,017364 & 0,014582\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Após o truncamento, o MSE da média diminui 1,83\%, mas ainda é 11,49\% superior ao da regressão tratada de forma equivalente. O truncamento prévio dos membros seguido da média produz MSE de 0,003109, MAE de 0,016733 e viés de $+0,006555$, maiores que os obtidos truncando a média diretamente. O truncamento remove os valores negativos, mas não eleva os valores positivos inferiores a 0,4 até o primeiro limiar. O ganho de erro por essa operação não deve ser interpretado como recuperação da ocorrência dos ecos.
+
+\section{Detecção de ecos e discriminação}
+\label{sec:res-deteccao}
+
+\subsection{Avaliação categórica nos limiares da paleta}
+
+A regressão e o preditor nulo não apresentam nenhuma excedência dos limiares de 20 a 45~dBZ. Para esses modelos, POD, CSI e $F_1$ são nulos; precisão e FAR permanecem indefinidos por ausência de eventos previstos. O CorrDiff produz excedências, mas a maior parte não coincide com ocorrências do mesmo limiar no radar. A Tabela~\ref{tab:res-limiares} apresenta as contagens agregadas dos quatro membros.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Detecção categórica dos membros agregados do CorrDiff C00. As contagens incluem cada observação uma vez por membro.}
+\label{tab:res-limiares}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{rrrrrrr}
+\toprule
+Limiar (dBZ) & TP & FP & FN & POD (\%) & FAR (\%) & CSI (\%)\\
+\midrule
+20 & 219 & 1.136 & 18.821 & 1,150 & 83,84 & 1,085\\
+25 & 18 & 460 & 7.562 & 0,237 & 96,23 & 0,224\\
+30 & 1 & 159 & 3.739 & 0,027 & 99,38 & 0,026\\
+35 & 0 & 43 & 1.452 & 0 & 100 & 0\\
+40 & 0 & 13 & 612 & 0 & 100 & 0\\
+45 & 0 & 2 & 40 & 0 & 100 & 0\\
+50 & 0 & 0 & 0 & -- & -- & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+No limiar de 20~dBZ, o primeiro membro registra 64 acertos e 340 falsos alarmes, com POD de 1,34\%, CSI de 1,25\% e FAR de 84,16\%. Para a média, as quatro excedências são falsos alarmes. O viés de frequência dos membros agregados é 0,0712 em 20~dBZ e 0,0428 em 30~dBZ, evidenciando uma forte subestimação da frequência de ocorrência. As detecções corretas tornam-se inexistentes acima de 30~dBZ. O limiar de 50~dBZ não possui ocorrências previstas ou observadas, de modo que não permite avaliar a habilidade de detecção. A geração de amplitudes mais elevadas não constitui evidência suficiente de reconstrução das estruturas observadas.
+
+\subsection{Discriminação utilizando os valores contínuos}
+\label{sec:res-roc-pr}
+
+As curvas ROC e precisão--revocação do diagnóstico D07 avaliam a ordenação dos escores contínuos em relação às ocorrências observadas em cada limiar, sem exigir que o valor previsto seja igual ao código de refletividade correspondente. A AUC da ROC resume a discriminação entre eventos e não eventos; a precisão média (AP) resume a curva precisão--revocação com empates agrupados. Para uma classificação aleatória, a referência da AP é a prevalência do evento. As métricas não constituem uma avaliação de calibração, e o uso operacional de limiares de decisão diferentes dos códigos da paleta exigiria seleção e validação próprias.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Discriminação de ocorrência por limiar de refletividade. São apresentadas a AUC e a precisão média (AP) dos escores contínuos e da probabilidade empírica.}
+\label{tab:res-roc-pr}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrrrr}
+\toprule
+& \multicolumn{2}{c}{Regressão} & \multicolumn{2}{c}{CorrDiff médio} & \multicolumn{2}{c}{Prob. ensemble}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Limiar & AUC & AP & AUC & AP & AUC & AP\\
+\midrule
+20 & 0,8478 & 0,11414 & 0,7846 & 0,09851 & 0,5182 & 0,01889\\
+25 & 0,8589 & 0,06331 & 0,8037 & 0,05331 & 0,5031 & 0,00543\\
+30 & 0,8569 & 0,03322 & 0,7983 & 0,02976 & 0,5003 & 0,00250\\
+35 & 0,8271 & 0,01368 & 0,8247 & 0,01402 & 0,4999 & 0,00097\\
+40 & 0,7449 & 0,00275 & 0,7605 & 0,00387 & 0,5000 & 0,00041\\
+45 & 0,4334 & 0,00003 & 0,5458 & 0,00005 & 0,5000 & 0,00003\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Em 20~dBZ, a regressão apresenta AUC de 0,8478 e AP de 0,11414, esta última cerca de nove vezes a prevalência de 0,01269. Em 30~dBZ, os valores são 0,8569 e 0,03322, também superiores à referência de frequência de 0,00249. Apesar da ausência de excedências em seus campos, a regressão contém informação discriminativa relevante. A difusão reduz essa discriminação nos limiares de 20 a 30~dBZ: a AUC da média cai para 0,7846, 0,8037 e 0,7983, respectivamente. O primeiro membro apresenta AUC de 0,6965 em 20~dBZ e 0,7616 em 30~dBZ, também inferior à regressão. Em 35 e 40~dBZ, as comparações dependem da métrica e do reduzido suporte. Os resultados de 45~dBZ são exploratórios, por conterem somente dez ocorrências. Não se calculou AUC ou AP em 50~dBZ.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{imagens/cap7/D07_roc_pr_20.pdf}
+\caption[Discriminação em 20 dBZ]{Curvas ROC e precisão--revocação para ocorrência de eco no limiar de 20~dBZ. As curvas contínuas avaliam a ordenação dos escores, enquanto a probabilidade empírica utiliza somente os níveis disponíveis em quatro membros. Fonte: diagnóstico D07.}
+\label{fig:res-roc-pr}
+\end{figure}
+
+A distinção entre amplitude e discriminação é central para a interpretação do C00. Os valores contínuos da regressão, embora muito inferiores à intensidade observada, permitem identificar posições relativamente mais associadas à ocorrência de eco. Isso não prova que essa informação seja meteorológica além do calendário, uma vez que não foi realizada a comparação pareada de H1. A baixa AUC das probabilidades de excedência, por sua vez, está associada ao grande número de empates em zero e à raridade das excedências geradas; a conversão em probabilidades de quatro membros perde informação de ordenação presente nos campos contínuos. A calibração ou a adoção de uma representação específica de ocorrência constitui alternativa a investigar, sem confundir um detector de eventos com um reconstrutor de intensidades.
+
+\section{Variabilidade espacial e dependência de escala}
+\label{sec:res-espacial}
+
+\subsection{Frações locais de excedência}
+
+A avaliação por FSS considerou janelas de 1, 3, 5, 9 e 17 pontos de lado, integralmente válidas e contidas no domínio. A Tabela~\ref{tab:res-fss} apresenta o primeiro membro para os três limiares inferiores. A regressão e a referência nula apresentam FSS zero quando o denominador é positivo. Para a média do ensemble em 20~dBZ, o único valor positivo é 0,000481 na maior janela. Os denominadores de 45~dBZ tornam-se nulos para algumas combinações de modelo e janela; nesses casos o FSS é indefinido, assim como em 50~dBZ.
+
+\begin{table}[htbp]
+\centering\small
+\caption{FSS do primeiro membro do CorrDiff nas escalas nominais de vizinhança.}
+\label{tab:res-fss}
+\begin{tabular}{rrrrr}
+\toprule
+Lado (pixels) & Escala nominal (km) & 20 dBZ & 25 dBZ & 30 dBZ\\
+\midrule
+1 & 2 & 0,024787 & 0,004950 & 0\\
+3 & 6 & 0,036325 & 0,002524 & 0\\
+5 & 10 & 0,048464 & 0,009700 & 0,000607\\
+9 & 18 & 0,052823 & 0,022321 & 0\\
+17 & 34 & 0,041352 & 0,033651 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O FSS em 20~dBZ aumenta até a janela de nove pontos e diminui na janela maior, enquanto em 25~dBZ a maior recuperação ocorre na janela de 17 pontos. Os valores absolutos permanecem muito baixos. O aumento relativo em determinada escala não demonstra habilidade espacial suficiente, nem confirma H2, cujo critério exige comparação pareada com ridge pela discrepância das frações locais. A baixa frequência prevista e a subestimação de amplitude ajudam a explicar por que a ampliação da vizinhança não recupera substancialmente a correspondência. O número de janelas elegíveis cai de 374.963 na janela unitária para 212.854 na maior janela; a variação do suporte deve ser considerada. Para a janela unitária, verificou-se a igualdade numérica entre FSS e $F_1$, consistente com a definição binária das frações. O FSS desta campanha foi calculado para o primeiro membro e a média, não para todos os membros individualmente.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{imagens/cap7/fss.pdf}
+\caption[Habilidade espacial por vizinhança]{Fractions Skill Score para 20 e 35~dBZ por dimensão da janela, para a regressão, o primeiro membro e a média. Denominadores nulos não são convertidos em zero. Fonte: avaliação da Fase 19.}
+\label{fig:res-fss}
+\end{figure}
+
+\subsection{Distribuição espectral da potência}
+\label{sec:res-espectros}
+
+A Figura~\ref{fig:res-espectros} apresenta os espectros radiais de potência dos campos mascarados, centrados e ponderados por janela espacial. A regressão apresenta forte redução da potência em todas as bandas analisadas. O primeiro membro do CorrDiff recupera parte da potência, mantendo-se abaixo do radar; a média apresenta menor potência que a realização individual. Na frequência de 0,25 ciclo/pixel, associada nominalmente a um comprimento de onda de 8~km, a potência do primeiro membro é cerca de 118 vezes a da regressão, mas corresponde a apenas 17,71\% da potência do radar. Na banda de 0,49 ciclo/pixel, essa última razão é aproximadamente 21,78\%.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{imagens/cap7/espectros_exploratorios.pdf}
+\caption[Espectros radiais de potência]{Espectros radiais exploratórios dos campos observados e gerados. A frequência está expressa em ciclos por pixel; a conversão para comprimento de onda em quilômetros é nominal. Fonte: avaliação da Fase 19.}
+\label{fig:res-espectros}
+\end{figure}
+
+Em frequências intermediárias e elevadas, a potência da média do ensemble corresponde a cerca de um quarto da potência do primeiro membro em diversas bandas. A atenuação é compatível com a média de realizações variáveis, mas a comparação com um único membro não permite inferir independência dos resíduos entre membros. O ganho espectral relativo à regressão também é ampliado pela potência muito baixa desta. A análise de potência não verifica a fase espacial e não distingue, por si só, estruturas meteorológicas de ruído ou artefatos. Essa propriedade explica por que maior potência pode coexistir com baixos valores de FSS. A máscara, a ponderação espacial e a agregação dos recortes podem modificar o espectro; não se conclui que a resolução efetiva das estruturas tenha sido recuperada.
+
+\section{Avaliação probabilística e diagnóstico da calibração}
+\label{sec:res-probabilidade}
+
+\subsection{CRPS e dispersão por condição observada}
+
+A Tabela~\ref{tab:res-crps} apresenta o CRPS empírico e a dispersão RMS do ensemble, calculados globalmente e segundo a presença de eco observado. Para a regressão e a referência nula tratadas como distribuições degeneradas, o CRPS é o MAE. O CorrDiff apresenta aumento de 18,29\% no CRPS global em relação à regressão. O diagnóstico D01, contudo, revela redução de 14,54\% nas posições com eco e aumento de 53,70\% nas posições sem eco. As últimas representam 98,73\% do suporte válido e dominam a comparação agregada. A estratificação pelo alvo observado possui finalidade diagnóstica e não constitui, isoladamente, uma avaliação prospectiva de habilidade probabilística.
+
+\begin{table}[htbp]
+\centering\small
+\caption{CRPS e dispersão RMS condicionados à ocorrência observada.}
+\label{tab:res-crps}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Condição & $N$ & CRPS zero & CRPS Reg. & CRPS CD & Dispersão\\
+\midrule
+Global & 374.963 & 0,005973 & 0,010936 & 0,012936 & 0,027253\\
+Sem eco & 370.203 & 0 & 0,005328 & 0,008190 & 0,026485\\
+Com eco & 4.760 & 0,470504 & 0,447080 & 0,382065 & 0,062883\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O truncamento dos membros reduz o CRPS global para 0,010898, valor inferior ao CRPS da regressão bruta, mas superior em 23,40\% ao da regressão truncada (0,008831). Essa comparação evidencia a necessidade de aplicar procedimentos equivalentes aos modelos de referência. A identidade entre o MSE dos membros agregados, o MSE da média e o quadrado da dispersão RMS foi verificada numericamente. A variabilidade entre realizações explica parte da diferença entre o MSE da média e o dos membros, mas não é suficiente para garantir representação adequada da incerteza.
+
+\subsection{Brier Score e confiabilidade das probabilidades de excedência}
+\label{sec:res-brier}
+
+A Tabela~\ref{tab:res-brier} apresenta os escores por limiar. A regressão e a referência nula apresentam Brier idêntico, pois ambas atribuem probabilidade zero a todas as excedências. O CorrDiff melhora marginalmente o escore em 20~dBZ (0,133\%), mas apresenta valores superiores nos demais limiares com eventos. Em 30~dBZ, critério principal previamente definido para H5, o Brier passa de 0,002493579 para 0,002521582, uma deterioração de 1,123\%. Assim, a evidência exploratória não sustenta H5 na configuração executada. A comparação confirmatória permanece pendente, pois exige o protocolo congelado e avaliação nos testes.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Brier Score por limiar e habilidade relativa à referência de ausência de eco.}
+\label{tab:res-brier}
+\begin{tabular}{rrrrr}
+\toprule
+Limiar & Ocorrências & BS Reg. ($10^{-3}$) & BS CD ($10^{-3}$) & BSS (\%)\\
+\midrule
+20 & 4.760 & 12,694586 & 12,677751 & $+0,133$\\
+25 & 1.895 & 5,053832 & 5,122839 & $-1,365$\\
+30 & 935 & 2,493579 & 2,521582 & $-1,123$\\
+35 & 363 & 0,968096 & 0,975596 & $-0,775$\\
+40 & 153 & 0,408040 & 0,410207 & $-0,531$\\
+45 & 10 & 0,026669 & 0,027003 & $-1,250$\\
+50 & 0 & 0 & 0 & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Em 20~dBZ, 373.740 posições (99,67\%) recebem probabilidade empírica zero, incluindo 4.573 ocorrências observadas. Entre as posições com probabilidades de 25\% e 50\%, as frequências observadas são 14,10\% (156/1.106) e 29,13\% (30/103), respectivamente. Essas frequências são superiores à prevalência marginal de 1,2695\%, mas inferiores às probabilidades previstas. Os níveis de 75\% e 100\% apresentam suporte de apenas 13 e uma posição. Há, portanto, informação discriminativa localizada, sem calibração satisfatória. A ausência de excedência em quatro realizações não permite afirmar que a probabilidade condicional real seja nula.
+
+O diagnóstico D06 decompõe o Brier em confiabilidade, resolução e incerteza. Em 20~dBZ, os componentes são $2,145815\times10^{-4}$, $7,026398\times10^{-5}$ e $1,253343\times10^{-2}$, respectivamente. A penalização por falta de calibração supera o ganho de resolução. O BSS em relação à probabilidade constante estimada na própria amostra é negativo em todos os limiares avaliáveis, incluindo $-1,15\%$ em 20~dBZ e $-1,38\%$ em 30~dBZ. Essa referência é um diagnóstico descritivo e não substitui uma climatologia ajustada exclusivamente no treinamento.
+
+A votação por membros permite examinar a informação presente no ensemble sem recorrer à média dos campos. Em 20~dBZ, a regra de pelo menos um membro gera 187 acertos e 1.036 falsos alarmes, com POD de 3,93\%, precisão de 15,29\% e CSI de 3,23\%. Exigir dois membros aumenta a precisão para 26,50\%, mas reduz o POD a 0,65\%. Com três ou quatro membros, o suporte torna-se ainda mais reduzido. O resultado não estabelece uma regra ótima de decisão; essas comparações são exploratórias e não alteram o critério confirmatório de H5.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{imagens/cap7/D06_voting_reliability.pdf}
+\caption[Confiabilidade e votação dos membros]{Métricas de votação do ensemble em 20~dBZ (à esquerda) e confiabilidade em 20, 25 e 30~dBZ (à direita). Os níveis de probabilidade são múltiplos de 0,25 e possuem suportes amostrais distintos. Fonte: diagnóstico D06.}
+\label{fig:res-confiabilidade}
+\end{figure}
+
+\subsection{Histograma de ranks e heterogeneidade da dispersão}
+\label{sec:res-ranks}
+
+O histograma global de ranks apresenta concentração nas posições intermediárias: 82,38\% dos registros nos ranks 1, 2 e 3, diante de 60\% esperados sob permutabilidade da observação e dos quatro membros. O formato global sugere excesso de ocupação dos ranks centrais. Entretanto, a razão entre dispersão RMS e RMSE da média é 0,486. Para compreender essa aparente divergência, os diagnósticos D02 e D03 separam as posições com e sem eco, conforme a Figura~\ref{fig:res-ranks} e a Tabela~\ref{tab:res-spread}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{imagens/cap7/D02_ranks.pdf}
+\caption[Histograma de ranks condicionado]{Histograma de ranks global, condicionado à ausência de eco e condicionado à presença de eco observado, respectivamente. O traço indica a referência uniforme global. A estratificação pelo próprio alvo não pressupõe uniformidade dentro de cada estrato. Fonte: diagnóstico D02.}
+\label{fig:res-ranks}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Dispersão, erro da média e posição da observação em relação ao intervalo dos membros.}
+\label{tab:res-spread}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Condição & RMSE & Dispersão & Razão & Acima (\%) & Dentro (\%)\\
+\midrule
+Global & 0,056082 & 0,027253 & 0,486 & 7,85 & 82,38\\
+Sem eco & 0,029566 & 0,026485 & 0,896 & 6,70 & 83,41\\
+Com eco & 0,423994 & 0,062883 & 0,148 & 97,39 & 2,61\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Nas posições sem eco, os membros frequentemente abrangem o valor zero; 83,41\% das observações estão entre o mínimo e o máximo das realizações. Já nas posições com eco, 4.636 das 4.760 observações (97,39\%) estão estritamente acima de todos os membros, e apenas 124 (2,61\%) encontram-se no intervalo. A dispersão é maior na presença de eco, mas permanece pequena diante da magnitude do erro: razão de 0,148. A correção de tamanho finito para quatro membros, multiplicando a razão por $\sqrt{5/3}$, produz razões aproximadas de 0,627, 1,156 e 0,191 no conjunto global, sem eco e com eco. Essa referência teórica pressupõe permutabilidade e não deve ser tomada como critério universal nos estratos definidos pelo próprio alvo.
+
+O diagnóstico explica a diferença entre a ocupação central do histograma global e o grande erro quadrático nos ecos. A predominância do código zero influencia fortemente os ranks agregados, ao passo que os grandes desvios nos ecos dominam o RMSE. Não se caracteriza, portanto, o ensemble apenas como subdispersivo ou sobredispersivo globalmente. A evidência mais direta é a deficiência de amplitude nas ocorrências observadas, acompanhada de variabilidade adicional em condições sem eco. A pequena quantidade de membros, a discretização do alvo, o tratamento dos empates e a dependência entre posições limitam a interpretação inferencial.
+
+\section{Heterogeneidade do desempenho entre horários}
+\label{sec:res-horarios}
+
+A média do CorrDiff apresenta MSE inferior ao da regressão em apenas três dos 64 horários (4,69\%), com aumento mediano relativo de 110,04\% nos erros horários. Esse valor mediano não equivale ao aumento agregado de 12,93\%, pois atribui o mesmo peso a horários com MSE muito reduzido. A Tabela~\ref{tab:res-grupos} mostra as métricas agregadas ponderadas pelo suporte válido, segundo quatro faixas exploratórias de cobertura de eco. Nos 39 horários com algum eco, o CorrDiff apresenta aumento agregado de 11,77\% no MSE; nos 25 horários sem eco, o MSE é cerca de sete vezes o da regressão. A redução do MSE condicionado às posições com eco não equivale a melhora no campo completo dos horários com eco.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Desempenho dos campos completos por cobertura observada de eco, com agregação ponderada por pixel-hora.}
+\label{tab:res-grupos}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Fração de eco & Horários & Pixels com eco & MSE Reg. & MSE CD & $\Delta$ (\%)\\
+\midrule
+Sem eco & 25 & 0 & 0,000014 & 0,000098 & $+603,83$\\
+$0<f_e<1\%$ & 27 & 287 & 0,000372 & 0,000540 & $+45,17$\\
+$1\%\leq f_e<5\%$ & 6 & 805 & 0,004163 & 0,004309 & $+3,50$\\
+$f_e\geq5\%$ & 6 & 3.668 & 0,024511 & 0,027174 & $+10,86$\\
+Total & 64 & 4.760 & 0,002785 & 0,003145 & $+12,93$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Seis horários com cobertura de eco igual ou superior a 5\% concentram 77,06\% das ocorrências, 80,15\% da soma dos erros quadráticos da regressão e 78,69\% da soma correspondente à média do CorrDiff. A correlação de Pearson entre a cobertura e a redução absoluta do MSE é 0,0389 para a campanha completa, não indicando associação linear expressiva. Correlações positivas em subconjuntos de seis horários não constituem evidência robusta de relação com a cobertura.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{imagens/cap7/D09_delta.pdf}
+\caption[Variação do erro entre horários]{Diferença entre MSE da média do CorrDiff e MSE da regressão para os horários da campanha. Valores positivos representam deterioração pela inclusão da difusão. Fonte: diagnóstico D09.}
+\label{fig:res-delta}
+\end{figure}
+
+Os horários de 3 de janeiro de 2021 às 00:00 UTC e 30 de dezembro de 2021 às 17:00 UTC respondem conjuntamente por 68,63\% da soma dos aumentos de erro quadrático dos horários desfavoráveis. O horário de 28 de outubro de 2022 às 19:00 UTC concentra 97,94\% da soma das reduções nos horários favoráveis. O diagnóstico de sensibilidade D09 mostra que a exclusão dos dois maiores aumentos reduziria a diferença agregada de MSE para 2,24\%, ainda favorável à regressão. Excluindo somente o caso de maior ganho, a deterioração seria 23,78\%. Essas exclusões são contrafactuais descritivos, não alteram o conjunto oficial e não representam estimativa de habilidade fora da amostra.
+
+Por ano, o MSE ponderado da regressão e da média do CorrDiff é, respectivamente, 0,001355 e 0,002044 nos 33 horários de 2021, e 0,004313 e 0,004322 nos 31 horários de 2022. O aumento relativo passa de 50,84\% para 0,20\%. A composição dos eventos difere: 1.331 ocorrências de pixel-hora com eco em 2021 e 3.429 em 2022. Como ambos os anos fazem parte da validação, essa comparação descreve heterogeneidade amostral, não generalização temporal nem confirmação de H3. A avaliação por regimes com composição padronizada permanece necessária. No CRPS, o CorrDiff supera a regressão em 13 dos 64 horários; a média do ensemble supera a regressão em MAE em quatro horários. A regressão e a média superam a referência nula em MSE em dez e três horários, respectivamente.
+
+\section{Análise de casos selecionados}
+\label{sec:res-casos}
+
+Os casos da Tabela~\ref{tab:res-casos} foram selecionados a posteriori para ilustrar comportamentos contrastantes, incluindo ganhos, perdas e ausência de eco. Não constituem evidência independente de habilidade. As Figuras~\ref{fig:res-caso-a} a~\ref{fig:res-caso-f} apresentam os campos e diagnósticos de alguns desses horários. Nos mapas de campos, a escala nominal comum é $[0,1]$, as posições brancas correspondem à máscara de invalidade e os valores negativos não são visualmente diferenciados de zero nessa escala. As métricas principais utilizam os valores brutos. As escalas de dispersão podem variar entre horários.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Casos ilustrativos selecionados na campanha C00. O ganho é a redução relativa do MSE da média em relação à regressão.}
+\label{tab:res-casos}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llrrrr}
+\toprule
+Caso & Data/hora UTC & Eco (\%) & MSE Reg. & MSE CD & Ganho (\%)\\
+\midrule
+A & 28/10/2022 19h & 22,85 & 0,063202 & 0,057117 & $+9,63$\\
+B & 03/01/2021 00h & 5,44 & 0,011011 & 0,023841 & $-116,52$\\
+C & 30/12/2021 17h & 9,31 & 0,019564 & 0,026816 & $-37,06$\\
+D & 20/12/2022 10h & 13,23 & 0,022100 & 0,022128 & $-0,13$\\
+E & 07/11/2022 08h & 3,85 & 0,008055 & 0,007938 & $+1,46$\\
+F & 28/01/2021 03h & 0 & 0,000027 & 0,000071 & $-167,95$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+No caso A, o radar exibe regiões extensas de eco no setor oeste do domínio, enquanto a regressão permanece próxima de zero. O CorrDiff acrescenta variação espacial, inclusive no setor norte, mas os membros não reproduzem as amplitudes das estruturas observadas e apresentam variabilidade em regiões distintas das ocorrências. A média reduz o MSE em 9,63\%, mas aumenta o MAE de 0,131943 para 0,151613. O horário também possui 514 posições inválidas, concentradas em regiões de interesse. Dessa forma, o ganho quadrático não equivale à recuperação do campo observado.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{imagens/cap7/D08_A_campos.pdf}
+\caption[Caso A: maior ganho quadrático]{Caso A, 28/10/2022 às 19:00 UTC. Radar, regressão, média do CorrDiff, dispersão RMS local e quatro realizações. Posições brancas representam observações inválidas. Fonte: diagnóstico D08.}
+\label{fig:res-caso-a}
+\end{figure}
+
+No caso B, de maior aumento absoluto do MSE, os mapas de diagnóstico mostram que parte dos desvios adicionais se distribui sobre áreas sem eco. As probabilidades de excedência são esparsas e não acompanham satisfatoriamente a distribuição de ecos observados. No caso C, com ecos predominantes no setor norte, os membros apresentam campos de amplitude reduzida e regiões de variabilidade mais amplas que os núcleos do radar. Esses dois casos ilustram que o aumento de variabilidade não assegura melhora da correspondência espacial.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{imagens/cap7/D08_B_diagnosticos.pdf}
+\caption[Caso B: maior deterioração quadrática]{Caso B, 03/01/2021 às 00:00 UTC. Erros absolutos, diferença dos campos, diferença de erro absoluto, probabilidade de excedência de 20~dBZ e evento observado. Fonte: diagnóstico D08.}
+\label{fig:res-caso-b}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{imagens/cap7/D08_C_campos.pdf}
+\caption[Caso C: segundo maior aumento do erro]{Caso C, 30/12/2021 às 17:00 UTC. Comparação das realizações com o radar e a regressão. Fonte: diagnóstico D08.}
+\label{fig:res-caso-c}
+\end{figure}
+
+O caso D apresenta MSE semelhante nos dois modelos, apesar de cobertura de eco de 13,23\%. Os membros acrescentam variabilidade sobretudo junto ao setor norte, sem reconstrução equivalente aos núcleos observados. O caso E possui redução de MSE de 1,46\% frente à regressão, mas não supera o preditor nulo. Os campos permanecem com amplitude muito baixa em comparação com o radar. O caso F não apresenta eco exibido; a regressão é visualmente próxima de zero, enquanto as realizações do CorrDiff introduzem pequenas flutuações e maior dispersão em algumas regiões, especialmente junto aos limites da grade. Essa variabilidade explica o aumento do erro em relação ao campo nulo, sem implicar necessariamente excedência dos limiares da paleta.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{imagens/cap7/D08_F_campos.pdf}
+\caption[Caso F: horário sem eco]{Caso F, 28/01/2021 às 03:00 UTC. Campos gerados e dispersão local em horário sem eco exibido no radar. Fonte: diagnóstico D08.}
+\label{fig:res-caso-f}
+\end{figure}
+
+Em alguns mapas dos membros são visíveis transições aproximadamente alinhadas aos eixos da grade. Elas são compatíveis com a possibilidade de efeitos da composição de recortes, mas a campanha preservou somente os mosaicos, não as predições anteriores à recomposição. Assim, não é possível atribuir essas transições à sobreposição ou quantificar quanto da atenuação resulta da média dos patches. A comparação de predições antes e depois da composição, incluindo estratégias de latentes espacialmente coerentes, requer nova inferência controlada.
+
+\section{Discussão integrada e relação com as hipóteses}
+\label{sec:res-discussao}
+
+Os resultados caracterizam um problema no qual a informação de ambiente disponível no ERA5 não se traduz diretamente na localização e na amplitude das estruturas observadas. Os diagnósticos do Capítulo~\ref{cap:diagnostico} identificaram associações entre a fração de eco e os canais de umidade, mais pronunciadas no domínio agregado do que nas correlações locais. A regressão C00 apresenta boa capacidade de ordenação dos escores contínuos para ocorrências de baixa a média intensidade, apesar da concentração das amplitudes em torno de zero. A combinação desses resultados é compatível com a distinção entre informação sobre ambientes favoráveis e reconstrução de campos locais, sem estabelecer causalidade nem separar ainda a contribuição do calendário e das famílias meteorológicas.
+
+A difusão residual acrescenta variabilidade, aproxima parcialmente a potência espectral da observada e reduz os erros condicionados à presença de eco. Contudo, a frequência e a intensidade dos ecos permanecem muito subestimadas, a correspondência espacial é limitada e as métricas globais de erro se deterioram. Nos pixels com eco, a observação supera todos os membros em 97,39\% dos casos. A melhora de um aspecto da distribuição não implica recuperação simultânea de todos os demais. Os resultados não demonstram superioridade geral do CorrDiff sobre a regressão, nem permitem descartar a arquitetura a partir de uma única configuração de treinamento e geração.
+
+O desbalanceamento, a capacidade do condicionamento, o orçamento de treinamento e o procedimento de geração podem contribuir para o comportamento observado. As perdas utilizadas não ponderam explicitamente as classes raras, e a regressão minimizadora do MSE tende a estimar médias condicionais. A independência dos latentes por patch e a média das sobreposições podem atenuar a variabilidade. A escolha do amostrador e de seus parâmetros também pode influenciar a distribuição. Nenhum desses fatores foi isolado nesta campanha. A investigação deverá comparar configurações controladas mantendo a referência auditada, em vez de atribuir a deficiência a um mecanismo único.
+
+A Tabela~\ref{tab:res-hipoteses} sintetiza o alcance das evidências em relação ao protocolo do Capítulo~\ref{cap:metodologia}. A ausência de execução da comparação requerida é distinguida da evidência contrária a uma hipótese no piloto.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Situação das hipóteses de pesquisa ao término da campanha exploratória C00.}
+\label{tab:res-hipoteses}
+\begin{tabular}{p{0.10\linewidth}p{0.40\linewidth}p{0.40\linewidth}}
+\toprule
+Hipótese & Evidência disponível & Alcance e comparação pendente\\
+\midrule
+H1 & Associações ERA5--radar e discriminação contínua da regressão. & Indício de informação aproveitável; falta a comparação calendário versus calendário e ERA5.\\
+H2 & FSS baixo, com pequeno aumento em algumas escalas; recuperação parcial da potência. & Comparação C00 versus ridge por discrepância de frações locais ainda não realizada.\\
+H3 & Erros heterogêneos por horário e ano; regimes descritos no dataset. & Não avaliada segundo o critério de padronização da composição dos regimes.\\
+H4 & Integração funcional de C00 e C07; treinamento completo somente de C00. & Comparação com famílias isoladas e remoções ainda pendente.\\
+H5 & Brier em 30 dBZ piora 1,123\%; CRPS global piora 18,29\%; ganhos condicionados ao eco. & Evidência exploratória contrária ao ganho global previsto; confirmação nos testes com protocolo congelado pendente.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As ablações de suficiência (C01--C03), de necessidade condicional (C04--C06) e de representações derivadas (C07--C10) não possuem resultados completos até a qualificação. Tampouco foram realizadas avaliações preditivas nos testes de 2023 e 2024 ou a comparação padronizada por regimes meteorológicos. As análises por intensidade e cobertura apresentadas neste capítulo são diagnósticos na validação; não substituem essas etapas. O objetivo dos resultados preliminares é estabelecer uma referência reproduzível, delimitar as deficiências e orientar as decisões experimentais restantes. As atividades e prioridades decorrentes são apresentadas no Capítulo~\ref{cap:conclusoes_parciais}.

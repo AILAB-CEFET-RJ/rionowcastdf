@@ -1,176 +1,109 @@
 \chapter{Conclusões Parciais}
 \label{cap:conclusoes_parciais}
 
-% Apresentar brevemente o propósito do capítulo: sintetizar os avanços alcançados até a qualificação e estabelecer as atividades necessárias à conclusão da dissertação.
-% Distinguir resultados científicos já obtidos, entregas técnicas concluídas e experimentos ainda pendentes.
-
-Este capítulo sintetiza os avanços alcançados até a etapa de qualificação e apresenta o planejamento das atividades necessárias à conclusão da dissertação. A Seção~\ref{sec:sintese_qualificacao} resume o trabalho realizado e os resultados disponíveis, a Seção~\ref{sec:atividades_pendentes} descreve as atividades restantes, e a Seção~\ref{sec:cronograma_dissertacao} apresenta o cronograma previsto para sua execução.
+Este capítulo sintetiza os avanços alcançados até a etapa de qualificação e apresenta o planejamento das atividades necessárias à conclusão da dissertação. A Seção~\ref{sec:sintese_qualificacao} resume o trabalho realizado e as evidências disponíveis em relação às questões de pesquisa, a Seção~\ref{sec:atividades_pendentes} descreve as atividades restantes, e a Seção~\ref{sec:cronograma_dissertacao} apresenta o cronograma preliminar para sua execução.
 
 \section{Síntese do Trabalho Realizado}
 \label{sec:sintese_qualificacao}
 
-% Retomar brevemente o objetivo geral: investigar a geração contemporânea de campos de refletividade do Radar Sumaré condicionada por variáveis meteorológicas do ERA5, utilizando uma adaptação do CorrDiff.
-% Sintetizar as principais atividades efetivamente realizadas, organizadas em quatro frentes:
-%
-% 1. Fundamentação teórica e trabalhos relacionados:
-% - Estudo de downscaling, aprendizado de campos geofísicos, geração probabilística e modelos de difusão.
-% - Revisão dos trabalhos relacionados e delimitação da lacuna científica.
-% - Formulação das questões de pesquisa QP1–QP5 e hipóteses H1–H5.
-%
-% 2. Construção do dataset ERA5–Radar Sumaré:
-% - Integração das fontes no período de 2011 a 2024.
-% - Decodificação das imagens PNG, definição das classes de refletividade e máscara de validade.
-% - Harmonização espacial e temporal, normalização e extração dos patches.
-% - Organização das partições de treinamento, validação e teste.
-% - Informar as dimensões do conjunto materializado: 99.098 horários pareados e 4.756.704 patches.
-% - Sintetizar as verificações de integridade e rastreabilidade, sem reproduzir os detalhes técnicos do Capítulo IV.
-%
-% 3. Caracterização estatística e meteorológica:
-% - Distribuição das classes e desbalanceamento do alvo.
-% - Associações observadas entre os preditores ERA5 e a ocorrência e intensidade dos ecos.
-% - Características temporais e espaciais, regimes meteorológicos e diferenças entre partições.
-% - Destacar apenas os achados relevantes para as questões de pesquisa e para o planejamento experimental.
-% - Mencionar limitações ainda não resolvidas, especialmente a cobertura observacional do radar e a origem dos valores anômalos de umidade relativa.
-%
-% 4. Integração do CorrDiff e experimentos:
-% - Descrever a adaptação do carregamento dos dados, das máscaras e das funções de perda.
-% - Informar os testes funcionais de regressão, difusão residual e geração condicionada.
-% - Na versão examinada, estão documentados quatro ensaios curtos para C00 e C07, além de dois ensaios de geração relatados como aprovados.
-% - Esses ensaios demonstram funcionamento dos componentes, mas não desempenho meteorológico ou convergência dos modelos.
-% - Atualizar esta parte com os treinamentos prolongados e resultados efetivamente obtidos até a entrega da qualificação.
-% - Se houver resultados do C00, sintetizar os principais achados e remeter ao capítulo de resultados preliminares.
-%
-% Encerrar a seção distinguindo explicitamente o que já foi demonstrado do que ainda depende dos experimentos.
-% Não apresentar a integração funcional do CorrDiff como comprovação de sua superioridade.
-% Não repetir figuras, tabelas ou análises extensas dos capítulos anteriores.
+O trabalho investiga a geração contemporânea de campos do produto de refletividade do Radar Sumaré, no Rio de Janeiro, condicionada por variáveis meteorológicas da reanálise ERA5, mediante adaptação do CorrDiff. A proposta examina a possibilidade de utilizar informação atmosférica disponível em escala mais ampla para representar a ocorrência, a intensidade e a organização espacial dos ecos em uma grade de maior resolução, distinguindo a estimativa determinística da geração de distribuições condicionais. O problema foi delimitado como downscaling estatístico entre modalidades de dados, sem pressupor previsão para horizonte temporal positivo ou estimativa quantitativa de precipitação.
 
-Até a etapa de qualificação, o trabalho avançou na fundamentação teórica, na revisão da literatura, na construção e caracterização do conjunto ERA5–Radar Sumaré e na definição do protocolo experimental. A integração funcional dos dados com os componentes de regressão e difusão residual do CorrDiff também foi verificada por ensaios de execução reduzida.
+A primeira frente da investigação compreendeu a fundamentação teórica e a revisão da literatura sobre observações radar, reanálises, downscaling, aprendizado supervisionado e modelos de difusão. A revisão permitiu delimitar o papel dos preditores meteorológicos e a contribuição que a difusão residual pode oferecer em relação à regressão, estabelecendo as questões de pesquisa QP1--QP5 e as respectivas hipóteses H1--H5. Os critérios experimentais foram formulados de modo a distinguir associações descritivas, capacidade discriminativa, reconstrução espacial, desempenho probabilístico e estabilidade temporal.
 
-% Complementar este parágrafo com uma síntese dos principais resultados da caracterização do dataset, indicando sua relevância para QP1, QP2 e QP3.
-% Acrescentar um parágrafo sobre os resultados de treinamento eventualmente concluídos antes da qualificação.
-% Finalizar com uma avaliação objetiva do estágio atual da pesquisa e de sua viabilidade de conclusão.
+A segunda frente consistiu na construção do conjunto ERA5--Radar Sumaré, abrangendo os registros disponíveis de 2011 a 2024. Foram desenvolvidos procedimentos de inventário das imagens PNG, decodificação das classes de refletividade exibida, definição da máscara de validade, harmonização espacial e temporal, padronização dos preditores e extração de recortes. O conjunto materializado reúne 99.098 horários e 4.756.704 patches, organizados em partições temporais com funções distintas de treinamento, validação e teste. Os contratos de dados, os registros de integridade e as verificações do leitor constituem uma contribuição técnica e metodológica da pesquisa: possibilitam reproduzir as comparações a partir de uma referência comum, sem confundir posições sem eco exibido com observações desconhecidas.
+
+A terceira frente compreendeu a caracterização estatística e meteorológica da referência. Verificou-se a predominância de ausência de eco exibido, a raridade das intensidades superiores, a dependência temporal dos campos e a heterogeneidade da cobertura observacional. As associações com os preditores, particularmente com as variáveis de umidade, foram mais expressivas para atributos agregados por horário do que nas análises locais. Os regimes estatísticos e as diferenças de composição entre períodos reforçaram a necessidade de avaliações estratificadas e de comparações que considerem o suporte de observação. Esses resultados delimitam informação potencialmente explorável pelos modelos e motivam as hipóteses sobre ocorrência, organização espacial e variação temporal. Permanecem limitações relativas à cobertura geométrica do radar, à quantização da paleta, às lacunas e à origem não demonstrada dos valores extremos de umidade relativa, que foram preservados na referência.
+
+A quarta frente compreendeu a integração dos dados aos componentes de regressão e difusão residual do PhysicsNeMo, incluindo as perdas mascaradas, a padronização dos canais e a reconstrução dos campos. Os ensaios funcionais de C00 e C07 foram aprovados; posteriormente, o C00 concluiu uma época integral de treinamento para cada estágio, com validação dos 692.400 patches disponíveis. A auditoria final confirmou a consistência dos manifestos, a rastreabilidade dos checkpoints e a vinculação da difusão à regressão utilizada na definição dos resíduos. A retomada após interrupção térmica foi executada, e a geração de quatro realizações por horário foi concluída para 64 horários da validação. Esses resultados demonstram a viabilidade computacional da integração, mas não equivalem à demonstração de convergência, superioridade meteorológica ou reprodutibilidade numérica bit a bit.
+
+As avaliações do Capítulo~\ref{chap_resultados} revelaram limitações e contribuições distintas dos dois estágios. A regressão apresenta amplitudes fortemente concentradas em torno de zero, sem detecção nos limiares da paleta, mas seus escores contínuos apresentam capacidade discriminativa, com AUC ROC de aproximadamente 0,85 em 20~dBZ. A difusão residual amplia a distribuição das predições e recupera parte da potência espacial atenuada pela regressão. A média do ensemble reduz em 14,90\% o MSE condicionado aos pixels com eco e em aproximadamente 66,11\% a magnitude do viés agregado, mas aumenta em 12,93\% o MSE global. O erro adicional nas posições sem eco supera a redução obtida nas ocorrências observadas. A média supera a regressão em apenas três dos 64 horários avaliados, e as métricas agregadas são sensíveis à concentração dos eventos em poucos horários.
+
+A avaliação probabilística também identifica ganhos restritos. O CRPS é reduzido em 14,54\% nas posições com eco, mas aumenta globalmente. A observação excede o máximo dos quatro membros em 97,39\% das posições com eco, evidenciando deficiência de amplitude nessas condições. A recuperação parcial da potência espectral não se traduz em correspondência espacial satisfatória, conforme os baixos valores de FSS. A remoção dos valores negativos por truncamento melhora os erros, mas não elimina a inferioridade global da média do CorrDiff em relação à regressão tratada da mesma forma. Assim, a natureza generativa da arquitetura está operacionalmente demonstrada, sem que a qualidade da distribuição condicional gerada possa ser considerada satisfatória na configuração inicial.
+
+\subsection{Alcance das evidências em relação às questões de pesquisa}
+\label{sec:conclusao-questoes}
+
+Em relação à QP1, as associações estatísticas entre ERA5 e radar e a capacidade discriminativa da regressão constituem indícios de informação aproveitável. A hipótese H1, entretanto, requer a comparação pareada entre modelos com calendário e modelos que acrescentam os preditores ERA5; a evidência disponível ainda não separa a informação meteorológica adicional da composição temporal.
+
+Quanto à QP2, a atenuação espectral da regressão e a recuperação parcial de potência pela difusão evidenciam diferenças na representação de escalas espaciais. Os baixos valores de FSS e a subestimação das intensidades delimitam o alcance dessa recuperação. A hipótese H2 ainda depende da comparação com a regressão ridge nas mesmas janelas, limiares e posições válidas, utilizando a discrepância de frações locais prevista no protocolo.
+
+Para a QP3, a caracterização do conjunto e a heterogeneidade dos erros entre os horários e anos da validação demonstram a importância da composição da amostra. As diferenças observadas entre 2021 e 2022 não estabelecem generalização temporal. A hipótese H3 exige a avaliação por regimes e a padronização da composição dos períodos, mantendo fixas as definições estabelecidas no treinamento.
+
+A QP4 permanece dependente das ablações das famílias meteorológicas e das representações derivadas. Os ensaios funcionais realizados com C07 confirmam a compatibilidade da representação, mas não fornecem evidência de ganho preditivo. A hipótese H4 deverá ser examinada por comparações sob condições de treinamento e avaliação equivalentes.
+
+Para a QP5, a campanha C00 oferece a primeira evidência comparativa entre regressão e difusão residual. Os ganhos de erro condicionado e potência espacial coexistem com piora das métricas globais, baixa detecção e calibração insuficiente. Em particular, o Brier Score em 30~dBZ, critério principal de H5, piora aproximadamente 1,12\% frente à regressão degenerada. Essa evidência exploratória é contrária ao ganho probabilístico esperado na configuração atual, mas não constitui rejeição confirmatória de H5, pois o protocolo final, as repetições entre sementes e os testes reservados ainda não foram executados.
+
+O estágio atual da pesquisa permite, portanto, distinguir três resultados: a construção de uma referência rastreável e sua caracterização; a demonstração da viabilidade técnica da adaptação do CorrDiff; e a identificação quantitativa das limitações da primeira configuração de treinamento e geração. A continuidade da investigação não depende de reconstruir a infraestrutura ou repetir a construção do dataset, mas de aprofundar e executar as comparações previstas, preservando a identidade da referência e evitando decisões baseadas nos testes. O conjunto de resultados negativos, positivos e inconclusivos constitui a base para orientar essas comparações.
 
 \section{Atividades Pendentes}
 \label{sec:atividades_pendentes}
 
-% Identificar as atividades necessárias para concluir a dissertação, distinguindo as indispensáveis das complementares.
-% Para cada atividade, explicar brevemente o que será realizado e qual resultado se espera obter.
-% Não incluir como pendentes atividades já concluídas.
-% Atualizar a relação abaixo de acordo com os resultados disponíveis na data da qualificação.
+As atividades restantes estão organizadas segundo as dependências entre diagnóstico, treinamento, seleção de configurações, avaliação confirmatória e redação. A configuração C00 já executada será preservada como referência experimental, sem substituição retrospectiva de seus pesos, critérios ou resultados.
 
-As atividades restantes estão organizadas conforme as dependências entre treinamento, seleção dos modelos, avaliação experimental e consolidação dos resultados.
+\paragraph{1. Aprofundamento e consolidação do experimento de referência C00.}
 
-\paragraph{1. Conclusão e avaliação do experimento de referência C00.}
-
-% Concluir os treinamentos de regressão e difusão residual com os 12 canais originais do ERA5, conforme o protocolo definido no Capítulo V.
-% Verificar estabilidade do treinamento, salvamento e retomada dos checkpoints.
-% Avaliar os modelos na validação e compará-los com as referências climatológicas e determinísticas.
-% Produzir os primeiros resultados sobre ocorrência, intensidade e organização espacial dos ecos.
-% Se algum desses procedimentos já estiver concluído na qualificação, transferir sua descrição para a seção anterior.
+Investigar a limitação das amplitudes e a influência do desbalanceamento e da reconstrução espacial. Devem ser priorizadas comparações de baixo custo com os checkpoints existentes: ampliação da amostra de validação, sensibilidade aos parâmetros do amostrador, avaliação das predições antes e depois da composição dos patches e comparação pareada com as referências climatológicas e ridge. A diferença entre capacidade discriminativa e amplitude das saídas orienta o estudo de eventual calibração ou de representações específicas de ocorrência. Se necessário, configurações adicionais de treinamento investigarão épocas, funções de perda ou ponderações por ocorrência, com identidade experimental distinta. A escolha será documentada na validação e não utilizará os resultados dos testes.
 
 \paragraph{2. Experimentos de ablação das famílias meteorológicas.}
 
-% Executar as regressões C01–C03, utilizando separadamente as famílias de umidade, temperatura e vento.
-% Comparar esses modelos com C00 para investigar a hipótese H4.
-% Realizar posteriormente os experimentos C04–C06, que removem uma família de cada vez.
-% Manter partições, critérios de seleção, orçamento de treinamento e métricas comparáveis.
-% Considerar a necessidade de repetições com diferentes sementes para sustentar as conclusões.
+Executar os casos C01--C03, utilizando separadamente as famílias de umidade, temperatura e vento, e compará-los ao C00 conforme o critério estabelecido para H4. Os casos C04--C06 complementarão a investigação pela remoção de uma família de cada vez. Serão preservadas partições, máscaras, critérios de seleção e condições comparáveis de otimização. A variabilidade entre sementes deverá ser examinada conforme o protocolo, para distinguir diferenças de condicionamento de oscilações associadas ao ajuste.
 
 \paragraph{3. Avaliação das representações derivadas.}
 
-% Executar os experimentos C07–C10, que investigam a inclusão de variáveis derivadas dos canais originais.
-% Verificar a normalização dessas representações sobre todo o conjunto de treinamento.
-% Avaliar se as representações derivadas produzem ganhos de desempenho em comparação com C00.
-% Registrar que essas representações não acrescentam informação observacional independente.
-% Definir a prioridade dessas configurações conforme os resultados anteriores e o orçamento computacional disponível.
+Consolidar as estatísticas de normalização dos oito derivados no conjunto completo de treinamento e executar os condicionamentos C07--C10. A comparação com C00 permitirá investigar se a explicitação de contrastes térmicos, de umidade e de vento facilita a aprendizagem. Como essas representações são funções determinísticas dos canais originais, eventuais ganhos não serão interpretados como introdução de informação observacional independente. A investigação da origem das anomalias de umidade relativa deverá anteceder qualquer alteração da referência; tratamentos alternativos, caso adotados, serão versionados separadamente.
 
-\paragraph{4. Avaliação da contribuição da difusão residual.}
+\paragraph{4. Comparações confirmatórias de ocorrência, estrutura espacial e contribuição generativa.}
 
-% Comparar o estágio determinístico de regressão com o CorrDiff completo.
-% Priorizar C00 e, conforme o planejamento do Capítulo V, as configurações selecionadas para confirmação generativa.
-% Avaliar a qualidade probabilística por escores próprios, incluindo probabilidades de excedência dos limiares de refletividade.
-% Examinar a calibração, a representação das classes de maior intensidade e a organização espacial.
-% Investigar se os ganhos probabilísticos são acompanhados de melhorias espaciais ou de possíveis perdas em métricas determinísticas.
-% Relacionar os resultados à hipótese H5.
+Executar a comparação calendário versus calendário e ERA5 de H1 e a comparação C00 versus ridge de H2 no mesmo suporte. Para H5, ampliar a avaliação generativa e verificar a consistência espacial da reconstrução, estabelecendo o número de membros, o amostrador e os demais parâmetros antes de consultar os testes. A configuração inicial de 32 membros por horário e o Brier Score em 30~dBZ permanecem como desenho confirmatório; eventual alteração deve ser justificada e registrada exclusivamente a partir de treinamento e validação. As confirmações generativas dos condicionamentos definidos no Capítulo~\ref{cap:metodologia} deverão utilizar critérios equivalentes. Métricas probabilísticas próprias, calibração, intensidade e organização espacial serão examinadas conjuntamente, sem utilizar diversidade visual como substituto de habilidade.
 
 \paragraph{5. Avaliação temporal e análise por regimes.}
 
-% Após a seleção dos modelos e dos hiperparâmetros, executar a avaliação final nos conjuntos de teste reservados.
-% Utilizar 2023 como teste principal e 2024 como teste de estresse, respeitando a composição temporal efetiva das partições.
-% Analisar os resultados por estação, regime meteorológico e intensidade.
-% Investigar a relação entre mudanças na composição dos regimes e diferenças de desempenho, conforme H3.
-% Considerar as limitações de suporte amostral e a dependência espacial e temporal na estimação das incertezas.
-% Evitar novas decisões de ajuste com base nos resultados dos testes.
+Após a fixação dos modelos e do protocolo, executar a avaliação nos conjuntos reservados de 2023 e 2024, respeitando os períodos efetivamente disponíveis. Para H3, comparar os erros por período antes e após padronizar a composição dos regimes, com centroides e pesos definidos no treino. Os resultados deverão ser estratificados por disponibilidade, intensidade, estação e regime, considerando a suficiência do suporte. As incertezas deverão preservar a dependência temporal dos campos, evitando tratar pixels e patches sobrepostos como réplicas independentes. A avaliação de estresse não será utilizada para selecionar modelos ou redefinir parâmetros.
 
-\paragraph{6. Consolidação dos resultados e redação final.}
+\paragraph{6. Consolidação da dissertação e preparação da defesa.}
 
-% Organizar os resultados experimentais em função das questões QP1–QP5 e hipóteses H1–H5.
-% Discutir evidências favoráveis, contrárias ou inconclusivas para cada hipótese.
-% Documentar as limitações relacionadas aos dados, ao modelo e ao protocolo experimental.
-% Atualizar o resumo, as contribuições e a conclusão da dissertação de acordo com os resultados efetivamente demonstrados.
-% Revisar e reduzir eventuais redundâncias, preservando a interpretação científica dos resultados.
-% Preparar a versão final para avaliação pela banca.
+Consolidar as evidências favoráveis, contrárias e inconclusivas de H1--H5, atualizar o texto de resultados, o resumo, as contribuições e as conclusões definitivas, e revisar a coerência entre o protocolo e as análises executadas. As limitações relacionadas às fontes, à representação do alvo, à composição espacial e à estabilidade dos modelos deverão permanecer explícitas. A revisão final contemplará também a consistência das referências, figuras, tabelas e dos artefatos disponibilizados no repositório.
 
-% Acrescentar ao final desta seção um parágrafo explicando a priorização das atividades.
-% As comparações envolvendo C00 e a difusão residual são centrais para avaliar a proposta.
-% Os demais experimentos devem ser organizados conforme sua contribuição para as hipóteses, a disponibilidade computacional e os prazos.
-% Não apresentar experimentos como opcionais quando forem necessários para responder às questões de pesquisa mantidas no escopo final.
+O aprofundamento de C00 e as comparações indispensáveis a H1--H5 constituem as prioridades da etapa restante. A matriz de ablações e as repetições previstas demandam orçamento computacional que deverá ser estimado a partir dos registros completos de execução, considerando a disponibilidade e as condições térmicas das GPUs. Caso o prazo ou os recursos não permitam concluir integralmente a matriz, eventual revisão do escopo e do desenho confirmatório deverá ser acordada com a orientação antes da abertura dos testes. Não serão tratados como concluídos experimentos necessários a hipóteses mantidas sem as respectivas evidências.
 
 \section{Cronograma de Execução}
 \label{sec:cronograma_dissertacao}
 
-% Apresentar o cronograma das atividades pendentes.
-% O exemplo abaixo utiliza 16 semanas após a qualificação, como estrutura ilustrativa.
-% Substituir essa duração pelo prazo efetivamente disponível até a entrega final da dissertação.
-% Ajustar as barras conforme o tempo estimado de treinamento e a disponibilidade de GPUs.
-% Verificar se todas as atividades da seção anterior estão contempladas.
-% Os experimentos complementares só devem ser mantidos no escopo se houver condições de concluí-los adequadamente.
+A Figura~\ref{fig:cronograma_dissertacao} apresenta uma proposta de organização em nove semanas após o início da etapa posterior à qualificação, com término em meados de fevereiro de 2027 como cenário preliminar de planejamento, sujeito à confirmação da data de defesa e do prazo institucional de entrega da versão final. O planejamento prioriza o reaproveitamento da infraestrutura, dos checkpoints e dos artefatos existentes. As atividades de diagnóstico e redação poderão ocorrer em paralelo aos treinamentos independentes, desde que preservados os contratos experimentais.
 
 \begin{figure}[htbp]
 \centering
-\resizebox{\textwidth}{!}{
+\resizebox{\textwidth}{!}{%
 \begin{ganttchart}[
     hgrid,
     vgrid,
-    x unit=0.8cm,
-    y unit chart=0.7cm,
+    x unit=0.95cm,
+    y unit chart=0.65cm,
     bar height=0.6,
     bar label font=\small,
     title label font=\small\bfseries,
     milestone label font=\small,
     milestone/.append style={fill=black}
-]{1}{16}
-
-\gantttitle{Planejamento até a conclusão da dissertação}{16} \\
-\gantttitle{Mês 1}{4}
-\gantttitle{Mês 2}{4}
-\gantttitle{Mês 3}{4}
-\gantttitle{Mês 4}{4} \\
-\gantttitlelist{1,...,16}{1} \\
-
-\ganttbar{Treinamento e avaliação C00}{1}{3} \\
-\ganttbar{Ablações C01--C06}{2}{7} \\
-\ganttbar{Representações derivadas C07--C10}{5}{9} \\
-\ganttbar{Confirmação generativa}{4}{10} \\
-\ganttmilestone{Modelos e protocolo fixados}{10} \\
-\ganttbar{Avaliação final nos testes}{11}{12} \\
-\ganttbar{Análise temporal e por regimes}{12}{14} \\
-\ganttbar{Redação e discussão dos resultados}{7}{15} \\
-\ganttbar{Revisão final da dissertação}{14}{16} \\
-\ganttmilestone{Entrega da dissertação}{16}
-
-\end{ganttchart}
-}
-\caption{Cronograma preliminar das atividades restantes até a conclusão da dissertação.}
+]{1}{9}
+\gantttitle{Planejamento preliminar após a qualificação}{9}\\
+\gantttitle{Dez./2026}{2}
+\gantttitle{Jan./2027}{5}
+\gantttitle{Fev./2027}{2}\\
+\gantttitlelist{1,...,9}{1}\\
+\ganttbar{Diagnósticos e referência C00}{1}{2}\\
+\ganttbar{Comparações H1 e H2}{1}{4}\\
+\ganttbar{Ablações C01--C06}{2}{5}\\
+\ganttbar{Representações derivadas C07--C10}{3}{6}\\
+\ganttbar{Confirmações generativas e sensibilidade}{3}{6}\\
+\ganttmilestone{Modelos e protocolo fixados}{6}\\
+\ganttbar{Testes reservados}{7}{8}\\
+\ganttbar{Análise por regimes e incertezas}{7}{8}\\
+\ganttbar{Redação e discussão dos resultados}{1}{8}\\
+\ganttbar{Revisão, entrega e preparação da defesa}{8}{9}\\
+\ganttmilestone{Versão final}{9}
+\end{ganttchart}}
+\caption{Cronograma preliminar das atividades restantes. As semanas representam janelas de trabalho propostas, condicionadas à disponibilidade computacional e ao prazo institucional acordado com a orientação.}
 \label{fig:cronograma_dissertacao}
 \end{figure}
 
-% Explicar a organização das atividades e suas dependências.
-% Destacar a prioridade do experimento C00 e da comparação entre regressão e difusão.
-% Justificar a sobreposição entre treinamentos e análise dos resultados.
-% Explicar que a avaliação final nos testes ocorrerá somente após a fixação das decisões experimentais.
-% Confirmar que a duração e os marcos são compatíveis com os recursos computacionais e com o prazo institucional.
-
-A Figura~\ref{fig:cronograma_dissertacao} apresenta o planejamento preliminar das atividades restantes, organizado em 16 semanas. O treinamento e a avaliação da configuração C00 constituem a prioridade inicial, pois estabelecem a referência para as ablações e para a avaliação da contribuição da difusão residual. Os experimentos subsequentes serão executados de acordo com suas dependências e com a disponibilidade computacional. A avaliação final nos conjuntos de teste ocorrerá após a definição dos modelos e do protocolo de comparação. A redação e a discussão dos resultados serão realizadas em paralelo às etapas experimentais, reservando-se o período final para a revisão e a entrega da dissertação.
-
-% Substituir os períodos ilustrativos pelos prazos reais acordados com a orientação.
+A primeira etapa deverá determinar se os principais problemas observados no C00 podem ser mitigados por decisões de geração ou se requerem alterações de treinamento. Paralelamente, deverão ser executadas as referências necessárias às hipóteses H1 e H2 e preparada a normalização dos derivados. Os experimentos subsequentes serão organizados conforme as dependências da matriz de condicionamentos e o orçamento de execução disponível. A abertura dos testes constitui um marco posterior à fixação das decisões experimentais. A etapa final será dedicada à consolidação dos resultados e à revisão do texto, reservando tempo para a avaliação pela orientação e para a preparação da defesa. O cronograma é uma proposta de priorização, não uma garantia de conclusão de todos os ajustes no intervalo indicado; deverá ser revisto a partir do custo acumulado das campanhas e da data efetiva de entrega.

@@ -1,18 +1,11 @@
 \chapter{Metodologia experimental e integração do CorrDiff}
 \label{cap:metodologia}
 
-Este capítulo transforma as hipóteses de pesquisa em comparações experimentais. São definidos o papel das partições, a integração dos dados ao CorrDiff, as perdas mascaradas e a matriz de
-condicionamentos. A exposição reúne os procedimentos de treinamento, reconstrução espacial, avaliação e análise da incerteza, distinguindo as verificações funcionais já concluídas dos experimentos
-ainda planejados.
+Este capítulo transforma as hipóteses de pesquisa em comparações experimentais. São definidos o papel das partições, a integração dos dados ao CorrDiff, as perdas mascaradas e a matriz de condicionamentos. A exposição reúne os procedimentos de treinamento, reconstrução espacial, avaliação e análise da incerteza, distinguindo o protocolo confirmatório das atividades já realizadas até a qualificação.
 
-A metodologia parte dos contratos de dados do Capítulo~\ref{cap:dados} e dos diagnósticos do Capítulo~\ref{cap:diagnostico}. A arquitetura CorrDiff combina regressão determinística e geração de
-resíduos por difusão \citep{mardani2025corrdiff}. Sua aplicação neste estudo exige compatibilizar o condicionamento atmosférico e as funções de perda com a representação e a validade observacional do
-alvo
-radar. O objetivo experimental é avaliar a contribuição das famílias de preditores e da difusão residual para a representação dos campos.
+A metodologia parte dos contratos de dados e dos diagnósticos do Capítulo~\ref{cap:dados}. A arquitetura CorrDiff combina regressão determinística e geração de resíduos por difusão \citep{mardani2025corrdiff}. Sua aplicação neste estudo exige compatibilizar o condicionamento atmosférico e as funções de perda com a representação e a validade observacional do alvo radar. O objetivo experimental é avaliar a contribuição das famílias de preditores e da difusão residual para a representação dos campos.
 
-O texto distingue procedimentos já verificados de experimentos planejados. As evidências disponíveis documentam testes funcionais de leitura, supervisão mascarada, treinamento curto e geração
-condicionada. Os treinamentos completos, a comparação das ablações e a avaliação final permanecem etapas posteriores. Os resultados técnicos são apresentados na Seção~\ref{subsec:validacao-funcional},
-com o alcance correspondente \citep{fase182026relatorio}.
+As verificações funcionais de leitura, supervisão mascarada, treinamento curto e geração condicionada foram complementadas pelo treinamento integral dos dois estágios do C00, seguido de uma campanha inicial de geração e avaliação na validação. Os ensaios funcionais são descritos na Seção~\ref{subsec:validacao-funcional}, e a configuração efetivamente executada na Seção~\ref{subsec:campanha-futura}. As ablações completas, as repetições entre sementes e a avaliação confirmatória permanecem atividades posteriores. Os resultados da campanha são apresentados no Capítulo~\ref{chap_resultados}.
 
 \section{Problema, estimando e hipóteses}
 \label{sec:metodo-problema}
@@ -87,8 +80,7 @@ Teste de estresse & 2024 & Avaliação da estabilidade em outro período, consid
 A exclusão de 48 horas de cada lado das fronteiras contratuais reduz a proximidade imediata entre conjuntos, sem estabelecer independência estatística entre estados meteorológicos. As estatísticas de
 normalização, os modelos de referência e quaisquer procedimentos de reamostragem serão ajustados exclusivamente no treinamento. Validação e testes preservarão a prevalência observada dos eventos.
 
-A caracterização descritiva dos testes no Capítulo~\ref{cap:diagnostico} não os torna conjuntos ainda não examinados. O bloqueio adotado neste protocolo refere-se ao uso de seus resultados preditivos:
-estes não serão utilizados para selecionar modelos, hiperparâmetros ou checkpoints. Essa distinção delimita o papel confirmatório da avaliação final.
+A caracterização descritiva dos testes no Capítulo~\ref{cap:diagnostico} não os torna conjuntos ainda não examinados. O bloqueio adotado neste protocolo refere-se ao uso de seus resultados preditivos: estes não serão utilizados para selecionar modelos, hiperparâmetros ou checkpoints. Na campanha C00 executada até a qualificação, o treinamento, a seleção de checkpoints, a geração e os diagnósticos utilizaram exclusivamente as partições de treinamento e validação, conforme registrado nos manifestos. Essa distinção delimita o papel confirmatório da avaliação final.
 
 A Figura~\ref{fig:metodo-splits-18} apresenta os limites efetivamente observados. A disponibilidade parcial de 2023 e 2024 exige considerar a composição sazonal ao comparar seus resultados, como
 previsto na Seção~\ref{sec:metodo-incerteza}.
@@ -128,9 +120,7 @@ $R=Y-\mu_\phi(X')$ no suporte válido. Cada realização é composta por
 \widehat Y^{(k)}=\mu_\phi(X')+\widehat R^{(k)}.
 \]
 
-A implementação utiliza os componentes de regressão e de difusão do PhysicsNeMo, integrados a um procedimento de treinamento adaptado à máscara observacional. A regressão recebe os preditores e uma
-entrada auxiliar nula requerida pela interface. A rede de remoção de ruído recebe o residual perturbado, o nível de ruído e o condicionamento atmosférico. A concatenação adicional da média prevista é
-configurável e deverá permanecer fixa entre os experimentos comparados.
+A implementação utiliza os componentes de regressão e de difusão do PhysicsNeMo, integrados a um procedimento de treinamento adaptado à máscara observacional. A regressão recebe os preditores e uma entrada auxiliar nula requerida pela interface. A rede de remoção de ruído recebe o residual perturbado, o nível de ruído e o condicionamento atmosférico. No C00, a média prevista pela regressão congelada é concatenada ao condicionamento da difusão. Essa configuração deve permanecer fixa nos experimentos que pretendam isolar a contribuição dos canais meteorológicos.
 
 A máscara e o alvo não são incluídos como canais de condicionamento. Eventual uso de coordenadas absolutas exigirá configuração experimental explícita e georreferenciamento validado. A
 Figura~\ref{fig:metodo-pipeline-18} apresenta a relação entre as etapas de regressão, difusão e supervisão.
@@ -184,8 +174,7 @@ $Z_b=R_b^*+\sigma_b\epsilon_b$, e a função objetivo é
 {(\sigma\sigma_{\mathrm{data}})^2}.
 \]
 
-A notação omite a média prevista quando sua concatenação ao condicionamento está habilitada. Os valores iniciais disponíveis são $P_{\mathrm{mean}}=-1{,}2$, $P_{\mathrm{std}}=1{,}2$ e
-$\sigma_{\mathrm{data}}=0{,}5$. Esses parâmetros deverão ser fixados no protocolo, mantendo o mesmo $\sigma_{\mathrm{data}}$ na perda e no precondicionamento da rede.
+A notação omite a concatenação da média prevista, habilitada no experimento C00. Na configuração executada, foram utilizados $P_{\mathrm{mean}}=-1{,}2$, $P_{\mathrm{std}}=1{,}2$ e $\sigma_{\mathrm{data}}=0{,}5$, mantendo-se o valor de $\sigma_{\mathrm{data}}$ consistente entre perda e precondicionamento. Esses parâmetros não foram objeto de busca na campanha inicial.
 
 Nas posições inválidas, a entrada residual contém apenas ruído. Essa política impede que o preenchimento arbitrário do alvo seja utilizado como informação, embora o ruído possa influenciar posições
 vizinhas pelas convoluções. Trata-se de uma adaptação à supervisão parcial, cuja adequação será examinada pela avaliação espacial das gerações; não há supervisão direta da distribuição fora do suporte
@@ -208,8 +197,7 @@ deverá considerar o suporte válido global e coordenar o tratamento de lotes se
 \section{Modelos de referência e comparabilidade}
 \label{sec:metodo-baselines}
 
-Serão comparados o preditor constante de ausência de eco, a média ajustada no treinamento, a regressão ridge, a regressão neural do CorrDiff e o modelo completo com difusão residual. Os resultados
-preliminares dos três primeiros, apresentados no Capítulo~\ref{cap:diagnostico}, abrangem 128 horas de validação. A comparação final deverá reavaliá-los na mesma população e no mesmo suporte utilizado
+O protocolo prevê o preditor constante de ausência de eco, a média ajustada no treinamento, a regressão ridge, a regressão neural do CorrDiff e o modelo completo com difusão residual. Os resultados preliminares dos três primeiros, apresentados no Capítulo~\ref{cap:diagnostico}, abrangem 128 horas de validação. Na campanha inicial do C00, foram comparados a regressão, a difusão residual e o preditor de ausência de eco nos mesmos 64 horários e posições válidas. Os resultados de 128 horas não serão utilizados como comparação pareada com essa campanha. As referências climatológicas e ridge deverão ser reavaliadas na mesma população e no mesmo suporte utilizado pelos modelos neurais.
 pelos modelos neurais.
 
 A referência sazonal e diária é obrigatória para H1. Serão ajustados dois modelos auxiliares pareados: um utiliza apenas calendário, e o outro acrescenta as médias espaciais dos 12 canais ERA5. O
@@ -291,9 +279,7 @@ Foram realizados quatro ensaios curtos: regressão e difusão residual para C00 
 atualização. A avaliação pontual utilizou um patch com 1.020 posições válidas, exercitando também o mascaramento parcial. Foram verificados cálculo das perdas, retropropagação, atualização dos
 parâmetros, salvamento e recuperação dos pesos \citep{fase182026relatorio}.
 
-A configuração técnica empregou 32 canais internos de base, multiplicadores de largura $(1,2,2)$, atenção na resolução de 16 pontos, quatro canais de codificação espacial interna e otimizador Adam com
-taxa $10^{-4}$. Os ensaios foram executados em uma GPU e precisão de 32 bits. Essa configuração permitiu verificar o funcionamento conjunto dos componentes; a configuração dos treinamentos completos
-deverá ser documentada separadamente.
+A configuração técnica empregou 32 canais internos de base, multiplicadores de largura $(1,2,2)$, atenção na resolução de 16 pontos, quatro canais de codificação espacial interna e otimizador Adam com taxa $10^{-4}$. Os ensaios foram executados em uma GPU e precisão de 32 bits. Essa configuração permitiu verificar o funcionamento conjunto dos componentes; a configuração do treinamento integral, com 64 canais-base, é documentada separadamente na Seção~\ref{subsec:campanha-futura}.
 
 \begin{table}[htbp]
 \centering
@@ -322,52 +308,71 @@ Dois ensaios de geração condicionada, para C00 e C07, foram relatados como apr
 pela soma da regressão com o residual em um patch de validação. Como os produtos e diagnósticos numéricos completos dessas gerações não integram as evidências utilizadas nesta redação, não são
 atribuídas métricas de qualidade ou conclusões sobre realismo espacial.
 
-A contribuição desses ensaios é demonstrar a integração entre leitura, redes e perdas em dados reais. Os arquivos de pesos produzidos não incluem todos os estados necessários à retomada do
-treinamento. Convergência, generalização e retomada após interrupção exigem as verificações da etapa seguinte.
+A contribuição desses ensaios é demonstrar a integração entre leitura, redes e perdas em dados reais. Os pesos dos ensaios curtos não incluem todos os estados necessários à retomada do treinamento; por esse motivo, os treinamentos integrais empregaram um procedimento próprio de salvamento e recuperação.
 
-\subsection{Treinamento completo, seleção e retomada}
+\subsection{Treinamento integral, seleção e retomada do C00}
 \label{subsec:campanha-futura}
 
-O primeiro treinamento prolongado proposto é C00 com semente 42, utilizando apenas treinamento e validação. Esse piloto avaliará estabilidade numérica, velocidade de processamento, gradientes, suporte
-válido, memória e retomada. Antes da execução, serão fixados os canais, a normalização, a arquitetura, os parâmetros EDM, a precisão e a identidade dos dados.
+A campanha inicial da Fase 19 foi realizada com C00 (Raw12), utilizando a referência congelada e exclusivamente as partições de treinamento e validação. Cada estágio percorreu uma época completa de 3.615.312 patches. O treinamento da difusão recuperou o checkpoint validado da regressão, mantida em modo de avaliação e com parâmetros congelados. Os modelos utilizaram os componentes \texttt{CorrDiffRegressionUNet} e \texttt{EDMPrecondSuperResolution} do PhysicsNeMo, respectivamente, com resolução de 32 pontos, um canal de saída, 64 canais-base, multiplicadores de largura $(1,2,2)$, atenção na resolução de 16 pontos e quatro canais de codificação espacial interna.
 
-Os checkpoints deverão preservar pesos, estados do otimizador e do controle da taxa de aprendizado, posição do amostrador de dados, geradores aleatórios e contador de atualizações. A retomada será
-comparada a uma execução equivalente sem interrupção, com tolerâncias explícitas para operações não determinísticas. Lotes sem suporte deverão seguir a mesma política de contagem e de atualização nas
-duas execuções.
+O otimizador Adam foi utilizado com taxa constante de $10^{-4}$, limitação da norma do gradiente em 1,0, dois processos auxiliares de leitura e precisão de 32 bits. Os tamanhos de lote foram oito para regressão e quatro para difusão. A Tabela~\ref{tab:metodo-c00-executado} sintetiza a configuração efetiva. Não houve ponderação adicional da perda em função das classes de intensidade; a máscara delimita a supervisão. A escolha de uma época constitui um orçamento inicial, e não um critério de convergência.
 
-A regra de seleção proposta utiliza o menor erro quadrático mascarado de validação na regressão e o menor objetivo EDM, avaliado com níveis de ruído e perturbações fixos, na difusão. Empates serão
-resolvidos pelo checkpoint mais antigo. Menor perda EDM não garante melhor qualidade generativa; eventual seleção por amostras geradas ou métricas espaciais deverá ser definida na validação antes da
-avaliação preditiva dos testes.
+\begin{table}[htbp]
+\centering\small
+\caption{Configuração efetivamente executada nos dois estágios do C00.}
+\label{tab:metodo-c00-executado}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lrr}
+\toprule
+Parâmetro & Regressão & Difusão\\
+\midrule
+Canais meteorológicos & 12 & 12\\
+Canais-base & 64 & 64\\
+Épocas completas & 1 & 1\\
+Tamanho do lote & 8 & 4\\
+Taxa de aprendizado & $10^{-4}$ & $10^{-4}$\\
+Norma máxima do gradiente & 1,0 & 1,0\\
+Semente de treinamento & 42 & 42\\
+Patches de treinamento & 3.615.312 & 3.615.312\\
+Atualizações do otimizador & 451.914 & 903.828\\
+Intervalo de salvamento (updates) & 2.000 & 2.000\\
+Intervalo de validação amostral (updates) & 5.000 & 5.000\\
+Patches por validação amostral & 3.072 & 3.072\\
+Patches por validação integral & 692.400 & 692.400\\
+\bottomrule
+\end{tabular}
+\end{table}
 
-A comparação entre condicionamentos priorizará a detecção de eventos e a estrutura espacial nos limiares de 30 e 40 dBZ da paleta. Intensidades extremas serão diagnósticos secundários, e erros globais
-complementarão a interpretação. Essa hierarquia de avaliação é distinta da regra de seleção de checkpoints. Os resultados das três sementes serão apresentados com medidas de tendência e dispersão.
+Os registros intermediários de treino foram produzidos a cada 100 atualizações. As validações intermediárias utilizaram 64 índices equidistantes entre os horários disponíveis, totalizando 3.072 patches, com amostragem fixa. Ao fim da época, a função objetivo foi calculada sobre todos os 692.400 patches de validação, agregando numeradores e suportes antes da divisão. Na difusão, a avaliação utiliza um gerador de ruído com semente fixada por chamada, de modo a controlar a variação na comparação das perdas. Essa perda não substitui métricas dos campos amostrados. A seleção utilizou o menor objetivo integral de validação, registrado em \texttt{best\_full.pt}; como foi realizada apenas uma época, há uma única validação integral por estágio. A comparação posterior utilizará o critério de seleção definido no protocolo antes da abertura dos testes.
 
-Ainda deverão ser fixados o orçamento de atualizações, o tamanho do lote, a taxa de aprendizado, a regularização, o otimizador, o controle da taxa, as frequências de validação e salvamento, o critério
-de parada e eventual amostragem por eventos. Para a geração, serão definidos o número de membros, o amostrador, seus passos e sua faixa de ruído. Sementes de treinamento e de geração serão registradas
-separadamente. Essas decisões dependerão da viabilidade computacional e da validação, sem seleção baseada nos resultados preditivos dos testes.
+Os checkpoints preservam os parâmetros das redes, o estado do otimizador, a época, o cursor dos patches, o contador de atualizações e os estados dos geradores pseudoaleatórios de Python e PyTorch em CPU e GPU. A taxa constante evita dependência de um agendamento por tempo de execução. Durante a campanha de difusão, uma interrupção associada à condição térmica da GPU inicial exigiu retomada em outra GPU do mesmo modelo, a partir da atualização 902.000. A execução preservou o manifesto e a identidade dos dados e dos componentes. Os registros de perda reprocessados apresentaram concordância na precisão impressa nos logs; isso não demonstra equivalência bit a bit com uma execução ininterrupta. A consolidação das curvas manteve a última ocorrência cronológica para cada combinação de tipo de registro, época e atualização, preservando os CSV originais. Os tempos de sessão não são considerados tempos acumulados de treinamento.
+
+\subsection{Campanha inicial de geração e avaliação}
+\label{subsec:metodo-campanha-c00}
+
+Após a auditoria dos checkpoints, foram selecionados 64 índices equidistantes entre os 14.425 horários da validação, abrangendo o primeiro e o último índice. Essa seleção corresponde a 3.072 patches condicionantes. A seleção é sistemática na sequência disponível, e não implica espaçamento temporal uniforme ou amostragem estratificada por eventos. As partições de teste permaneceram bloqueadas para avaliação preditiva.
+
+Foram produzidas quatro realizações por horário com o amostrador \texttt{deterministic\_}\allowbreak\texttt{sampler} do PhysicsNeMo, utilizando o método de Heun, 12 passos, $\sigma_{\min}=0{,}01$ e $\sigma_{\max}=8{,}0$, semente de geração 42 e lotes de quatro patches. A variabilidade entre membros decorre dos diferentes latentes iniciais; a integração é determinística para um latente e condicionamento fixados. Cada membro foi reconstruído a partir dos 48 patches, com média aritmética nas regiões sobrepostas e latentes independentes por patch. A campanha produziu 256 campos generativos e 64 campos de regressão, na grade $70\times84$. As predições foram preservadas sem truncamento para a avaliação principal.
+
+A avaliação inicial distinguiu a regressão, o preditor nulo, o primeiro membro, os membros agregados e a média do ensemble. A agregação das métricas dos membros conta cada posição válida uma vez por realização, sem pressupor independência das observações. Os diagnósticos D01--D10 foram calculados em CPU a partir dos mosaicos preservados, sem novo treinamento, geração ou abertura dos testes. O conjunto de quatro membros é exploratório, não substituindo a proposta de 32 membros para a avaliação confirmatória. Para as comparações subsequentes, o orçamento de otimização, o número de sementes, o protocolo de composição e os parâmetros de geração deverão ser fixados utilizando somente treinamento e validação.
 
 \section{Reconstrução espacial e métricas determinísticas}
 \label{sec:metodo-metricas}
 
-A unidade primária de avaliação proposta é o campo reconstruído por horário. Para a regressão, as previsões sobrepostas serão combinadas por média uniforme, com pesos geométricos independentes do
-alvo. A máscara será aplicada ao campo resultante, contando cada posição uma vez por horário. Divergências nas sobreposições e descontinuidades entre recortes serão registradas.
+A unidade primária de avaliação é o campo reconstruído por horário. Na campanha C00, as predições sobrepostas da regressão e de cada membro foram combinadas por média aritmética uniforme, com pesos geométricos independentes do alvo. A máscara foi aplicada ao campo resultante, contando cada posição válida uma vez por horário. A reconstrução verifica a consistência do alvo e da máscara nas sobreposições. A validação das funções objetivo, por outro lado, permanece ponderada pela multiplicidade dos patches e não é diretamente comparável a uma métrica do campo reconstruído.
 
-Na geração, a média de patches produzidos independentemente pode reduzir a variância e modificar a dependência espacial. Um mesmo índice de membro não assegura coerência entre recortes. A composição
-deverá ser examinada quanto à consistência das sobreposições, aos espectros e à dispersão. Até sua validação, métricas probabilísticas por patch poderão ser apresentadas separadamente, identificando a
-multiplicidade espacial correspondente.
+Na geração, a média de patches produzidos independentemente pode reduzir a variância e modificar a dependência espacial. Um mesmo índice de membro não assegura coerência entre recortes. As métricas por campo obtidas na campanha inicial são exploratórias: não constituem amostragem conjunta de toda a grade por uma única difusão. A verificação dos efeitos da composição exigirá comparação antes e depois do mosaico, pois os produtos disponíveis preservam somente os campos reconstruídos.
 
-Se $\mathcal V$ é o conjunto de posições espaço-temporais válidas e únicas, $N=|\mathcal V|$ e $e_i=\widehat y_i-y_i$, serão calculados
+Se $\mathcal V$ é o conjunto de posições espaço-temporais válidas e únicas, $N=|\mathcal V|$ e $e_i=\widehat y_i-y_i$, calculam-se
 \[
+\mathrm{MSE}=\frac{1}{N}\sum_{i\in\mathcal V}e_i^2,\qquad
 \mathrm{MAE}=\frac{1}{N}\sum_{i\in\mathcal V}|e_i|,
-\qquad
-\mathrm{RMSE}=\sqrt{\frac{1}{N}\sum_{i\in\mathcal V}e_i^2},
-\qquad
+\]
+\[
+\mathrm{RMSE}=\sqrt{\mathrm{MSE}},\qquad
 \mathrm{Vi\acute{e}s}=\frac{1}{N}\sum_{i\in\mathcal V}e_i.
 \]
-
-Os erros serão apresentados na escala $C/50$. A escala dos códigos poderá ser obtida multiplicando essas três métricas por 50, respeitando a interpretação do produto descrita no
-Capítulo~\ref{cap:dados}. As previsões contínuas não serão automaticamente arredondadas ou truncadas. A frequência de valores fora de $[0,1]$ será diagnosticada, e eventual pós-processamento será
-avaliado como produto distinto.
+Os erros são apresentados na escala $C/50$. A escala dos códigos pode ser obtida multiplicando MAE, RMSE e viés por 50 (e MSE por $50^2$), respeitando a interpretação do produto descrita no Capítulo~\ref{cap:dados}. Essa operação não transforma o código zero em refletividade física. As predições contínuas da campanha não foram automaticamente arredondadas ou truncadas. Os diagnósticos D04 e D05 registram frequência, extremos, média e quantis dos valores negativos, além de comparar as saídas brutas com a projeção $c(v)=\min(1,\max(0,v))$. O truncamento da média e a média dos membros previamente truncados são avaliados separadamente; nenhum deles substitui o resultado bruto. A decomposição dos erros por classe e por condição de ocorrência permite distinguir o comportamento nas posições com e sem eco.
 
 Os limiares principais são 20, 30, 40 e 45, aplicados como $y\geq u/50$. Os níveis 25 e 35 poderão complementar o perfil por classes, enquanto o nível 50 será exploratório em razão de seu suporte
 escasso. Para acertos $H$, falsos alarmes $F$, omissões $O$ e rejeições corretas $Q$, serão calculados
@@ -378,7 +383,7 @@ escasso. Para acertos $H$, falsos alarmes $F$, omissões $O$ e rejeições corre
 F_1=\frac{2H}{2H+F+O}.
 \]
 
-Também serão apresentados o viés de frequência $(H+F)/(H+O)$, a precisão $H/(H+F)$ e o índice de sucesso equitativo
+Também são apresentados o viés de frequência $(H+F)/(H+O)$ e a precisão $H/(H+F)$. O índice de sucesso equitativo, previsto como diagnóstico complementar para avaliações subsequentes, é definido por
 \[
 H_r=\frac{(H+F)(H+O)}{H+F+O+Q},
 \qquad
@@ -398,9 +403,7 @@ suporte válido, define-se
 \frac{\sum(f_{u,w}-o_{u,w})^2}{\sum f_{u,w}^2+\sum o_{u,w}^2}.
 \]
 
-Propõem-se janelas quadradas com lados de 1, 3, 5, 9 e 17 pontos, centradas no pixel. Serão excluídas janelas que ultrapassem o domínio ou tenham menos de 90\% de posições válidas. As frações
-utilizarão somente essas posições. Quando ambas forem nulas em todo o suporte agregado, o escore será indefinido e o caso sem eventos será contabilizado. As escalas serão expressas em pontos; sua
-conversão em distância requer considerar a geometria da grade. Essas regras deverão ser implementadas e fixadas antes da avaliação final.
+Foram utilizadas, na campanha exploratória, janelas quadradas com lados de 1, 3, 5, 9 e 17 pontos, centradas no pixel e inteiramente contidas no domínio e no suporte válido. Os numeradores e denominadores foram agregados sobre todas as janelas elegíveis antes do cálculo da razão. O escore é indefinido quando o denominador é nulo. O número de janelas varia entre escalas e é registrado juntamente com o FSS. As distâncias nominais de 2, 6, 10, 18 e 34~km referem-se ao espaçamento aproximado da grade; não correspondem à resolução efetiva. O desenho confirmatório inicialmente admitia janelas com pelo menos 90\% de posições válidas. Essa diferença será explicitada e a regra confirmatória será fixada na validação, de modo a garantir a comparação no mesmo suporte.
 
 A avaliação generativa distinguirá a regressão, os membros individuais, a média do conjunto de realizações e as probabilidades de excedência. Para $K$ membros, a probabilidade estimada e o escore de
 Brier são
@@ -413,8 +416,16 @@ Brier são
 \left(\widehat p_{i,u}-\mathbf1\{y_i\geq u/50\}\right)^2.
 \]
 
-Diagramas de confiabilidade relacionarão probabilidades previstas e frequências observadas, informando o número de casos em cada intervalo. Curvas ROC e precisão--revocação poderão complementar o
-diagnóstico de discriminação, sem substituir a avaliação de calibração.
+Os diagramas de confiabilidade relacionam probabilidades previstas e frequências observadas, informando o suporte de cada nível. Na campanha inicial, os níveis são múltiplos de $1/4$. O diagnóstico D06 calcula também o Brier Skill Score em relação ao preditor nulo e, de modo descritivo, à probabilidade constante igual à prevalência observada na própria amostra. A referência climatológica confirmatória será ajustada exclusivamente no treinamento. Para níveis de probabilidade $p_j$, contagens $n_j$, frequências observadas $o_j$ e prevalência $\bar o$, a decomposição é
+\[
+\mathrm{BS}=\mathrm{REL}-\mathrm{RES}+\mathrm{UNC},\quad
+\mathrm{REL}=\sum_j\frac{n_j}{N}(p_j-o_j)^2,
+\]
+\[
+\mathrm{RES}=\sum_j\frac{n_j}{N}(o_j-\bar o)^2,\qquad
+\mathrm{UNC}=\bar o(1-\bar o).
+\]
+Foram avaliadas regras de votação de um a quatro membros, sem selecionar uma regra operacional com base nos resultados do teste. As curvas ROC e precisão--revocação (D07) complementam a discriminação, utilizando os escores contínuos da regressão, do primeiro membro, da média e as probabilidades empíricas. A AUC ROC e a precisão média (AP) são calculadas com agrupamento dos empates, sem tratar a curva exportada, que contém pontos subamostrados, como o conjunto completo de escores. A prevalência é a referência descritiva da AP para uma ordenação aleatória. Essas métricas não substituem a avaliação de calibração ou dos limiares físicos do produto.
 
 Para a distribuição empírica dos membros, o CRPS será calculado por
 \[
@@ -427,16 +438,20 @@ utilizarão o mesmo $K$. O CRPS será expresso na escala $C/50$. Brier e CRPS fo
 verificam
 isoladamente a dependência espacial.
 
-A estrutura dos campos será examinada por FSS dos membros, mapas, frações de eco e distribuições de intensidade. O FSS da média das realizações será identificado separadamente, pois a suavização
-modifica as excedências. A dispersão e a calibração serão avaliadas empiricamente, sem pressupor que a natureza estocástica do modelo produza incerteza calibrada.
+A estrutura dos campos foi examinada por FSS do primeiro membro e da média, mapas, frações de eco, distribuições de intensidade e espectros radiais exploratórios. Os espectros utilizam campos centrados e mascarados, com ponderação espacial de Hann, e são agregados em bandas radiais de frequência em ciclos por pixel. A máscara e a ponderação podem modificar a potência estimada; a fase espacial não é verificada pelo espectro de potência. A avaliação posterior dos demais membros e de coerência espacial permanecerá necessária.
+
+Para a dispersão do ensemble, calcula-se
+\[
+S=\sqrt{\frac{1}{N}\sum_{i\in\mathcal V}\frac{1}{K}\sum_{k=1}^{K}(\widehat y_i^{(k)}-\overline y_i)^2},\qquad
+\overline y_i=\frac{1}{K}\sum_{k=1}^{K}\widehat y_i^{(k)}.
+\]
+O diagnóstico D03 compara $S$ ao RMSE da média e registra a razão ajustada por $\sqrt{(K+1)/(K-1)}$, associada à referência teórica de tamanho finito sob permutabilidade. Também são contabilizadas observações abaixo do mínimo, acima do máximo ou dentro do intervalo dos membros. O histograma de ranks (D02) contabiliza a posição da observação em relação às $K$ realizações ordenadas, com empates aleatorizados de maneira reproduzível. Na avaliação global, a distribuição uniforme constitui referência sob permutabilidade; a estratificação pelo próprio alvo não preserva necessariamente essa propriedade. CRPS, ranks e dispersão são apresentados globalmente e condicionados à presença de eco observado (D01--D03), com alcance diagnóstico, não como estimativa isolada de habilidade prospectiva.
 
 Para H2, será utilizada a discrepância de frações locais $D_{a,u,w}=\sum(f^{(a)}_{u,w}-o_{u,w})^2/n_{u,w}$, em que $a$ identifica o modelo e $n_{u,w}$ é o número de janelas elegíveis. O ganho relativo
 será $G_{u,w}=1-D_{\mathrm{C00},u,w}/D_{\mathrm{ridge},u,w}$. Os dois modelos serão avaliados nas mesmas janelas e com a mesma regra de reconstrução. Denominador nulo tornará o ganho indefinido. H2
 será examinada pela evolução de $G_{u,w}$ com a escala, evitando interpretar o aumento do FSS isolado como evidência suficiente.
 
-O desenho inicial de H5 prevê 32 membros por horário e Brier em 30 dBZ como critério principal. Esse número é uma escolha proposta do protocolo, ainda sujeita à viabilidade no piloto de treinamento e
-geração. Qualquer revisão ocorrerá apenas com treino e validação e será registrada antes da avaliação dos testes. Todos os modelos generativos comparados utilizarão o mesmo número de membros. A
-avaliação confirmatória por campo depende da validação da composição dos patches; até então, avaliações por patch permanecerão exploratórias e terão sua multiplicidade explicitada.
+O desenho inicial de H5 prevê 32 membros por horário e Brier em 30~dBZ como critério principal. Na campanha de qualificação foram gerados quatro membros por horário, por se tratar de uma avaliação exploratória, preservando-se o critério principal original. O CRPS avalia a distribuição empírica finita, sem correção para estimar o escore da distribuição subjacente. A comparação confirmatória entre modelos generativos utilizará o mesmo número de membros, enquanto a regressão será tratada como distribuição degenerada. Eventuais revisões no número de membros, na composição ou no amostrador serão justificadas na validação antes da abertura dos testes. A geração por patch e a composição espacial deverão ser verificadas antes de se atribuir alcance confirmatório aos resultados por campo.
 
 \section{Incerteza, estratificação e limites de inferência}
 \label{sec:metodo-incerteza}
@@ -475,8 +490,7 @@ da composição; não estabelece que os regimes sejam causas das diferenças de 
 O predomínio de ausência de eco, quantificado no Capítulo~\ref{cap:diagnostico}, orienta a utilização de métricas de ocorrência, falsos alarmes e estrutura espacial, além dos erros globais. Qualquer
 reamostragem ou ponderação de episódios com eco será definida exclusivamente no treinamento e registrada como alteração da população de otimização.
 
-Validação e testes manterão sua prevalência natural. Resultados globais e condicionados à presença de eco serão apresentados separadamente, permitindo verificar se ganhos nas classes raras são
-acompanhados de aumento dos falsos alarmes em horários sem eco.
+A campanha inicial manteve a seleção sistemática de horários e não utilizou enriquecimento deliberado de eventos na validação. Os resultados globais e condicionados à presença de eco foram calculados separadamente. O diagnóstico D09 agrega os erros ponderando a quantidade de pixels válidos por horário e identifica o desempenho relativo em quatro faixas exploratórias de cobertura observada: ausência de eco, cobertura positiva inferior a 1\%, cobertura entre 1\% e 5\%, e cobertura igual ou superior a 5\%. A análise de sensibilidade por retirada de casos de maior ganho ou perda é descritiva, sem alterar a amostra oficial. A comparação entre anos dentro da validação não substitui a avaliação temporal nos testes. Os diagnósticos não incluem intervalos inferenciais; a reamostragem pareada e as repetições entre sementes permanecem previstas.
 
 \section{Reprodutibilidade, evidências e fechamento do protocolo}
 \label{sec:metodo-reprodutibilidade}
@@ -494,43 +508,38 @@ integridade correspondentes.
 A reprodução foi verificada por instalação isolada com dependências e versões fixadas. As verificações abrangeram integridade dos pacotes, importação das bibliotecas, execução em GPU, leitura do
 dataset e aplicação das perdas mascaradas. O ambiente de treinamento lê a referência existente sem modificar seu formato ou reconstruir os dados.
 
-Ambas as GPUs passaram pelos testes de cálculo e retropropagação, mas os ensaios de modelos utilizaram apenas uma delas. A memória dos dispositivos não foi combinada, e o treinamento distribuído não
-integra a evidência funcional disponível. A escolha entre execuções independentes e distribuição de um mesmo treinamento será documentada após verificação específica.
+Ambas as GPUs passaram pelos testes de cálculo e retropropagação. O treinamento integral do C00 utiliza uma GPU por processo, sem combinar a memória dos dispositivos. A retomada da difusão em outra GPU do mesmo modelo e a geração posterior foram registradas; não houve treinamento distribuído. A campanha de diagnósticos D01--D10 foi executada em CPU. Alterações de precisão, execução distribuída e estratégias de paralelização deverão ser verificadas separadamente.
 
 \subsection{Evidências disponíveis e decisões pendentes}
 
-A Tabela~\ref{tab:metodo-status18} distingue a contribuição de cada verificação das etapas necessárias aos experimentos completos. Os estados sintetizam as evidências fornecidas para esta redação e
-não pressupõem atualização automática a partir de execuções posteriores.
+A auditoria da Fase 19 registrou a identidade dos dados, a versão do PhysicsNeMo, os identificadores dos componentes de software, os manifestos e os hashes dos checkpoints. O fingerprint da referência foi preservado entre as etapas. O checkpoint de regressão utilizado pela difusão corresponde ao utilizado na campanha de geração. Os dois estágios registraram estado \texttt{COMPLETED} após percorrerem toda a partição de treinamento e a validação integral; a auditoria final apresentou estado \texttt{PASS}. O manifesto de geração e o relatório D10 registram 64 horários e quatro membros por horário, e ausência de acesso preditivo aos testes.
+
+Os diagnósticos complementares verificam os metadados da campanha, as formas dos tensores, a validade dos códigos, a finitude das saídas, a identidade dos horários e a correspondência de métricas com os resultados originais. Foram calculados hashes dos arquivos de geração utilizados e um inventário dos produtos derivados. As métricas e figuras foram exportadas em CSV, JSON, Markdown e formatos gráficos, mantendo os resultados originais preservados. A Tabela~\ref{tab:metodo-status18} sintetiza as evidências e as atividades restantes.
 
 \begingroup
 \small
-\begin{longtable}{@{}p{0.23\linewidth}p{0.32\linewidth}p{0.37\linewidth}@{}}
-\caption{Evidências técnicas disponíveis e requisitos para concluir o protocolo experimental.}
+\begin{longtable}{@{}p{0.21\linewidth}p{0.34\linewidth}p{0.37\linewidth}@{}}
+\caption{Evidências disponíveis até a qualificação e requisitos para a avaliação confirmatória.}
 \label{tab:metodo-status18}\\
 \toprule
-Componente & Evidência disponível & Requisito para os experimentos\\
+Componente & Evidência disponível & Atividade restante\\
 \midrule
 \endfirsthead
 \toprule
-Componente & Evidência disponível & Requisito para os experimentos\\
+Componente & Evidência disponível & Atividade restante\\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-Dados e partições & Verificações descritas no Capítulo~\ref{cap:dados}. & Preservar a identidade dos dados e a separação entre ajuste, seleção e teste.\\
-Ambiente & Instalação isolada, leitura e operações em GPU verificadas. & Preservar versões, integridade dos pacotes e configuração de execução.\\
-Supervisão mascarada & Testes unitários e integração com os modelos. & Verificar novamente se houver mudança de precisão ou distribuição.\\
-Regressão e difusão & Quatro ensaios curtos para C00 e C07. & Executar piloto prolongado e verificar estabilidade e custo.\\
-Salvamento e retomada & Pesos salvos e integridade conferida. & Preservar os estados completos e testar a retomada.\\
-Geração condicionada & Dois ensaios relatados como aprovados. & Incorporar os produtos e avaliar sua consistência numérica e espacial.\\
-Derivados & C07 integrado com normalização de 96 horários. & Recalcular as estatísticas em todo o treinamento.\\
-Ablações & Matriz C00--C10 especificada. & Executar a triagem e as confirmações generativas previstas.\\
-Avaliação final & Métricas e unidades propostas neste capítulo. & Fixar parâmetros, verificar a reconstrução e executar comparações pareadas.\\
+Dados e partições & Referência materializada, contratos e auditorias. & Preservar identidade, máscaras e bloqueio preditivo dos testes.\\
+Ambiente e perdas & Ambiente verificado, perdas mascaradas e ensaios funcionais aprovados. & Revalidar alterações de precisão ou distribuição.\\
+Treinamento C00 & Uma época completa por estágio, validação integral e auditoria final aprovada. & Investigar estabilidade entre sementes, orçamento e convergência.\\
+Salvamento e retomada & Estados e hashes preservados; retomada da difusão registrada. & Quantificar equivalência e custo acumulado em novas execuções.\\
+Geração e diagnóstico & 64 horários, quatro membros e módulos D01--D10 concluídos. & Ampliar amostra, investigar composição e sensibilidade do amostrador.\\
+Referências H1 e H2 & Diagnósticos de ocorrência e referências iniciais em 128 horários. & Executar comparações pareadas calendário/ERA5 e ridge/C00.\\
+Derivados e ablações & C07 integrado funcionalmente; matriz C00--C10 especificada. & Normalizar os derivados no treino completo e executar comparações.\\
+Avaliação temporal e H5 & Comparação exploratória da regressão e do CorrDiff em validação. & Fixar protocolo, avaliar regimes, incertezas e testes reservados.\\
 \end{longtable}
 \endgroup
 
-A conclusão técnica disponível é a integração funcional do conjunto de referência com os componentes CorrDiff. O próximo passo é ajustar definitivamente a normalização dos derivados, verificar a
-retomada e executar o piloto C00. Com base na validação, serão fixados o orçamento, os critérios de seleção e os parâmetros de avaliação antes da comparação final nos testes.
-
-O capítulo estabelece, assim, o desenho experimental e a evidência técnica que sustenta seu início. As conclusões sobre desempenho meteorológico, benefício das ablações e qualidade probabilística
-dependerão dos modelos efetivamente treinados e avaliados segundo esse protocolo \citep{fase182026relatorio}.
+O alcance metodológico disponível compreende a integração funcional, o treinamento integral de uma configuração e uma campanha de avaliação exploratória. A aprovação das auditorias não demonstra qualidade meteorológica, convergência ou generalização. Os resultados e limitações da configuração efetivamente executada são analisados no Capítulo~\ref{chap_resultados}, mantendo a separação entre decisões já executadas e critérios confirmatórios ainda não aplicados.
