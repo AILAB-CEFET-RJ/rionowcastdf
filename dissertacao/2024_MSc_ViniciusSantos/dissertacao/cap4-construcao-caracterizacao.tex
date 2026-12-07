@@ -2,7 +2,8 @@
 \label{cap:dados}
 \label{cap:diagnostico}
 
-Este capítulo apresenta a construção e a caracterização estatística do conjunto ERA5--Radar Sumaré, estabelecendo as condições de seu uso na geração condicional de campos radar. A Seção~\ref{sec:fontes} descreve as fontes de dados, o domínio espacial, o período considerado e as unidades de análise. A Seção~\ref{sec:construcao} detalha o inventário das imagens, a decodificação da paleta, a definição das máscaras de validade, o alinhamento espacial e temporal, a normalização dos preditores e a extração e o armazenamento dos recortes. A Seção~\ref{sec:qc} apresenta as verificações de integridade, a composição das partições e a cobertura temporal do conjunto. Na Seção~\ref{sec:distribuicao}, são explicitadas as populações estatísticas e os procedimentos de amostragem, seguidos da análise do desbalanceamento do alvo, das classes de intensidade, da qualidade numérica dos preditores e das representações derivadas. A Seção~\ref{sec:associacoes} examina as associações entre o ambiente atmosférico e os ecos, distinguindo estatísticas agregadas por horário e relações locais. A Seção~\ref{sec:estrutura} investiga a sazonalidade, o ciclo diurno, a dependência temporal, a persistência dos campos e sua organização espacial em diferentes escalas. A Seção~\ref{sec:multivariada} aborda a estrutura multivariada dos preditores, os regimes estatísticos e as diferenças de distribuição entre períodos. Por fim, a Seção~\ref{sec:sintese} reúne os principais achados, os resultados de modelos de referência e as limitações que orientam as comparações experimentais do capítulo seguinte. O detalhamento operacional e os gráficos complementares encontram-se no Apêndice~\ref{ap:dataset}, e os procedimentos e análises estão documentados no repositório do projeto~\citep{rionowcast2026metodo}.
+Este capítulo apresenta a construção e a caracterização estatística do conjunto ERA5--Radar Sumaré, estabelecendo as condições de seu uso na geração condicional de campos radar. A Seção~\ref{sec:fontes} descreve as fontes de dados, o domínio espacial, o período considerado e as unidades de análise. A Seção~\ref{sec:construcao} detalha o inventário das imagens, a decodificação da paleta, a definição das máscaras de validade, o alinhamento espacial e temporal, a normalização dos preditores e a extração e o armazenamento dos recortes. A Seção~\ref{sec:qc} apresenta as verificações de integridade, a composição das partições e a cobertura temporal do conjunto. Na Seção~\ref{sec:distribuicao}, são explicitadas as populações estatísticas e os procedimentos de amostragem, seguidos da análise do desbalanceamento do alvo, das classes de intensidade, da qualidade numérica dos preditores e das representações derivadas. A Seção~\ref{sec:associacoes} examina as associações entre o ambiente atmosférico e os ecos, distinguindo estatísticas agregadas por horário e relações locais. A Seção~\ref{sec:estrutura} investiga a sazonalidade, o ciclo diurno, a dependência temporal, a persistência dos campos e sua organização espacial em diferentes escalas. A Seção~\ref{sec:multivariada} aborda a estrutura multivariada dos preditores, os regimes estatísticos e as diferenças de distribuição entre períodos. Por fim, a Seção~\ref{sec:sintese} reúne os principais achados, os resultados de modelos de referência e as limitações que orientam as comparações experimentais do capítulo seguinte.% O detalhamento operacional e os gráficos complementares encontram-se no Apêndice~\ref{ap:dataset}. 
+Os procedimentos e análises estão documentados no repositório do projeto~\citep{rionowcast2026metodo}.
 
 \section{Fontes, domínio e unidades de análise}
 \label{sec:delimitacao}
@@ -73,8 +74,8 @@ células repetidas em patches sobrepostos.
 \label{sec:mascara}
 
 O inventário examinou 3.059.811 PNGs, verificando legibilidade, dimensões, horário nominal, cores e transparência. Desses, 1.697.789 apresentavam paleta meteorológica nos pontos amostrados, 687.993
-continham paleta apenas fora desses pontos e 621.744 eram integralmente transparentes. As demais categorias reuniam conteúdos sujeitos a revisão e erros \citep{projeto_auditoria14m2026}. O
-detalhamento das categorias e a tabela RGB estão no Apêndice~\ref{ap:dataset}, Seção~\ref{ap:dataset-s1}. Um identificador SHA-256 permite reutilizar a decodificação de conteúdos idênticos sem perder
+continham paleta apenas fora desses pontos e 621.744 eram integralmente transparentes. As demais categorias reuniam conteúdos sujeitos a revisão e erros \citep{projeto_auditoria14m2026}. %O detalhamento das categorias e a tabela RGB estão no Apêndice~\ref{ap:dataset}, Seção~\ref{ap:dataset-s1}.
+Um identificador SHA-256 permite reutilizar a decodificação de conteúdos idênticos sem perder
 o vínculo de cada
 arquivo com seu horário.
 
@@ -144,8 +145,8 @@ armazenadas em grupos Zarr, acompanhadas do manifesto de seleção, das coordena
 objetos para treinamento; sua função difere da leitura dos Parquets usada na construção.
 
 Foram selecionados 99.098 caminhos de imagens, correspondentes a 75.682 conteúdos distintos. Bytes idênticos podem ocorrer em diferentes aquisições, especialmente em condições sem eco; a igualdade de
-hashes, isoladamente, não demonstra reutilização da mesma aquisição entre partições. A rastreabilidade combina conteúdo, instante e caminho de origem \citep{projeto_integridade2026}. O
-Apêndice~\ref{ap:dataset}, Seção~\ref{ap:dataset-s2}, registra a geometria dos recortes, os tipos dos arrays e os detalhes necessários à reprodução do armazenamento.
+hashes, isoladamente, não demonstra reutilização da mesma aquisição entre partições. A rastreabilidade combina conteúdo, instante e caminho de origem \citep{projeto_integridade2026}. 
+% O Apêndice~\ref{ap:dataset}, Seção~\ref{ap:dataset-s2}, registra a geometria dos recortes, os tipos dos arrays e os detalhes necessários à reprodução do armazenamento.
 
 \section{Integridade, composição e cobertura}
 \label{sec:qc}
@@ -153,7 +154,7 @@ Apêndice~\ref{ap:dataset}, Seção~\ref{ap:dataset-s2}, registra a geometria do
 
 A validação examinou origem, semântica, alinhamento e armazenamento. A Tabela~\ref{tab:auditorias_validacao_dataset} distingue as contribuições das quatro verificações concluídas. A auditoria integral
 confrontou fontes, campos intermediários e recortes; a inspeção dos tensores verificou coerência interna e denominadores sem repetição por patch; a verificação temporal examinou metadados; e o teste
-do leitor foi amostral. Os procedimentos completos constam do Apêndice~\ref{ap:dataset}, Seção~\ref{ap:dataset-s3}.
+do leitor foi amostral. % Os procedimentos completos constam do Apêndice~\ref{ap:dataset}, Seção~\ref{ap:dataset-s3}.
 
 \begin{table}[htbp]
 \centering\small
@@ -187,7 +188,7 @@ declarado, antes de considerar as exclusões por indisponibilidade, qualidade e 
 
 \begin{table}[htbp]
 \centering\small
-\caption{Composição das partições e extremos temporais observados em UTC. Os intervalos não indicam cobertura contínua.}
+\caption[Composição das partições e extremos temporais observados em UTC]{Composição das partições e extremos temporais observados em UTC. Os intervalos não indicam cobertura contínua.}
 \label{tab:particoes_dataset}
 \label{tab:divisao-conjuntos}
 \begin{tabular}{@{}lrrp{.40\linewidth}@{}}
@@ -232,8 +233,9 @@ diferentes: a caracterização univariada dos preditores usa até 256 posições
 Derivados e estrutura espacial utilizam os campos completos dessas horas.
 
 O agrupamento foi ajustado em 20.000 horas de treino sorteadas sem reposição, após padronização estimada em todo o treinamento. A persistência seleciona até 512 horários de destino e retém apenas
-pares com antecedente disponível na defasagem exata. Os modelos de referência foram ajustados em 512 horas de treino, com até 256 posições válidas por hora, e avaliados em 128 horas por partição
-examinada, usando todos os pixels válidos. A Seção~\ref{ap:dataset-s4} do apêndice reúne os procedimentos. Esses recortes não demonstram representatividade sazonal por construção.
+pares com antecedente disponível na defasagem exata. Os modelos de referência foram ajustados em 512 horas de treino, com até 256 posições válidas por hora, e avaliados em 128 horas por partição examinada, usando todos os pixels válidos. 
+% A Seção~\ref{ap:dataset-s4} do apêndice reúne os procedimentos.
+Esses recortes não demonstram representatividade sazonal por construção.
 
 \subsection{Desbalanceamento e classes de intensidade}
 \label{predominuxe2ncia-da-ausuxeancia-de-eco}
@@ -302,9 +304,9 @@ D_{a,b}=\sqrt{(u_b-u_a)^2+(v_b-v_a)^2}.
 As diferenças térmicas são $T_{500}-T_{850}$ e $T_{850}-T_{2m}$, e a de umidade, $r_{500}-r_{850}$. Essas grandezas não são derivadas por distância vertical nem índices de instabilidade por definição.
 
 Em 512 horas, correspondentes a 3.010.560 posições por variável, os módulos médios do vento são 2,97, 4,73 e 10,46 m/s em 10 m, 850 e 500 hPa. Os contrastes térmicos médios são $-23{,}45$ e $-7{,}18$
-K, e o de umidade é $-40{,}70$ pontos percentuais. As diferenças vetoriais médias são 4,65 e 10,05 m/s. Os desvios-padrão estão na Seção~\ref{ap:dataset-s4} do apêndice. Por serem funções
-determinísticas dos canais
-originais, os derivados alteram a representação, sem acrescentar observações independentes; seu benefício será avaliado pelas ablações.
+K, e o de umidade é $-40{,}70$ pontos percentuais. As diferenças vetoriais médias são 4,65 e 10,05 m/s. 
+% Os desvios-padrão estão na Seção~\ref{ap:dataset-s4} do apêndice.
+Por serem funções determinísticas dos canais originais, os derivados alteram a representação, sem acrescentar observações independentes; seu benefício será avaliado pelas ablações.
 
 \section{Associações entre o ambiente atmosférico e os ecos}
 \label{sec:associacoes}
@@ -333,8 +335,8 @@ Os ambientes com e sem evento foram comparados pela diferença padronizada de m�
 \citep{austin2009}. Nas 7.578 horas de treino com algum pixel $\geq45$ dBZ, os contrastes são 0,972 para \texttt{tcwv}, 0,642 para \texttt{r\_500}, 0,610 para \texttt{t2m} e 0,563 para \texttt{v10}.
 Para $\geq40$ dBZ, o contraste de \texttt{tcwv} é 0,952. Esses resultados associam ambientes mais úmidos à ocorrência de ecos intensos, sem demonstrar suficiência de uma família de preditores.
 
-Para $\geq50$ dBZ, o contraste de \texttt{tcwv} cai para 0,356, em um grupo de 463 horas de treino. A escassez espacial, a composição dos casos e a quantização impedem interpretar essa redução como
-reversão simples de um mecanismo meteorológico. A fórmula e o gráfico completo dos contrastes constam da Seção~\ref{ap:dataset-s5} do apêndice.
+Para $\geq50$ dBZ, o contraste de \texttt{tcwv} cai para 0,356, em um grupo de 463 horas de treino. A escassez espacial, a composição dos casos e a quantização impedem interpretar essa redução como reversão simples de um mecanismo meteorológico.
+% A fórmula e o gráfico completo dos contrastes constam da Seção~\ref{ap:dataset-s5} do apêndice.
 
 \subsection{Associação local e limite da informação agregada}
 \label{sec:associacoes-espaciais}
@@ -362,9 +364,11 @@ O ciclo diurno, interpretado em hora local com conversão histórica do fuso, ap
 aproximadamente 1,47 ponto percentual. O máximo vespertino é compatível com modulação diurna, mas não permite atribuição exclusiva ao aquecimento local: regimes, sazonalidade e duração dos sistemas
 também contribuem para o perfil.
 
+\begin{comment}
 Os gráficos sazonais e diurnos da Seção~\ref{ap:dataset-s5} do apêndice preservam as curvas por limiar e os respectivos suportes. A composição parcial das estações nos testes é relevante: SON de 2023
 contém apenas
 setembro e DJF de 2024, apenas dezembro. Por isso, os contrastes não equivalem a comparações entre estações completas.
+\end{comment}
 
 \subsection{Dependência temporal e persistência dos campos}
 \label{sec:temporal}
@@ -424,8 +428,8 @@ explicam 27,84\% e 21,97\% da variância, acumulando 49,80\%; quatro acumulam 75
 representam a maior parte da variabilidade \citep{jolliffe2016}.
 
 Na primeira componente, destacam-se os coeficientes de \texttt{t\_850} e \texttt{t2m}, aproximadamente 0,486 e 0,418; na segunda, \texttt{tcwv}, com magnitude 0,444. São coeficientes de autovetores,
-de sinal global arbitrário, e não correlações entre canal e componente. A PCA descreve os preditores sem utilizar o alvo; baixa contribuição à variância não implica irrelevância para eventos raros. A
-matriz completa está no Apêndice~\ref{ap:dataset}.
+de sinal global arbitrário, e não correlações entre canal e componente. A PCA descreve os preditores sem utilizar o alvo; baixa contribuição à variância não implica irrelevância para eventos raros.
+% A matriz completa está no Apêndice~\ref{ap:dataset}.
 
 \subsection{Regimes estatísticos}
 \label{sec:regimes}
@@ -436,7 +440,7 @@ ocorrência de ecos fortes distintas.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Ocorrência de ecos nos regimes de treinamento. Frequências por pixel e por horário utilizam denominadores distintos.}
+\caption[Ocorrência de ecos nos regimes de treinamento.]{Ocorrência de ecos nos regimes de treinamento. Frequências por pixel e por horário utilizam denominadores distintos.}
 \label{tab:regimes_refletividade}
 \begin{tabular}{@{}rrp{.28\linewidth}p{.30\linewidth}@{}}
 \toprule
@@ -453,7 +457,8 @@ Regime & Horários & Pixels válidos com eco $\geq20$ dBZ (\%) & Horas com algum
 
 O grupo 1 reúne 19.259 horas, com 4,005\% dos pixels válidos apresentando eco e 38,17\% dos horários com algum pixel $\geq40$ dBZ. No grupo 4, essas frequências são 0,109\% e 4,71\%. Os rótulos são
 arbitrários e o número de grupos corresponde à configuração utilizada, sem demonstração de otimalidade. Sua interpretação como sistemas meteorológicos exigiria examinar centroides físicos, composição
-sazonal, exemplos sinóticos e estabilidade. Os centroides e a distribuição entre partições estão na Seção~\ref{ap:dataset-s5} do apêndice.
+sazonal, exemplos sinóticos e estabilidade. 
+% Os centroides e a distribuição entre partições estão na Seção~\ref{ap:dataset-s5} do apêndice.
 
 \subsection{Mudanças de distribuição e composição temporal}
 \label{sec:shift}
@@ -490,8 +495,8 @@ avaliar ocorrência, intensidade e estrutura espacial conjuntamente.
 
 Os modelos de referência ilustram a diferença entre erro médio e detecção. Em 128 horas de validação, com 749.256 pixels válidos, o modelo sempre sem eco apresentou MSE de 0,003607 e MAE de 0,007534,
 enquanto a regressão ridge apresentou 0,003417 e 0,014267, respectivamente, na escala $C/50$. As saídas ridge foram truncadas para $[0,1]$ antes da avaliação. A redução do MSE foi de 5,26\%,
-acompanhada de aumento do MAE. Ambos, assim como o modelo de média do treino, obtiveram CSI igual a zero em 20 dBZ: zero acertos, zero falsos alarmes e 12.226 omissões. O gráfico comparativo consta do
-Apêndice~\ref{ap:dataset}.
+acompanhada de aumento do MAE. Ambos, assim como o modelo de média do treino, obtiveram CSI igual a zero em 20 dBZ: zero acertos, zero falsos alarmes e 12.226 omissões.
+%O gráfico comparativo consta do Apêndice~\ref{ap:dataset}.
 
 Esses resultados preliminares não comprovam ausência de informação no ERA5 nem antecipam vantagem da difusão. Demonstram que a redução do erro quadrático, nessa amostra e regra de decisão, não
 produziu detecção no limiar considerado. A comparação com modelos posteriores deverá usar os mesmos horários e suportes, além de separar a previsão determinística da qualidade probabilística dos

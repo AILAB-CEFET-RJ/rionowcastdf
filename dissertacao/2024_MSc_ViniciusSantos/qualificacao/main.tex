@@ -1,0 +1,783 @@
+\documentclass{beamer}
+\usepackage[utf8]{inputenc}
+% \usetheme[outer/progressbar=foot]{metropolis}
+
+\usecolortheme{orchid}
+\usepackage{helvet}
+\usepackage{amsmath, amsfonts, amssymb}
+\usepackage{tikz}
+\usepackage{circuitikz}
+\usetikzlibrary{positioning}
+\usepackage{multicol}
+\usepackage{tabularx}     
+\usepackage{array}        
+\usepackage{booktabs}     
+\usepackage{multirow}
+
+\usetheme{metropolis}
+
+\setbeamertemplate{title page}{
+    \vbox{}
+    \vfill
+    \begin{center}
+        {\usebeamerfont{title}\inserttitle\par}
+        \vspace{0.5em}
+        {\usebeamerfont{subtitle}\insertsubtitle\par}
+        \vspace{1em}
+        {\usebeamerfont{author}\insertauthor\par}
+        \vspace{0.5em}
+        {\usebeamerfont{institute}\insertinstitute\par}
+        \vspace{0.5em}
+        {\usebeamerfont{date}\insertdate\par}
+    \end{center}
+    \vfill
+
+    \begin{center}
+        \includegraphics[scale=0.18]{imagens/logo-cefet.png}\hspace{1cm}
+        \includegraphics[scale=0.18]{imagens/logo-ppcic.png}\hspace{1cm}
+        \includegraphics[scale=0.08]{imagens/AILab-logo.png}
+    \end{center}
+    \vspace{0.5cm}
+}
+
+% \addtobeamertemplate{title page}{}{
+%     \vspace{1cm}
+%     \begin{center}
+%         \includegraphics[scale=0.18]{imagens/logo-cefet.png}\hspace{1cm}
+%         \includegraphics[scale=0.18]{imagens/logo-ppcic.png}\hspace{1cm}
+%         \includegraphics[scale=0.08]{imagens/AILab-logo.png}
+%     \end{center}
+% }
+
+\setbeamercovered{transparent}
+\newcommand{\ipause}{\item\pause}
+
+% PARAMETRO: defina uma das opções abaixo, conforme o seu caso: 
+%  - EIC para alunos de graduação;
+%  - PPCIC para alunos de mestrado.
+\newcommand{\insttype}{Escola de Informática e Computação (EIC)\\CEFET/RJ}
+% \newcommand{\insttype}{Programa de Pós-Graduação em Ciência da Computação (PPCIC)\\CEFET/RJ}
+
+\title[Título]{Título}
+
+\subtitle{Proposta de Dissertação}
+
+\author{
+    Seu Nome Completo \\[2mm] % adicione mais desse, no caso de TCC em grupo.
+    \small Orientador: Prof. Eduardo Bezerra \\
+    \small Coorientador: Prof. Fulano de Tal
+}
+
+% use UM ou OUTRO abaixo, conforme seu caso
+% \institute[Cefet/RJ]{Programa de Pós-Graduação em Ciência da Computação}
+\institute[Cefet/RJ]{\insttype}
+
+% defina mês a ano de sua apresentação
+\date{MÊS/ANO}
+
+
+\AtBeginSection[]{
+  \begin{frame}[plain]
+    \centering
+    \vfill
+    {\usebeamerfont{section title}\usebeamercolor[fg]{section title}\LARGE\insertsectionhead}
+    \vfill
+  \end{frame}
+}
+
+\begin{document}
+
+% {
+% \logo{%
+%   \makebox[1.0\paperwidth]{%
+%     \hfill
+%     \begin{minipage}[b]{0.3\paperwidth}
+%         \centering
+%         \includegraphics[scale=0.2]{imagens/logo-cefet.png}\hspace{1cm}
+%         \includegraphics[scale=0.25]{imagens/EIC-logo.png}\hspace{1cm}
+%         \includegraphics[scale=0.1]{imagens/AILab-logo.png}
+%     \end{minipage}
+%   }%
+% }
+% \begin{frame}
+% 	\titlepage
+% \end{frame}
+% }
+
+\begin{frame}[plain]
+    \titlepage
+\end{frame}
+
+\begin{frame}{Sumário}
+    \tableofcontents
+\end{frame}
+
+\section{Introdução}
+    % \subsection{Contextualização}
+	\begin{frame}
+		\frametitle{Contextualização}
+			\begin{itemize}
+				\item O mercado financeiro é um pilar essencial da economia;  
+                \item Suas séries temporais são complexas, dinâmicas e não lineares;
+                \item O aprendizado por reforço aprende com tentativa, erro e feedback.  
+			\end{itemize}
+            \begin{center}
+                    \includegraphics[scale=0.4]{imagens/mercado-financeiro-divisao.png}
+                \end{center}
+	\end{frame}
+
+\begin{frame}
+	\frametitle{Justificativa}
+		\begin{itemize}
+			\item Otimização integral de todo o processo;
+            \item Construção automática e inteligente do sistema de negociação; 
+            \item Treinamento realizado diretamente em ambientes de simulação; 
+	    \end{itemize}
+        \begin{center}
+            \includegraphics[scale=0.27]{imagens/investimentos-financas-pessoais-robo-inteligencia-artificial-dinheiro-bolsa-de-valores-mercado-1555420442982_v2_900x506.jpg}
+        \end{center}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Objetivos}
+	\begin{itemize}
+        \item Objetivo principal: desenvolver uma técnica de aprendizado por reforço profundo para transações de \textit{day trading}.  
+        \item Objetivos secundários:  
+        \begin{itemize}
+            \item Modelar operações como um Processo de Decisão de Markov;  
+            \item Comparar desempenho com métodos da literatura;
+            \item Realizar análises experimentais via simulações.  
+        \end{itemize}
+    \end{itemize}
+\end{frame}
+    
+% ------------ Fundamentação Teórica ------------ 
+\section{Fundamentação Teórica}
+
+\begin{frame}
+	\frametitle{Mercado financeiro}
+	\begin{itemize}
+        \item O mercado financeiro negocia ativos diversos, como ações, títulos e moedas.  
+        \item Alta volatilidade e ruído dificultam prever preços com precisão.  
+        \begin{center}
+            \includegraphics[scale=0.35]{imagens/tarifas_eua.png}
+        \end{center}
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Aprendizado por reforço}
+	\begin{itemize}
+        \item Aprendizado por reforço maximiza recompensas por experiência.  
+        \item Identifica ações que otimizam a recompensa.  
+        \item Aprende interagindo com o ambiente.  
+        \item Pode ser modelado por um Processo de Decisão de Markov.  
+    \end{itemize}
+    \begin{center}
+        \includegraphics[scale=0.13]{imagens/Aprendizado_por_Reforço.png}
+    \end{center}
+\end{frame}
+
+        % \subsubsection{Processo de Decisão de Markov}
+\begin{frame}
+\frametitle{Processo de Decisão de Markov}
+
+\begin{enumerate}
+    \item Espaço de estados ($S$): possíveis estados observáveis.  
+    \item Espaço de ações ($A$): ações disponíveis ao agente.  
+    \item Estado inicial: $s_1 \in S$.  
+    \item Recompensa: $r: S \times A \rightarrow \mathbb{R}$.  
+    \item Probabilidade de transição: $p(s_{t+1}|s_t,a_t)$, obedecendo ao modelo de Markov.  
+    \begin{center}
+        \includegraphics[scale=0.3]{imagens/arquitetura_aprendizado_reforco.png}
+    \end{center}
+    \end{enumerate}
+\end{frame}
+
+        % \subsubsection{Conceitos básicos}
+        \begin{frame}
+            \frametitle{Conceitos básicos}
+            \begin{itemize}
+                \item \textit{Exploration vs. Exploitation} – equilibrar novas descobertas e uso do conhecimento adquirido.
+                \begin{center}
+                    \includegraphics[scale=0.5]{imagens/exploration_vs_exploitaition.png}
+                \end{center}
+                
+                \item Objetivo do Aprendizado por Reforço: encontrar a política ótima que maximize o retorno acumulado.
+
+                \end{itemize}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Conceitos básicos}
+    \begin{itemize}
+    \item Principais abordagens:
+        \begin{itemize}
+        \item \textbf{Tabulares}: atualizam valores para estados e ações discretos.  
+        \item \textbf{Políticas}: parametrizam a política em espaços contínuos.  
+        \item \textbf{Ator-Crítico}: ator decide; crítico avalia $Q^{\pi}(s,a)$.  
+    \end{itemize}
+    \end{itemize}        
+\end{frame}
+
+\begin{frame}
+\frametitle{Métodos Ator-Crítico}
+    \begin{itemize}
+        \item Combina gradiente de política com estimativa de $Q^{\pi}(s,a)$.  
+        \item Estrutura: \textbf{Ator} decide; \textbf{Crítico} avalia.  
+        \item Parâmetros ajustados continuamente.  
+        \item Modos: \textbf{Estocástico} $\pi_{\theta}(a_t|s_t)$; \textbf{Determinístico} $a_t = \mu_{\theta}(s_t)$.  
+    \end{itemize}
+    \begin{center}
+        \includegraphics[scale=0.25]{imagens/Figura-43-Metodo-Ator-Critico-para-aprendizagem-por-reforco.png}
+    \end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Algoritmos Avaliados}
+
+\begin{itemize}
+    \item \textbf{PPO:} Política estocástica com clipping, garantindo atualizações estáveis.
+    \item \textbf{A2C:} Estrutura ator-crítico que usa vantagem para reduzir variância.
+    \item \textbf{DDPG:} Política determinística para ações contínuas com redes-alvo e replay.
+    \item \textbf{SAC:} Método off-policy que maximiza retorno e entropia, com dois críticos.
+\end{itemize}
+
+\end{frame}
+
+% ------------ Trabalhos Relacionados ------------ 
+\section{Trabalhos Relacionados}
+
+\begin{frame}{Panorama da Literatura}
+    \begin{itemize}
+        \item A literatura é dominada por métodos baseados em valor, especialmente o DQN e suas variações.
+        \item Esses algoritmos são preferidos por sua simplicidade e adequação a espaços de ação discretos.
+        \item O uso de ações discretas limita a aplicação desses métodos em ambientes reais de mercado.
+        \item Em cenários intradiários, o DQN apresenta instabilidade e depende fortemente de ajustes adicionais.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Limitações da Literatura}
+    \begin{itemize}
+        \item A maioria dos estudos utiliza dados em granularidade diária ou horária.
+        \item Poucos trabalhos consideram múltiplos ativos simultaneamente.
+        \item Dados reais de microestrutura e livro de ofertas praticamente não são utilizados.
+        \item Custos de transação, slippage e latência são frequentemente ignorados.
+    \end{itemize}    
+\end{frame}
+
+\begin{frame}{Contribuições do Presente Trabalho}
+    \begin{itemize}
+        \item O estudo utiliza dados intradiários do CBOE com granularidade minuto a minuto.
+        \item O modelo incorpora os dez níveis do livro de ofertas simultaneamente.
+        \item A abordagem é multiativo e baseada em ações contínuas no intervalo $[-1,1]$.
+        \item Slippage e latência são modelados explicitamente no ambiente de simulação.
+    \end{itemize}    
+\end{frame}
+
+% ------------ Metodologia ------------ 
+\section{Metodologia}
+
+\begin{frame}
+    \frametitle{Formulação do Problema}
+
+    \begin{figure}[htb]
+    \centering
+    \begin{tikzpicture}[
+        node distance=1.0cm,
+        every node/.style={font=\small},
+        box/.style={
+            rectangle, rounded corners,
+            draw, align=center,
+            minimum width=2.5cm,
+            minimum height=1cm
+        },
+        smallbox/.style={
+            rectangle, rounded corners,
+            draw, align=center,
+            minimum width=2.0cm,
+            minimum height=1cm
+        },
+        decision/.style={
+            rectangle, rounded corners,
+            draw, align=center,
+            minimum width=2.0cm,
+            minimum height=1cm
+        },
+        arrow/.style={->, thick}
+    ]
+    
+    % Nós principais
+    \node[box] (estado) {1 - Estado atual\\ do algoritmo \\ (com as \\ informações \\ passadas)};
+    \node[smallbox, right=0.8cm of estado] (entender) {2 - Análise da\\ variação\\ futura};
+    
+    % Decisão e novo estado
+    \node[decision, right=0.8cm of entender] (decisao) {3 - Decisão};
+    \node[smallbox, right=0.8cm of decisao] (novo) {4 - Novo\\ estado};
+    
+    % Conexões principais
+    \draw[arrow] (estado) -- (entender);
+    \draw[arrow] (entender) -- (decisao);
+    \draw[arrow] (decisao) -- (novo);
+    
+    % ---- Retroalimentação por cima ----
+    \draw[arrow]
+        (novo.north) 
+            .. controls +(0,3) and +(0,3) ..
+        node[midway, above, yshift=2mm]{\small Retroalimentação}
+            (estado.north);
+    
+    \end{tikzpicture}
+    \label{fig:processo-decisao-algoritmo}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Obtenção de Dados}
+    \begin{center}
+        \includegraphics[scale=0.35]{imagens/01_arquitetura_scrapper.png}
+    \end{center}
+\end{frame}
+
+        \begin{frame}
+        \frametitle{Tratamento dos Dados}
+
+        \begin{itemize}
+    \item Conversão para formatos padronizados, como harmonização de tipos numéricos e normalização de separadores decimais.  
+    \item Remoção de valores ausentes, que correspondiam a 4\% dos dados.
+    \item Remoção de valores duplicados, que correspondiam a 7\% dos dados.
+\end{itemize}
+
+\begin{table}[htb]
+            \centering
+            \resizebox{\textwidth}{!}{%
+            \begin{tabular}{ccrrrrc}
+            \hline
+\textbf{Data} &
+\textbf{Hora} &
+\textbf{Ações - Livro de ofertas} &
+\textbf{Preços - Livro de ofertas} &
+\textbf{Preço por Ação - Últimas 10 transações} &
+\textbf{Ações vendidas - Últimas 10 transações} &
+\textbf{Tipo de transação - Livro de ofertas} \\
+\midrule
+
+asks \\
+2024-07-10 & 11:21:47 & 130,0 & 230,98 & 230,900 & 1,0   & asks \\
+2024-07-10 & 11:21:47 & 100,0 & 230,97 & 230,900 & 400,0 & asks \\
+2024-07-10 & 11:21:46 & 30,0  & 230,96 & 230,910 & 48,0  & asks \\
+2024-07-10 & 11:21:47 & 6,0   & 230,95 & 230,910 & 52,0  & asks \\
+2024-07-10 & 11:21:43 & 110,0 & 230,92 & 230,910 & 1,0   & asks \\
+2024-07-10 & 11:21:41 & 30,0  & 230,91 & 230,911 & 1,0   & bids \\
+2024-07-10 & 11:21:40 & 222,0 & 230,90 & 230,920 & 3,0   & bids \\
+2024-07-10 & 11:21:40 & 10,0  & 230,89 & 230,920 & 5,0   & bids \\
+2024-07-10 & 11:21:40 & 336,0 & 230,88 & 230,920 & 7,0   & bids \\
+\bottomrule
+\end{tabular}
+}%
+\end{table}
+            
+ \end{frame}
+
+    \begin{frame}
+        \frametitle{Construção das Entradas do Agente}
+
+        \begin{itemize}
+    \item Cinco melhores preços de compra (bid) e respectivas quantidades.
+    \item Cinco melhores preços de venda (ask) e respectivas quantidades.
+    \item Preços das últimas dez negociações efetivamente realizadas.
+    \item Quantidades negociadas nas últimas dez transações.
+    \item Dados internos do agente: saldo disponível, capital investido, quantidade de cotas em carteira. 
+\end{itemize}
+
+ \end{frame}
+
+    \begin{frame}
+        \frametitle{Construção das Entradas do Agente}
+
+        \begin{itemize}
+    \item Normalização e padronização dos dados de entradas
+        \begin{itemize}
+            \item Variações percentuais: Preços e quantidades do livro de ofertas
+            \item Retornos logarítmicos: Preços das últimas negociações.
+            \item Normalização min-max: Quantidades negociadas.
+            \item Valores máximos: Variáveis internas
+        \end{itemize}
+    \item Agregação temporal: Janela deslizante contendo as últimas $\mu$ observações.
+\end{itemize}
+
+ \end{frame}
+
+\begin{frame}
+    \frametitle{Processo de Decisão de Markov - Estados}
+        \begin{itemize}
+            \item O estado $s_t$ combina informações do livro de ofertas, transações recentes e dados internos do agente.
+            \item Cada observação $x_t$ representa vetores de mercado e da posição do agente.
+            \item O estado final é um tensor $s_t \in \mathbb{R}^{\mu \times d}$ formado por uma janela temporal de $\mu$ observações.
+            \item O episódio termina se o patrimônio cair abaixo do limiar $\varepsilon$ ou quando os dados se esgotam.
+        \end{itemize}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Processo de Decisão de Markov - Ações}
+    Ações: Espaço contínuo de $[-1, 1]$
+        \begin{itemize}
+            \item Intervalo $[-1, -\delta[$: aciona operações de venda.
+            \item Intervalo $[\delta, 1[$: aciona operações de compra;
+            \item Intervalo $[-\delta, \delta[$: nenhuma operação é executada.
+        \end{itemize}
+\end{frame}
+
+\begin{frame}        
+    \frametitle{Processo de Decisão de Markov - Função Recompensa}
+    \begin{itemize}
+        \item Função local: $r_t = q \cdot (p_{t-1} - p_t)$
+        \item Função lucro líquido: $l_t = l_{bt} - \theta - t_t$
+        \item Função diferencial de lucro líquido: $r_t = l_{t-1} - l_t$
+    \end{itemize}
+\end{frame}
+
+        \begin{frame}
+        \frametitle{Treinamento e Avaliação do Agente - Validação Cruzada}
+
+       \begin{center}
+        \includegraphics[scale=0.35]{imagens/15_validacao_cruzada.png}
+        \end{center}
+
+ \end{frame}
+
+     \begin{frame}
+        \frametitle{Treinamento e Avaliação do Agente - Métricas utilizadas}
+
+       \begin{itemize}
+        \item Média do lucro líquido do teste.
+        \item Desvio padrão do lucro líquido do teste.
+        \item Máxima perda acumulada do teste.
+        \item Retorno do teste.
+        \item Retorno dos índices comparativos.
+    \end{itemize}
+
+ \end{frame}
+
+% --------------- Conclusão --------------- 
+\section{Avaliação experimental}
+
+\begin{frame}
+    \frametitle{Teste de Tendência – Mann-Kendall}
+            \begin{itemize}
+                \item Identifica tendências monotônicas crescentes ou decrescentes.
+                
+                \item Resultados:
+                    \begin{itemize}
+                        \item 15 empresas com tendência crescente
+                        
+                        \item 3 sem tendência significativa
+                        
+                        \item 1 decrescente (Coca-Cola)
+                
+                    \end{itemize}
+            
+
+            \end{itemize}
+
+            \begin{center}
+        \includegraphics[scale=0.3]{imagens/mann-kendal.png}
+    \end{center}
+ \end{frame}
+
+\begin{frame}
+    \frametitle{Experimentos de sensibilidade às variáveis de estado}
+    \begin{table}[htb]
+    \centering
+            \resizebox{\textwidth}{!}{%
+            \begin{tabular}{ccrc}
+            \hline
+\textbf{Nome da informação} & \textbf{Explicação da informação} & \textbf{Retorno (\%)} & \textbf{Máx. Perda Acumulada} \\
+\hline
+\textbf{Todas as informações (Baseline)} & Todas as informações disponíveis & 15,9\% & -2,02 \\
+
+\textbf{Removendo a coluna \textit{Shares}} & Quantitativo de ações negociadas & 19,5\% & -1,74 \\
+
+\textbf{Removendo a coluna \textit{Prices}} & Valor das ações negociadas & 3,8\% & -3,19 \\
+
+\textbf{Removendo as colunas \textit{Time}} & Informações de Data e Tempo & -19,2\% & -3,17 \\
+
+\textbf{Removendo a coluna \textit{Last\_10\_Prices}} & Preços das ações nas últimas 10 transações & -12,6\% & -2,84 \\
+
+\textbf{Removendo a coluna \textit{Last\_10\_Shares}} & Quantitativo das ações as últimas 10 transações & 27,5\% & -2,39  \\
+\hline
+        \end{tabular}%
+}
+        \end{table}
+
+        \begin{itemize}
+                \item Dependência de informação de preço e de tempo
+                
+                \item Históricos de quantidade podem gerar ruído e não melhoram a previsibilidade.
+            \end{itemize}
+ \end{frame}
+        
+        \begin{frame}
+        \frametitle{Comparação de arquiteturas de aprendizado por reforço profundo}
+        \begin{table}[htb]
+            \centering
+            \resizebox{\textwidth}{!}{%
+            \begin{tabular}{crrrr}
+            \hline
+\textbf{Algoritmo} & \textbf{Lucro líquido do portfólio} & \textbf{Desvio Padrão do lucro líquido do portfólio} & \textbf{Retorno do portfólio} & \textbf{Máx. Perda Acumulada} \\
+\hline
+A2C & 162,30 & $\pm$9,93 & 13,83\% & -1,57 \\
+
+SAC & 224,90 & $\pm$11,81 & 19,16\% & -1,66 \\
+
+DDPG & 222,890 & $\pm$15,42 & 18,99\% & -1,51 \\
+
+\textbf{PPO} & 229,89 & $\pm$13,16 & \textbf{19,59\%} & -1,37  \\
+\hline
+        \end{tabular}%
+}
+        \end{table}
+
+        \begin{itemize}
+                \item O PPO apresentou o maior retorno e a menor perda acumulada entre as arquiteturas avaliadas.
+
+            \end{itemize}
+ \end{frame}
+            
+        \begin{frame}
+        \frametitle{Treinamento e teste para uma mesma ação}
+        \begin{table}[htb]
+            \centering
+            % \caption[Resultados treinando e testando o agente para uma mesma ação]{Resultados comparativos entre o agente de aprendizado por reforço e a estratégia \textit{Buy and Hold} por empresa.}
+            \resizebox{\textwidth}{!}{%
+            \begin{tabular}{lrrrrrrrrr}
+            \hline
+            \textbf{Empresa} & \textbf{Valor Inicial} & \textbf{Valor Final Médio (Agente)} & \textbf{Média Lucro Agente} & \textbf{Retorno Agente (\%)} & \textbf{Desvio Padrão Agente} & \textbf{\% Iterações com Lucro} & \textbf{Média Lucro Buy \& Hold} & \textbf{Retorno Buy \& Hold (\%)} & \textbf{Diferença (p.p)} \\
+\hline
+
+American Airlines  & 14,41 & 15,73 & 1,32 & \textbf{9,13\%} & 0,91 & 90\% & 0,04 & 0,29\% & \textbf{8,84 }\\
+
+Apple & 241,65 & 258,96 & 17,31 & \textbf{7,16\%} & 11,68 & 90\% & -0,31 & -0,13\% & \textbf{7,29} \\
+
+Bank of America & 46,14 & 50,50 & 4,36 & \textbf{9,46\%} & 0,43 & 100\% & 0,58 & 1,26\% & \textbf{8,20} \\
+
+Cisco & 51,50 & 58,67 & 7,17 & \textbf{13,92\%} & 1,82 & 100\% & 1,94 & 3,76\% & \textbf{10,17} \\
+
+Citigroup & 49,78 & 57,54 & 7,76 & \textbf{15,59\%} & 4,23 & 90\% & 4,94 & 9,93\% & \textbf{5,65} \\
+
+Coca-Cola & 70,64 & 77,63 & 6,99 & \textbf{9,90\%} & 1,19 & 100\% & -0,16 & -0,23\% & \textbf{10,13} \\
+
+Delta Air Lines & 50,15 & 56,43 & 6,28 & \textbf{12,51\%} & 3,13 & 100\% & 1,38 & 2,75\% & \textbf{9,76} \\
+
+Ford & 9,63 & 10,74 & 1,11 & \textbf{11,52\%} & 0,45 & 100\% & 0,14 & 1,50\% & \textbf{10,02} \\
+
+Freport-Mcmoran & 55,00 & 58,98 & 3,98 & \textbf{7,24\%} & 3,88 & 90\% & 0,08 & 0,15\% & \textbf{7,09} \\
+
+General Motors & 42,00 & 47,60 & 5,60 & \textbf{13,34\%} & 1,72 & 100\% & 0,93 & 2,22\% & \textbf{11,12} \\
+
+Intel Corp & 24,50 & 26,37 & 1,87 & \textbf{7,64\%} & 1,25 & 80\% & -0,59 & -2,39\% & \textbf{10,03} \\
+
+JP Morgan & 256,03 & 286,58 & 30,55 & \textbf{11,93\%} & 9,82 & 100\% & 6,47 & 2,53\% & \textbf{9,41} \\
+
+Microsoft & 398,91 & 444,90 & 45,99 & \textbf{11,53\%} & 13,32 & 100\% & 15,14 & 3,80\% & \textbf{7,73} \\
+
+Morgan Stanley & 141,97 & 155,50 & 13,53 & \textbf{9,53\%} & 6,74 & 90\% & 2,61 & 1,84\% & \textbf{7,69} \\
+
+Newmont & 43,25 & 49,71 & 6,46 & \textbf{14,93\%} & 2,88 & 100\% & 3,28 & 7,59\% & \textbf{7,34} \\
+
+Norwegian & 26,57 & 28,51 & 1,94 & \textbf{7,29\%} & 0,18 & 100\% & 0,80 & 3,02\% & \textbf{4,27} \\
+
+Pfizer & 26,32 & 28,42 & 2,10 & \textbf{7,98\%} & 1,20 & 90\% & -0,23 & -0,88\% & \textbf{8,86} \\
+
+Tesla & 303,88 & 324,60 & 20,72 & \textbf{6,82\%} & 13,72 & 80\% & 6,93 & 2,28\% & \textbf{4,54}\\
+        \hline
+        \end{tabular}%
+}
+        \end{table}
+
+        \begin{itemize}
+                \item Agente superou Buy \& Hold em 100\% das ações.
+                \item Destaques: General Motors (+11,12 p.p.), Intel (+10,03 p.p.).
+                % \item Conclusão: agente adaptativo e potencialmente mais rentável.
+            \end{itemize}
+ \end{frame}
+
+\begin{frame}
+        \frametitle{Treinamento e teste para uma mesma ação}
+        \begin{table}[htb]
+            \centering
+            % \caption[Resultados treinando e testando o agente para uma mesma ação]{Resultados comparativos entre o agente de aprendizado por reforço e a estratégia \textit{Buy and Hold} por empresa.}
+            \resizebox{\textwidth}{!}{%
+            \begin{tabular}{llrrrlrr}
+            \hline
+\textbf{Empresa} & \textbf{Teste Estatístico} & \textbf{Média Agente} & \textbf{Média Buy \& Hold} & \textbf{p-valor} & \textbf{Teste Significativo?} & \textbf{IC95 Agente} & \textbf{IC95 Buy \& Hold} \\
+            \hline
+
+American Airlines & t de Student & 1,32 & 0,04 & 0,006 & Sim & (0,75; 1,88) & (-0,65; 0,73) \\
+
+Apple & Mann--Whitney & 17,31 & -0,31 & 0,002 & Sim & (10,07; 24,55) & (-9,72; 9,10) \\
+
+Bank of America & Mann--Whitney & 4,36 & 0,58 & 0,001 & Sim & (4,10; 4,63) & (-1,47; 2,63) \\
+
+Cisco & Mann--Whitney & 7,17 & 1,94 & 0,004 & Sim & (6,04; 8,30) & (-0,91; 4,78) \\
+
+Citigroup & t de Student & 7,76 & 4,94 & 0,192 & Não & (5,14; 10,38) & (-0,58; 10,47) \\
+
+Coca-Cola & Mann--Whitney & 6,99 & -0,16 & 0,000 & Sim & (6,26; 7,73) & (-0,92; 0,59) \\
+
+Delta Air Lines & Mann--Whitney & 6,28 & 1,38 & 0,027 & Sim & (4,34; 8,21) & (-2,36; 5,12) \\
+
+Ford & Mann--Whitney & 1,11 & 0,14 & 0,001 & Sim & (0,83; 1,39) & (-0,24; 0,53) \\
+
+Freeport-Mcmoran & t de Student & 3,98 & 0,08 & 0,085 & Não & (1,58; 6,39) & (-4,60; 4,77) \\
+
+General Motors & t de Student & 5,60 & 0,93 & 0,012 & Sim & (4,54; 6,67) & (-1,20; 3,07) \\
+
+Intel & Mann--Whitney & 1,87 & -0,59 & 0,003 & Sim & (1,09; 2,65) & (-1,88; 0,71) \\
+
+JP Morgan & Mann--Whitney & 30,55 & 6,47 & 0,001 & Sim & (24,46; 36,64) & (-2,70; 15,63) \\
+
+Microsoft & t de Student & 45,99 & 15,14 & 0,000 & Sim & (37,74; 54,25) & (4,13; 26,15) \\
+
+Morgan Stanley & t de Student & 13,53 & 2,61 & 0,002 & Sim & (9,35; 17,70) & (-2,08; 7,30) \\
+
+Newmont & t de Student & 6,46 & 3,28 & 0,037 & Sim & (4,67; 8,24) & (0,56; 6,00) \\
+
+Norwegian & t de Student & 1,94 & 0,80 & 0,062 & Não & (1,83; 2,05) & (-0,50; 2,11) \\
+
+Pfizer & Mann--Whitney & 2,10 & -0,23 & 0,001 & Sim & (1,36; 2,84) & (-1,14; 0,68) \\
+
+Tesla & Mann--Whitney & 20,72 & 6,93 & 0,038 & Sim & (12,22; 29,23) & (-11,50; 25,35) \\
+        \hline
+        \end{tabular}%
+}
+        \end{table}
+
+        \begin{itemize}
+                \item Significância estatística em 88\% dos casos
+                \item Não houve significância estatística apenas para a Freeport-Mcmoran e Norwegian
+            \end{itemize}
+ \end{frame}
+
+        \begin{frame}
+        \frametitle{Treinamento e teste para ações diferentes}
+        \begin{table}[htb]
+            \centering
+            \resizebox{\textwidth}{!}{%
+            \begin{tabular}{l l r r r l}
+            \hline
+\textbf{Empresa Treino} & \textbf{Empresa Teste} & \textbf{Retorno no teste} & \textbf{Retorno no teste anterior} & \textbf{Retorno \textit{Buy and Hold}(\%)} & \textbf{Significância Estatística} \\
+\hline
+Bank of America  & JP Morgan & \textbf{12,45}\% & 11,93\% & 2,53\% & Sim \\
+
+Bank of America  & Morgan Stanley & \textbf{10,49\%} & 9,53\% & 1,84\% & Sim \\
+
+Bank of America  & Citigroup & \textbf{19,56\%} & 15,59\% & 9,93\% & Não \\
+
+JP Morgan & Bank of America & \textbf{10,53\%} & 9,46\% & 1,26\% & Não \\
+
+Morgan Stanley & Bank of America & \textbf{25,11\%} & 9,46\% & 1,26\% & Não \\
+
+Citigroup & Bank of America & \textbf{10,53\%} & 9,46\% & 1,26\% & Sim \\
+\hline
+        \end{tabular}%
+}
+        \end{table}
+
+         \begin{itemize}
+                \item Superou o  Buy \& Hold em todos os casos.
+                \item Porém só houve significância estatística em 50\% dos casos
+            \end{itemize}
+ \end{frame}
+
+
+        \begin{frame}
+        \frametitle{Treinamento e teste em um portfólio}
+
+            \begin{table}[htb]
+            \centering
+            \resizebox{\textwidth}{!}{%
+            \begin{tabular}{r r r r}
+            \hline
+\textbf{Lucro líquido do portfólio} & \textbf{Retorno do portfólio} & \textbf{Retorno S\&P no período} & \textbf{Retorno Nasdaq no período}\\
+\hline
+239,79 & \textbf{13,05\%} & 8,37\% &12,07\% \\
+
+\hline
+            \end{tabular}%
+}
+            \end{table}
+
+            
+
+\begin{itemize}
+\begin{multicols}{2}
+    \item American Airlines
+    \item Apple
+    \item Bank of America
+    \item Cisco
+    \item Citigroup
+    \item Coca-Cola
+    \item Ford
+    \item Freport-Mcmoran
+    \item General Motors
+    \item Intel
+    \item JP Morgan
+    \item Microsoft
+    \item Morgan Stanley
+    \item Newmont
+    \item Norwegian
+    \item Pfizer
+    \item Tesla
+\end{multicols}
+\end{itemize}
+\end{frame}
+
+% --------------- Conclusão --------------- 
+\section{Conclusão}
+
+% Este slide demonstra o uso de pausas para controlar o ritmo da apresentação
+% e reduzir a carga cognitiva do público.
+% Recomendações:
+% - \pause funciona bem em listas simples.
+% - Evite usar \pause em ambientes complexos (TikZ, tabelas, etc.).
+% - Use com moderação: 3–6 revelações por slide é geralmente o ideal.
+\begin{frame}
+\frametitle{Análise retrospectiva}
+    \begin{itemize}
+        \ipause Infraestrutura robusta de coleta e tratamento de dados de alta frequência.
+        \ipause Algoritmo PPO obteve o melhor desempenho entre as arquiteturas utilizadas.
+        \ipause Desempenho superior a benchmarks (\textit{Buy and Hold}, S\&P 500 e Nasdaq).
+        \ipause Superioridade estatisticamente significativa na maioria dos casos.
+        \ipause Operação em portfólio de 19 ativos resultou em retorno de 13,05\%, superando S\&P 500 e Nasdaq.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Trabalhos futuros}
+\begin{itemize}
+    \item Investigar generalização entre diferentes ativos e setores.  
+    \item Incorporar variáveis externas (macro, notícias, sentimento) e comparar com LSTM, Transformers ou TDQN.  
+    \item Otimização de hiperparâmetros, funções de recompensa e detecção de pontos de inflexão para operação em tempo real.  
+\end{itemize}
+\end{frame}
+
+% {
+% \logo{%
+%   \makebox[1.0\paperwidth]{%
+%     \hfill
+%     \begin{minipage}[b]{0.2\paperwidth}
+%         \centering
+%         \includegraphics[scale=0.2]{imagens/logo-cefet.png}\\[0.5cm]
+%         \includegraphics[scale=0.25]{imagens/logo-ppcic.png}
+%     \end{minipage}
+%   }%
+% }
+% \begin{frame}
+% 	\titlepage
+% \end{frame}
+% }
+
+% SLIDES DE BACKUP
+
+\end{document}

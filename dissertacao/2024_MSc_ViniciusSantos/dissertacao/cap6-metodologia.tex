@@ -1,0 +1,462 @@
+\chapter{Metodologia experimental e integração do CorrDiff}
+\label{cap:metodologia}
+
+Este capítulo apresenta a metodologia adotada para investigar a geração de campos de refletividade exibida pelo Radar Sumaré a partir de variáveis meteorológicas da reanálise ERA5. A Seção~\ref{sec:metodo-problema} formaliza o problema e estabelece as comparações associadas às hipóteses de pesquisa. A Seção~\ref{sec:metodo-splits} descreve a separação temporal dos dados, e a Seção~\ref{sec:metodo-contrato} apresenta sua representação e integração ao modelo. As Seções~\ref{sec:metodo-corrdiff} e~\ref{sec:metodo-perdas} descrevem a regressão, a difusão residual e as funções de perda adaptadas à validade observacional do alvo. As Seções~\ref{sec:metodo-baselines} e~\ref{sec:metodo-ablacoes} estabelecem os modelos de referência e os condicionamentos meteorológicos investigados. A Seção~\ref{sec:metodo-treino} apresenta os procedimentos de treinamento, seleção e geração. As Seções~\ref{sec:metodo-metricas} e~\ref{sec:metodo-probabilidade} definem a reconstrução dos campos e os critérios de avaliação determinística, espacial e probabilística. A Seção~\ref{sec:metodo-incerteza} trata da estratificação das análises e da incerteza. Por fim, a Seção~\ref{sec:metodo-reprodutibilidade} descreve as condições de reprodutibilidade e delimita as etapas concluídas e previstas.
+
+A metodologia fundamenta-se na construção e na caracterização do conjunto de dados apresentadas no Capítulo~\ref{cap:dados}. A arquitetura CorrDiff combina uma estimativa determinística com a geração de resíduos por difusão \citep{mardani2025corrdiff}. Sua adaptação ao problema investigado exige compatibilizar o condicionamento atmosférico e a supervisão do modelo com a representação do produto radar e a disponibilidade parcial de observações.
+
+Até a qualificação, foi realizada uma época completa de treinamento em cada estágio da configuração de referência C00, seguida de uma avaliação exploratória na partição de validação. Os resultados são discutidos no Capítulo~\ref{chap_resultados}. A comparação entre os diferentes condicionamentos, as repetições com outras sementes e a avaliação nos conjuntos de teste integram o desenho experimental proposto para a continuidade da pesquisa.
+
+\section{Problema, população de interesse e hipóteses}
+\label{sec:metodo-problema}
+
+Sejam $X_t$ os campos ERA5 associados ao horário $t$, $Y_t=C_t/50$ o alvo codificado e $M_t$ a máscara de validade, conforme definidos no Capítulo~\ref{cap:dados}. Busca-se aprender a distribuição condicional $p_\theta(Y_t\mid X_t)$, com supervisão restrita às posições válidas. A população de interesse compreende os campos do produto radar representados no acervo selecionado. A utilização da máscara não corrige, por si só, possíveis mecanismos de ausência não aleatória de observações.
+
+Trata-se de um problema de downscaling estatístico contemporâneo, que envolve a síntese de uma variável não presente nos canais de entrada. Não se investiga a previsão para um horizonte temporal positivo, e os passos de integração do modelo de difusão não correspondem à evolução física da atmosfera. O emprego da reanálise tampouco pressupõe a disponibilidade operacional de suas variáveis em tempo real.
+
+As comparações experimentais foram estabelecidas a partir das hipóteses H1--H5, formuladas no Capítulo~\ref{cap:introducao}. A Tabela~\ref{tab:hipoteses-experimentos} relaciona cada hipótese a um critério principal de avaliação. A inclusão de variáveis derivadas constitui uma investigação complementar da representação dos preditores, sem introduzir informação observacional independente.
+
+\begingroup
+\small
+\begin{longtable}{@{}p{0.11\linewidth}p{0.37\linewidth}p{0.42\linewidth}@{}}
+\caption{Correspondência entre hipóteses e comparações experimentais.}
+\label{tab:hipoteses-experimentos}\\
+\toprule
+Hipótese & Comparação & Critério e unidade de avaliação\\
+\midrule
+\endfirsthead
+\toprule
+Hipótese & Comparação & Critério e unidade de avaliação\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+H1 & Calendário versus calendário e ERA5, em modelos auxiliares pareados. & Brier para presença de eco no domínio e MSE da fração de área com eco, por horário.\\
+H2 & Regressão C00 versus ridge, nas mesmas escalas e posições válidas. & Ganho relativo na discrepância de frações locais, por escala, nos limiares 30 e 40 dBZ.\\
+H3 & Erros por período antes e após padronização da composição dos regimes. & MSE por horário e média ponderada pela composição de referência definida no treinamento.\\
+H4 & Regressão C00 versus a melhor família isolada escolhida na validação; remoções como complemento. & CSI em 30 dBZ no campo reconstruído; FSS e limiar de 40 dBZ como critérios complementares.\\
+H5 & CorrDiff completo versus regressão como distribuição degenerada. & Brier em 30 dBZ, sobre o mesmo suporte; demais limiares, CRPS e calibração como complementos.\\
+\end{longtable}
+\endgroup
+
+As diferenças serão avaliadas de forma pareada, considerando a variabilidade entre sementes e a reamostragem temporal descrita na Seção~\ref{sec:metodo-incerteza}. Ganhos restritos a uma semente ou a estratos com poucas observações não serão considerados suficientes para confirmar uma hipótese.
+
+\section{Particionamento temporal e prevenção de vazamento}
+\label{sec:metodo-splits}
+
+São utilizadas as partições temporais definidas no Capítulo~\ref{cap:dados}, mantendo-se todos os recortes de um mesmo horário no mesmo conjunto. Essa organização considera a dependência entre observações próximas, conforme discutido por \citet{roberts2017crossvalidation}. A Tabela~\ref{tab:particionamento_temporal} explicita a função de cada partição.
+
+\begingroup
+\small
+\begin{longtable}{@{}p{0.20\linewidth}p{0.17\linewidth}p{0.55\linewidth}@{}}
+\caption[Papel das partições no desenho experimental.]{Papel das partições no desenho experimental. Os períodos são nominais e não pressupõem cobertura contínua.}
+\label{tab:particionamento_temporal}\\
+\toprule
+Conjunto & Período nominal & Utilização\\
+\midrule
+\endfirsthead
+\toprule
+Conjunto & Período nominal & Utilização\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Treinamento & 2011--2020 & Ajuste dos parâmetros dos modelos e das transformações dos preditores.\\
+Validação & 2021--2022 & Escolha de hiperparâmetros, seleção dos modelos e definição dos critérios de avaliação.\\
+Teste principal & 2023 & Avaliação final após o estabelecimento das decisões de modelagem.\\
+Teste de estresse & 2024 & Avaliação da estabilidade em outro período, considerando diferenças de disponibilidade e composição sazonal.\\
+\end{longtable}
+\endgroup
+
+A exclusão de 48 horas de cada lado das fronteiras estabelecidas entre as partições reduz a proximidade imediata entre os conjuntos, sem garantir independência estatística entre os estados meteorológicos. As estatísticas de normalização, os modelos de referência e os eventuais procedimentos de reamostragem destinados ao ajuste serão definidos exclusivamente a partir do conjunto de treinamento. Na validação e nos testes, será preservada a prevalência observada dos eventos.
+
+Embora os conjuntos de 2023 e 2024 tenham sido caracterizados descritivamente no Capítulo~\ref{cap:diagnostico}, seus resultados preditivos não serão utilizados para escolher modelos, hiperparâmetros ou critérios de seleção. O ajuste e a avaliação exploratória do C00 foram realizados exclusivamente nas partições de treinamento e validação. Essa separação é necessária para preservar o papel confirmatório dos testes.
+
+A Figura~\ref{fig:metodo-splits-18} apresenta os limites dos registros disponíveis em cada partição. A disponibilidade parcial de 2023 e 2024 requer considerar a composição sazonal na interpretação das diferenças entre períodos, conforme discutido na Seção~\ref{sec:metodo-incerteza}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\linewidth]{imagens/cap6/fig07_linha_tempo_splits.png}
+    \caption[Disponibilidade temporal observada]{Limites dos registros observados em cada partição temporal. As faixas não indicam disponibilidade horária contínua. Fonte: elaboração própria.}
+    \label{fig:metodo-splits-18}
+\end{figure}
+
+\section{Representação dos dados e integração com o modelo}
+\label{sec:metodo-contrato}
+
+As entradas são organizadas em tensores de dimensões $B\times n_c\times32\times32$, enquanto o alvo e a máscara possuem dimensões $B\times1\times32\times32$. Nessa notação, $B$ representa o tamanho do lote e $n_c$ o número de canais do condicionamento. As informações sobre os horários e as posições dos recortes permitem recompor os campos e identificar a origem das amostras. A geometria, a ordem dos canais originais e a codificação do alvo seguem as definições do Capítulo~\ref{cap:dados}.
+
+Os preditores são padronizados a partir de suas unidades físicas, utilizando-se as estatísticas estimadas exclusivamente no conjunto de treinamento. Essa transformação é aplicada uma única vez. O alvo mantém a representação $Y=C/50$ durante o treinamento e a geração. A máscara é fornecida às funções de perda, distinguindo a ausência de eco exibido das posições cuja informação é desconhecida.
+
+As variáveis derivadas são calculadas nas unidades físicas dos canais originais antes da padronização. Dessa forma, as magnitudes do vento e as diferenças entre níveis são obtidas sem distorções decorrentes da normalização prévia. Na verificação funcional do C07, as estatísticas dos oito derivados foram estimadas com 96 horários de treinamento, contando-se cada posição uma única vez por horário. Para os experimentos comparativos completos, essas estatísticas serão recalculadas sobre toda a partição de treinamento.
+
+A integração foi verificada para os condicionamentos C00 e C07, incluindo situações de suporte observacional parcial e ausência de posições válidas. O tratamento desta última condição não modifica o critério de construção do conjunto, que exclui recortes sem qualquer posição válida.
+
+\section{Regressão e difusão residual}
+\label{sec:metodo-corrdiff}
+
+O treinamento do CorrDiff é realizado em duas etapas. A primeira ajusta uma função determinística $\mu_\phi(X')$, em que $X'$ representa os preditores padronizados. Sob perda quadrática, sua interpretação como estimativa da média condicional diz respeito à população observada e à ponderação empregada no treinamento. Após esse ajuste, os parâmetros da regressão são mantidos fixos e a difusão aprende a representar a distribuição do residual $R=Y-\mu_\phi(X')$ no suporte válido. Cada realização é composta por
+\[
+\widehat Y^{(k)}=\mu_\phi(X')+\widehat R^{(k)}.
+\]
+
+São utilizados os componentes de regressão e difusão do PhysicsNeMo, com funções de perda adaptadas à máscara observacional. A regressão recebe os preditores e uma entrada auxiliar nula exigida pela arquitetura utilizada. A rede de remoção de ruído recebe o residual perturbado, o nível de ruído e o condicionamento atmosférico. No C00, a estimativa da regressão é concatenada ao condicionamento da difusão. Essa configuração deverá ser mantida nas comparações destinadas a isolar a contribuição dos canais meteorológicos.
+
+O alvo e a máscara não integram os canais de condicionamento. O eventual emprego de coordenadas geográficas absolutas exigirá uma configuração experimental específica e a verificação do georreferenciamento. A Figura~\ref{fig:metodo-pipeline-18} representa a relação entre regressão, difusão residual e supervisão.
+
+\begin{figure}[htbp]
+    \centering
+    \input{imagens/cap6/fig01_pipeline_corrdiff}
+    \caption[Regressão e difusão residual condicionadas ao ERA5]{Preditores ERA5 padronizados condicionam a regressão e a difusão residual. A soma da estimativa determinística com o residual amostrado forma o campo gerado. A máscara delimita a supervisão e a avaliação. Fonte: elaboração própria.}
+    \label{fig:metodo-pipeline-18}
+\end{figure}
+
+\section{Funções de perda e validade observacional}
+\label{sec:metodo-perdas}
+
+\subsection{Perda da regressão}
+\label{regressuxe3o-e-reduuxe7uxe3o-pelo-suporte}
+
+Para um lote com $N_B=\sum_{b,s}M_{b,s}$ posições válidas, a perda da regressão é definida por
+\[
+\mathcal L_R=\frac{1}{N_B}\sum_{b,s:M_{b,s}=1}
+\big[\mu_\phi(X'_b)_s-Y_{b,s}\big]^2,\qquad N_B>0.
+\]
+
+O cálculo considera os pixels válidos de cada recorte. Assim, posições presentes em recortes sobrepostos contribuem mais de uma vez para a otimização. Essa ponderação difere da avaliação dos campos reconstruídos, na qual cada posição válida é contabilizada uma única vez por horário.
+
+Os valores de preenchimento das posições inválidas são substituídos antes das operações aritméticas, pois a multiplicação de um valor não finito por zero não garante sua exclusão numérica. A verificação de finitude abrange as entradas, os alvos válidos e as predições, inclusive fora do suporte observado.
+
+\subsection{Difusão residual com observações parciais}
+\label{difusuxe3o-residual-com-observauxe7uxf5es-parciais}
+
+A perda da difusão residual segue a parametrização EDM \citep{karras2022edm}. Com os parâmetros da regressão fixos, define-se
+\[
+R^*_{b,s}=\begin{cases}
+Y_{b,s}-\mu_\phi(X'_b)_s,&M_{b,s}=1,\\
+0,&M_{b,s}=0.
+\end{cases}
+\]
+
+Para cada amostra, sorteiam-se $\log\sigma_b\sim\mathcal N(P_{\mathrm{mean}},P_{\mathrm{std}}^2)$ e ruído normal padrão $\epsilon_b$ em toda a grade. A entrada perturbada é $Z_b=R_b^*+\sigma_b\epsilon_b$, e a função objetivo é
+\[
+\mathcal L_D=\frac{1}{N_B}\sum_{b,s:M_{b,s}=1}
+\lambda(\sigma_b)\big[D_\theta(Z_b,X'_b,\sigma_b)_s-R^*_{b,s}\big]^2,
+\]
+\[
+\lambda(\sigma)=\frac{\sigma^2+\sigma_{\mathrm{data}}^2}
+{(\sigma\sigma_{\mathrm{data}})^2}.
+\]
+
+A notação omite, por simplicidade, a concatenação da estimativa da regressão, empregada no C00. Foram adotados $P_{\mathrm{mean}}=-1{,}2$, $P_{\mathrm{std}}=1{,}2$ e $\sigma_{\mathrm{data}}=0{,}5$, com o mesmo valor de $\sigma_{\mathrm{data}}$ na função de perda e no precondicionamento. Esses parâmetros não foram submetidos a uma busca de hiperparâmetros na avaliação inicial.
+
+Nas posições inválidas, a entrada residual contém apenas ruído. Evita-se, assim, fornecer ao modelo um preenchimento arbitrário como se fosse uma observação, embora o ruído possa influenciar posições vizinhas pelas operações convolucionais. Essa adaptação permite a supervisão parcial, mas não identifica a distribuição do alvo fora do suporte observado.
+
+\subsection{Tratamento de lotes sem observações válidas}
+\label{lotes-vazios-validauxe7uxe3o-e-invariuxe2ncia}
+
+Quando $N_B=0$, não são realizadas propagação pela rede, cálculo de gradientes nem atualização dos parâmetros. Essa condição evita alterações decorrentes dos estados acumulados pelo otimizador na ausência de supervisão. Na validação, os numeradores das perdas e as contagens de posições válidas são somados entre os lotes antes da divisão. A ausência de posições válidas em toda a partição impediria o cálculo da perda.
+
+As propriedades das perdas foram verificadas por 14 testes unitários, abrangendo equivalência à perda sem máscara em suporte completo, invariância aos preenchimentos inválidos, cálculo de gradientes, manutenção dos parâmetros da regressão, agregação da validação e ausência de atualização em lotes sem observações. A integração dessas funções aos modelos com dados reais é descrita na Seção~\ref{subsec:validacao-funcional} \citep{perdas2026referencia,fase182026relatorio}.
+
+A configuração utilizada opera em um único processo, com precisão de 32 bits. O uso de precisão mista, acumulação de gradientes ou treinamento distribuído exigirá verificação específica. Em particular, a redução da perda em múltiplos dispositivos deverá considerar o suporte válido global e o tratamento consistente de lotes sem observações.
+
+\section{Modelos de referência e comparabilidade}
+\label{sec:metodo-baselines}
+
+O desenho experimental prevê cinco referências: o preditor constante de ausência de eco, a média estimada no treinamento, a regressão ridge, a regressão neural do CorrDiff e o CorrDiff com difusão residual. Os resultados iniciais das três primeiras referências, apresentados no Capítulo~\ref{cap:diagnostico}, abrangem 128 horários de validação. Na avaliação exploratória do C00, a regressão, a difusão residual e o preditor de ausência de eco foram comparados nos mesmos 64 horários e nas mesmas posições válidas. A comparação pareada com as demais referências exigirá sua avaliação nessa mesma população, sem utilizar diretamente os erros obtidos nas 128 observações horárias anteriores.
+
+Para H1, serão ajustados dois modelos auxiliares: o primeiro utilizará apenas variáveis de calendário e o segundo acrescentará as médias espaciais dos 12 canais ERA5. A sazonalidade anual e o ciclo diurno serão representados pelos senos e cossenos da fase anual e da hora civil local, de maneira idêntica nos dois modelos. Será utilizada regressão logística regularizada para a ocorrência de pelo menos um eco exibido no domínio e regressão ridge para a fração de área válida com eco. Os modelos utilizarão os mesmos horários e alvos agregados, com ajuste no treinamento e escolha da regularização na validação. Essa comparação examina a informação meteorológica adicional em escala horária, sem substituir a avaliação espacial do CorrDiff.
+
+A referência probabilística dos campos será a distribuição empírica dos códigos estimada no suporte válido do treinamento. Ela complementará a comparação do CorrDiff com a regressão tratada como distribuição degenerada. Eventuais climatologias espaciais terão caráter exploratório e serão especificadas antes da avaliação final.
+
+A persistência do radar, quando considerada, será apresentada como referência contextual, pois utiliza uma observação anterior que não integra o condicionamento ERA5. Comparações pareadas deverão considerar os horários e as máscaras comuns, explicitando o intervalo temporal entre as observações e a diferença entre as fontes de informação.
+
+\section{Condicionamentos e experimentos de ablação}
+\label{sec:metodo-ablacoes}
+
+Os 12 canais meteorológicos originais são organizados em três famílias: umidade, constituída pelo vapor d'água total na coluna e pela umidade relativa em 850 e 500 hPa; térmica, pelas temperaturas a 2 m, 850 e 500 hPa; e dinâmica, pelas seis componentes do vento. A Tabela~\ref{tab:matriz_ablacoes} apresenta as configurações propostas.
+
+\begingroup
+\small
+\begin{longtable}[c]{@{}p{0.10\linewidth}p{0.69\linewidth}r@{}}
+\caption[Condicionamentos propostos para o CorrDiff]{Condicionamentos propostos para o CorrDiff: conjunto original, uso ou remoção de famílias meteorológicas e inclusão de representações derivadas.}
+\label{tab:matriz_ablacoes}\\
+\toprule
+Caso & Condicionamento & Canais\\
+\midrule
+\endfirsthead
+\toprule
+Caso & Condicionamento & Canais\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+C00 & Conjunto original & 12\\
+C01 & Somente umidade & 3\\
+C02 & Somente térmica & 3\\
+C03 & Somente dinâmica & 6\\
+C04 & Conjunto original sem dinâmica & 6\\
+C05 & Conjunto original sem térmica & 9\\
+C06 & Conjunto original sem umidade & 9\\
+C07 & Conjunto original e oito derivados & 20\\
+C08 & Conjunto original e diferença de umidade relativa & 13\\
+C09 & Conjunto original e duas diferenças térmicas & 14\\
+C10 & Conjunto original e cinco derivados de vento & 17\\
+\end{longtable}
+\endgroup
+
+Os oito derivados correspondem às diferenças $T_{500}-T_{850}$, $T_{850}-T_{2m}$ e $r_{500}-r_{850}$, às magnitudes do vento a 10 m, 850 e 500 hPa e às magnitudes das diferenças vetoriais entre 10 m e 850 hPa e entre 850 e 500 hPa. As diferenças vetoriais não são normalizadas pela distância vertical e, por isso, são interpretadas como contrastes de vento. As diferenças térmicas, isoladamente, não equivalem a índices de instabilidade.
+
+Os casos C01--C03 permitem examinar o desempenho obtido com cada família isolada, C04--C06 investigam o efeito de sua remoção e C07--C10 avaliam a inclusão de representações derivadas. A interpretação dessas comparações depende da redundância entre os preditores, da capacidade do modelo e da otimização. As variáveis derivadas podem facilitar a aprendizagem, mas não acrescentam informação observacional independente.
+
+Serão mantidos comparáveis as partições, o alvo, a máscara, a amostragem, a arquitetura principal, o otimizador, o orçamento de treinamento, as sementes e os critérios de avaliação. Alterações no número de canais modificam a quantidade de parâmetros das camadas de entrada; essas diferenças e os respectivos custos serão registrados.
+
+O desenho experimental prevê o ajuste das 11 configurações de regressão com as sementes 42, 43 e 44, totalizando 33 ajustes. A avaliação generativa prioritária contempla C00, C04, C05, C06 e C07 com as mesmas sementes, totalizando 15 ajustes de difusão vinculados às respectivas regressões. A extensão aos demais casos dependerá da disponibilidade computacional e de critérios definidos antes da avaliação final. A verificação funcional de C00 e C07 não equivale à execução dessas comparações.
+
+H4 será examinada inicialmente na regressão, comparando C00 às configurações C01--C03. A melhor família isolada será selecionada pelo CSI em 30 dBZ na validação, agregado nos campos reconstruídos e resumido entre as três sementes. Em caso de empate, será utilizado o menor identificador do caso. A escolha permanecerá a mesma nos testes. Como a avaliação generativa prioritária não inclui todas as famílias isoladas, seus resultados não permitirão uma conclusão equivalente sobre a complementaridade dessas famílias no modelo completo.
+
+\section{Treinamento, seleção e geração}
+\label{sec:metodo-treino}
+
+\subsection{Verificação funcional da integração}
+\label{subsec:validacao-funcional}
+\label{subsec:smoke-fase18}
+
+Antes do treinamento da configuração de referência, foram realizados quatro ensaios de curta duração, correspondentes à regressão e à difusão residual nos casos C00 e C07. Cada ensaio compreendeu duas atualizações dos parâmetros, com um recorte por lote e 1.024 posições válidas por atualização. A avaliação utilizou um recorte com 1.020 posições válidas, permitindo verificar o tratamento de observações parciais, além do cálculo das perdas, da retropropagação, da atualização dos parâmetros e da recuperação dos pesos \citep{fase182026relatorio}.
+
+Nesses ensaios, foram utilizados 32 canais internos de base, multiplicadores de largura $(1,2,2)$, atenção na resolução de 16 pontos, quatro canais de codificação espacial interna e otimizador Adam com taxa de aprendizado $10^{-4}$, em uma GPU e com precisão de 32 bits. Os valores obtidos são apresentados na Tabela~\ref{tab:metodo-validacao-funcional}. A configuração empregada no treinamento de uma época completa é descrita na subseção seguinte.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Resultados dos ensaios funcionais]{Resultados dos ensaios funcionais. Cada modelo recebeu duas atualizações e foi avaliado em um recorte com 1.020 posições válidas. As perdas não estimam desempenho meteorológico.}
+\label{tab:metodo-validacao-funcional}
+\label{tab:metodo-smokes-fase18}
+\begin{tabular}{llrr}
+\toprule
+Caso & Estágio & Perda de validação & Pico alocado (MiB)\\
+\midrule
+C00 & Regressão & 0,001698159 & 70,77\\
+C00 & Difusão & 0,359318124 & 81,26\\
+C07 & Regressão & 0,001587585 & 70,86\\
+C07 & Difusão & 0,361486457 & 81,36\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Os ensaios produziram perdas finitas e permitiram verificar a integridade dos pesos armazenados. As diferenças entre C00 e C07 não demonstram benefício das variáveis derivadas, dada a duração limitada do ajuste e a avaliação em uma única amostra. Tampouco cabe comparar diretamente as perdas de regressão e difusão, que representam objetivos distintos. Os valores de memória da tabela correspondem à alocação de tensores pelo PyTorch, e não à utilização total da memória da GPU.
+
+Também foram realizadas duas verificações de geração condicionada, uma por configuração, utilizando o método de Heun com quatro passos e semente 42. A estimativa da regressão foi somada ao residual gerado em um recorte de validação. Como não se dispõe de uma avaliação quantitativa completa dessas gerações, os ensaios demonstram apenas a integração funcional dos componentes, não a qualidade meteorológica das saídas. O treinamento subsequente incorporou ainda o armazenamento dos estados necessários à retomada da otimização, que não estavam incluídos nos pesos dos ensaios curtos.
+
+\subsection{Treinamento e seleção da configuração de referência C00}
+\label{subsec:campanha-futura}
+
+O experimento de referência utiliza os 12 canais meteorológicos originais. Cada estágio percorreu uma época completa, abrangendo os 3.615.312 recortes da partição de treinamento. A difusão foi ajustada a partir da regressão selecionada na validação, mantida em modo de avaliação e com parâmetros fixos. Foram utilizadas as classes \texttt{CorrDiffRegressionUNet} e \texttt{EDMPrecondSuperResolution} do PhysicsNeMo, respectivamente, com resolução de 32 pontos, um canal de saída, 64 canais de base, multiplicadores de largura $(1,2,2)$, atenção na resolução de 16 pontos e quatro canais de codificação espacial interna.
+
+Utilizou-se o otimizador Adam com taxa de aprendizado constante de $10^{-4}$, limitação da norma do gradiente a 1,0, dois processos auxiliares de leitura e precisão de 32 bits. Os tamanhos de lote foram oito na regressão e quatro na difusão. A Tabela~\ref{tab:metodo-c00-executado} reúne os parâmetros adotados. Além do mascaramento das posições inválidas, não foi aplicada ponderação adicional em função da intensidade dos ecos. A realização de uma época corresponde ao orçamento inicial de treinamento e não a um critério de convergência.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Configuração de treinamento dos dois estágios do C00.}
+\label{tab:metodo-c00-executado}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lrr}
+\toprule
+Parâmetro & Regressão & Difusão\\
+\midrule
+Canais meteorológicos & 12 & 12\\
+Canais de base & 64 & 64\\
+Épocas completas & 1 & 1\\
+Tamanho do lote & 8 & 4\\
+Taxa de aprendizado & $10^{-4}$ & $10^{-4}$\\
+Norma máxima do gradiente & 1,0 & 1,0\\
+Semente de treinamento & 42 & 42\\
+Recortes de treinamento & 3.615.312 & 3.615.312\\
+Atualizações do otimizador & 451.914 & 903.828\\
+Salvamento a cada (atualizações) & 2.000 & 2.000\\
+Validação amostral a cada (atualizações) & 5.000 & 5.000\\
+Recortes por validação amostral & 3.072 & 3.072\\
+Recortes na validação completa & 692.400 & 692.400\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As perdas de treinamento foram registradas a cada 100 atualizações. As avaliações intermediárias utilizaram um subconjunto fixo de 64 horários, selecionados por índices equidistantes na sequência disponível, abrangendo 3.072 recortes. Ao final de cada época, a função objetivo foi avaliada sobre os 692.400 recortes da validação, somando-se os numeradores e as contagens de posições válidas antes da divisão. Na difusão, a avaliação utiliza uma semente de ruído fixa por chamada para controlar a variação na comparação das perdas. O critério de seleção foi o menor valor da função objetivo calculado sobre toda a validação. Como foi realizada apenas uma época, houve uma única avaliação desse tipo em cada estágio. A perda da difusão não substitui as métricas dos campos gerados.
+
+O armazenamento periódico dos parâmetros, do estado do otimizador, da posição na sequência de treinamento e dos geradores pseudoaleatórios permitiu a retomada das execuções sem alterar a configuração experimental. Durante o ajuste da difusão, uma interrupção por limitação térmica exigiu a retomada em outra GPU do mesmo modelo, a partir da atualização 902.000. Os registros coincidentes foram consolidados mantendo-se a última observação cronológica de cada tipo, época e atualização. A concordância das perdas registradas na precisão disponível não demonstra equivalência numérica exata com uma execução ininterrupta. Por esse motivo, os tempos de sessões individuais também não são interpretados como duração total dos treinamentos.
+
+\subsection{Geração dos campos para a avaliação inicial}
+\label{subsec:metodo-campanha-c00}
+
+Foram selecionados 64 horários por índices equidistantes entre os 14.425 disponíveis na validação, incluindo o primeiro e o último. A seleção sistemática corresponde a 3.072 recortes condicionantes, mas não garante espaçamento temporal uniforme nem representatividade de todos os regimes meteorológicos. Os conjuntos de teste foram reservados para a avaliação final.
+
+Para cada horário, foram geradas quatro realizações utilizando o amostrador determinístico do PhysicsNeMo, com integração pelo método de Heun, 12 passos, $\sigma_{\min}=0{,}01$ e $\sigma_{\max}=8{,}0$. Adotaram-se a semente de geração 42 e lotes de quatro recortes. A variabilidade entre os membros decorre dos diferentes latentes iniciais; para um latente e um condicionamento fixos, a integração é determinística. Cada membro foi reconstruído a partir dos 48 recortes, com latentes independentes por recorte e média aritmética das predições nas sobreposições. Obtiveram-se 256 campos generativos e 64 campos de regressão na grade de $70\times84$ pontos. A avaliação principal utiliza as saídas contínuas, sem truncamento.
+
+Foram comparados o preditor de ausência de eco, a regressão, o primeiro membro, o conjunto das realizações e sua média. As métricas agregadas das realizações contabilizam cada posição válida uma vez por membro, sem pressupor independência das observações. As análises complementares utilizaram os mesmos campos reconstruídos, sem necessidade de alterar os modelos ou a amostra. A utilização de quatro membros constitui uma avaliação exploratória, distinta da proposta de 32 membros por horário para a investigação confirmatória. As escolhas de orçamento de treinamento, número de sementes, composição dos campos e parâmetros de geração para os experimentos subsequentes serão estabelecidas utilizando apenas treinamento e validação.
+
+\section{Reconstrução espacial e métricas determinísticas}
+\label{sec:metodo-metricas}
+
+A unidade primária de avaliação é o campo reconstruído por horário. Para a regressão e para cada membro do conjunto de realizações, as predições sobrepostas são combinadas por média aritmética, com pesos geométricos independentes do alvo. A consistência do alvo e da máscara nas sobreposições é verificada durante a reconstrução. A máscara é aplicada ao campo resultante, de modo que cada posição válida seja contabilizada uma única vez por horário. Essa unidade de avaliação difere daquela utilizada no cálculo das funções de perda, em que a multiplicidade dos recortes é preservada.
+
+Na geração, a combinação de recortes produzidos independentemente pode reduzir a variância e modificar a dependência espacial. O mesmo índice de membro em recortes distintos não assegura coerência entre suas estruturas. Assim, as métricas por campo da avaliação inicial possuem caráter exploratório e não representam uma amostragem conjunta de toda a grade por uma única difusão. A identificação dos efeitos da composição espacial requer a comparação das predições antes e depois da reconstrução, pois somente os campos reconstruídos foram preservados nesta avaliação.
+
+Se $\mathcal V$ é o conjunto de posições espaço-temporais válidas e únicas, $N=|\mathcal V|$ e $e_i=\widehat y_i-y_i$, calculam-se
+\[
+\mathrm{MSE}=\frac{1}{N}\sum_{i\in\mathcal V}e_i^2,\qquad
+\mathrm{MAE}=\frac{1}{N}\sum_{i\in\mathcal V}|e_i|,
+\]
+\[
+\mathrm{RMSE}=\sqrt{\mathrm{MSE}},\qquad
+\mathrm{Vi\acute{e}s}=\frac{1}{N}\sum_{i\in\mathcal V}e_i.
+\]
+
+Os erros são expressos na escala $C/50$. Para expressá-los na escala dos códigos, pode-se multiplicar MAE, RMSE e viés por 50 e MSE por $50^2$, respeitando-se a interpretação do produto descrita no Capítulo~\ref{cap:dados}. Essa transformação não atribui significado de refletividade física ao código zero.
+
+A avaliação principal utiliza as saídas contínuas, sem arredondamento ou truncamento. A frequência, os extremos, a média e os quantis dos valores negativos são examinados separadamente. A sensibilidade ao truncamento é avaliada pela projeção $c(v)=\min(1,\max(0,v))$. São distinguidos o truncamento da média das realizações e o cálculo da média dos membros previamente truncados, pois essas operações não são equivalentes. Os resultados obtidos com essas transformações não substituem a avaliação original. A decomposição dos erros segundo a ocorrência e a classe de intensidade observadas permite distinguir as condições com e sem eco exibido.
+
+Os limiares principais são 20, 30, 40 e 45 dBZ, aplicados como $y\geq u/50$. Os limiares de 25 e 35 dBZ complementam a análise, enquanto o de 50 dBZ possui caráter exploratório em razão do número reduzido de observações. Para acertos $H$, falsos alarmes $F$, omissões $O$ e rejeições corretas $Q$, são calculados
+\[
+\mathrm{POD}=\frac{H}{H+O},\quad
+\mathrm{FAR}=\frac{F}{H+F},\quad
+\mathrm{CSI}=\frac{H}{H+F+O},\quad
+F_1=\frac{2H}{2H+F+O}.
+\]
+
+Também são utilizados o viés de frequência $(H+F)/(H+O)$ e a precisão $H/(H+F)$. Para avaliações subsequentes, prevê-se adicionalmente o índice de sucesso equitativo,
+\[
+H_r=\frac{(H+F)(H+O)}{H+F+O+Q},
+\qquad
+\mathrm{ETS}=\frac{H-H_r}{H+F+O-H_r}.
+\]
+
+Quando o denominador é nulo, a métrica é considerada indefinida e são apresentadas as contagens correspondentes. Na avaliação por pixel-hora, as contagens são agregadas antes do cálculo das razões. As médias de métricas por horário, quando empregadas, são identificadas separadamente. A inclusão de horários sem eco permite investigar falsos alarmes, complementando a análise dos eventos observados.
+
+\section{Avaliação espacial e probabilística}
+\label{sec:metodo-probabilidade}
+
+O \textit{Fractions Skill Score} (FSS) compara as frações locais de excedência em diferentes vizinhanças \citep{roberts2008scale}. Para as frações previstas $f_{u,w}$ e observadas $o_{u,w}$, calculadas sobre o mesmo suporte válido, define-se
+\[
+\mathrm{FSS}_{u,w}=1-
+\frac{\sum(f_{u,w}-o_{u,w})^2}{\sum f_{u,w}^2+\sum o_{u,w}^2}.
+\]
+
+Na avaliação exploratória, foram utilizadas janelas quadradas de 1, 3, 5, 9 e 17 pontos de lado, centradas no pixel e integralmente contidas no domínio e no suporte válido. Os numeradores e denominadores foram somados sobre as janelas elegíveis antes do cálculo da razão. Quando o denominador é nulo, o escore é indefinido. O número de janelas disponíveis varia com a escala e é apresentado juntamente com os resultados. As distâncias nominais de 2, 6, 10, 18 e 34~km correspondem ao espaçamento aproximado da grade, não à resolução efetiva do produto. O desenho confirmatório previa janelas com pelo menos 90\% de posições válidas; a regra definitiva será estabelecida na validação, garantindo que os modelos sejam comparados no mesmo suporte.
+
+A avaliação probabilística distingue as realizações individuais, sua média e as probabilidades de excedência. Para um conjunto de $K$ membros, ou \textit{ensemble}, a probabilidade empírica de excedência e o escore de Brier são definidos por
+\[
+\widehat p_{i,u}=\frac{1}{K}\sum_{k=1}^{K}
+\mathbf1\{\widehat y_i^{(k)}\geq u/50\},
+\]
+\[
+\mathrm{BS}_u=\frac{1}{N}\sum_{i\in\mathcal V}
+\left(\widehat p_{i,u}-\mathbf1\{y_i\geq u/50\}\right)^2.
+\]
+
+Os diagramas de confiabilidade relacionam as probabilidades previstas às frequências observadas, considerando a quantidade de observações associadas a cada nível. Na avaliação inicial, com quatro membros, as probabilidades empíricas são múltiplas de $1/4$. O Brier Skill Score é calculado em relação ao preditor de ausência de eco e, para fins descritivos, à probabilidade constante igual à prevalência observada na própria amostra. A referência climatológica utilizada na avaliação confirmatória será estimada exclusivamente no treinamento. Para os níveis de probabilidade $p_j$, as contagens $n_j$, as frequências observadas $o_j$ e a prevalência $\bar o$, a decomposição do escore de Brier é dada por
+\[
+\mathrm{BS}=\mathrm{REL}-\mathrm{RES}+\mathrm{UNC},\quad
+\mathrm{REL}=\sum_j\frac{n_j}{N}(p_j-o_j)^2,
+\]
+\[
+\mathrm{RES}=\sum_j\frac{n_j}{N}(o_j-\bar o)^2,\qquad
+\mathrm{UNC}=\bar o(1-\bar o).
+\]
+
+Foram examinadas regras de ocorrência baseadas na excedência de um a quatro membros. A escolha de uma eventual regra de decisão deverá ser estabelecida na validação, sem utilizar os testes. As curvas ROC e de precisão--revocação complementam a análise da discriminação, utilizando como escores os valores contínuos da regressão, do primeiro membro e da média das realizações, além das probabilidades empíricas. A área sob a curva ROC (AUC) e a precisão média (AP) são calculadas a partir de todos os escores, agrupando os empates. A representação gráfica utiliza uma seleção de pontos das curvas. A prevalência do evento constitui a referência descritiva da AP para uma ordenação aleatória. Essas métricas examinam a discriminação, não a calibração nem a reprodução das intensidades da paleta.
+
+Para a distribuição empírica das realizações, o \textit{Continuous Ranked Probability Score} (CRPS) é calculado por
+\[
+\mathrm{CRPS}_i=\frac{1}{K}\sum_k|\widehat y_i^{(k)}-y_i|
+-\frac{1}{2K^2}\sum_{k,l}|\widehat y_i^{(k)}-\widehat y_i^{(l)}|.
+\]
+
+O escore é expresso na escala $C/50$ e agregado por média nas posições válidas. A expressão avalia a distribuição empírica finita, sem correção para estimar o escore da distribuição subjacente. Por isso, as comparações entre modelos generativos utilizarão o mesmo número de membros. Brier e CRPS são critérios próprios de avaliação probabilística \citep{gneiting2007scoring}, mas suas formas univariadas não verificam isoladamente a dependência espacial.
+
+A organização dos campos é examinada por meio do FSS do primeiro membro e da média, dos mapas, das frações de eco, das distribuições de intensidade e dos espectros radiais de potência. Os espectros são calculados a partir de campos centrados e mascarados, com ponderação espacial de Hann, e agregados em bandas radiais de frequência, em ciclos por pixel. A máscara e a ponderação podem modificar a potência estimada, e o espectro não verifica a fase espacial. A análise é exploratória e deverá ser complementada pela avaliação dos demais membros e da coerência espacial das realizações.
+
+A dispersão RMS do conjunto de realizações é dada por
+\[
+S=\sqrt{\frac{1}{N}\sum_{i\in\mathcal V}\frac{1}{K}\sum_{k=1}^{K}(\widehat y_i^{(k)}-\overline y_i)^2},\qquad
+\overline y_i=\frac{1}{K}\sum_{k=1}^{K}\widehat y_i^{(k)}.
+\]
+
+A dispersão $S$ é comparada ao RMSE da média. Considera-se também a razão ajustada pelo fator $\sqrt{(K+1)/(K-1)}$, associado à referência teórica para um número finito de membros sob permutabilidade. São contabilizadas as observações abaixo do mínimo, acima do máximo ou dentro do intervalo das realizações. O histograma de posições relativas (\textit{rank histogram}) registra a posição da observação entre os membros ordenados, com empates aleatorizados de maneira reproduzível. A distribuição uniforme constitui referência global sob permutabilidade. Entretanto, a estratificação pelo alvo observado não preserva necessariamente essa propriedade. O CRPS, os histogramas de posições e a dispersão são examinados globalmente e segundo a presença de eco observado, com a finalidade de compreender as deficiências dos modelos, e não de estimar isoladamente sua habilidade prospectiva.
+
+Para H2, será utilizada a discrepância de frações locais $D_{a,u,w}=\sum(f^{(a)}_{u,w}-o_{u,w})^2/n_{u,w}$, em que $a$ identifica o modelo e $n_{u,w}$ é o número de janelas elegíveis. O ganho relativo será $G_{u,w}=1-D_{\mathrm{C00},u,w}/D_{\mathrm{ridge},u,w}$. Os dois modelos serão avaliados nas mesmas janelas e com a mesma regra de reconstrução. Um denominador nulo torna o ganho indefinido. H2 será examinada pela variação de $G_{u,w}$ com a escala, uma vez que o aumento isolado do FSS não é suficiente para confirmar a hipótese.
+
+O desenho confirmatório de H5 prevê 32 membros por horário e adota o Brier em 30~dBZ como critério principal. A avaliação de qualificação utiliza quatro membros, preservando-se o critério principal previamente definido. A regressão é tratada como distribuição degenerada. Eventuais alterações no número de membros, na composição espacial ou no amostrador serão justificadas com base na validação, antes da avaliação nos testes. A geração por recortes e a reconstrução deverão ser verificadas antes que se atribua alcance confirmatório aos resultados probabilísticos por campo.
+
+\section{Incerteza, estratificação e limites de inferência}
+\label{sec:metodo-incerteza}
+
+A variabilidade entre sementes e a incerteza decorrente da seleção temporal serão consideradas separadamente. Para as comparações entre modelos, propõe-se reamostragem pareada em blocos temporais, preservando-se os campos e as diferenças entre predições dentro de cada bloco. A duração dos blocos e o número de réplicas serão definidos com os conjuntos de treinamento e validação. As lacunas não serão tratadas como horas consecutivas, nem os pixels e recortes sobrepostos como réplicas independentes.
+
+Com três sementes, os resumos da variabilidade de treinamento serão predominantemente descritivos. Os intervalos obtidos por reamostragem temporal para um modelo fixo não incorporam toda essa variabilidade. A interpretação considerará também a multiplicidade de condicionamentos, limiares e escalas, de modo a evitar a confirmação de uma hipótese com base apenas no melhor resultado isolado.
+
+São previstas análises por estação, disponibilidade observacional, intensidade e regimes definidos no treinamento. Os centroides e as estatísticas de normalização não serão reestimados nos testes. Além da avaliação dos conjuntos completos de 2023 e 2024, poderá ser considerado um recorte de meses comuns, especificado previamente, para reduzir as diferenças de composição sazonal. Nesse caso, será explicitada a população de avaliação correspondente.
+
+As conclusões se restringem ao produto radar codificado, ao suporte válido e aos períodos disponíveis. Os experimentos não estimam precipitação quantitativa nem estabelecem relações causais entre as famílias meteorológicas ou capacidade operacional de nowcasting.
+
+Para H3, serão preservados os centroides ajustados no treinamento. Seja $L_t$ o MSE do campo no horário $t$, calculado em suas posições válidas únicas. Para cada período $a$ e regime $r$, será obtida a média horária $\overline L_{a,r}$. A composição de referência corresponde à proporção $w_r$ de horários de treinamento em cada regime. O erro padronizado é dado por
+\[
+L_a^{\mathrm{pad}}=\sum_{r\in\mathcal R_*}\widetilde w_r\overline L_{a,r},
+\qquad
+\widetilde w_r=\frac{w_r}{\sum_{q\in\mathcal R_*}w_q},
+\]
+em que $\mathcal R_*$ contém apenas os regimes com suporte em todos os períodos comparados. O suporte mínimo será definido na validação antes da avaliação nos testes, mantendo-se os pesos de origem do treinamento. Serão apresentados os erros com a composição observada, os erros padronizados, as contagens por regime e a parcela dos pesos de referência excluída. As duas versões utilizarão a mesma população de regimes. Métricas baseadas em razões, como o CSI, não serão padronizadas pela média simples de seus valores por regime.
+
+A hipótese também será examinada pela associação entre a composição de cada período e o erro esperado a partir dos erros por regime na validação. A padronização permite estimar a contribuição estatística da composição, sem estabelecer causalidade entre os regimes e as diferenças de desempenho.
+
+\subsection{Desbalanceamento e desenho de amostragem}
+\label{subsec:metodo-desbalanceamento}
+
+A predominância de ausência de eco, quantificada no Capítulo~\ref{cap:diagnostico}, motiva a utilização de métricas de ocorrência, falsos alarmes e estrutura espacial, além dos erros globais. Eventuais estratégias de reamostragem ou ponderação de episódios com eco serão definidas exclusivamente no treinamento, explicitando-se as alterações na população utilizada para otimização.
+
+Na avaliação inicial, os horários foram selecionados sistematicamente, sem enriquecimento deliberado de eventos. Os resultados globais e condicionados à presença de eco foram calculados separadamente. Os erros por grupo de horários foram agregados ponderando-se a quantidade de pixels válidos, considerando quatro faixas exploratórias de cobertura de eco: ausência de eco; cobertura positiva inferior a 1\%; cobertura de pelo menos 1\% e inferior a 5\%; e cobertura igual ou superior a 5\%. A sensibilidade dos resultados à composição da amostra foi investigada por meio da retirada hipotética dos horários com maiores ganhos ou perdas, sem alterar a amostra original. A comparação entre anos na validação possui caráter descritivo, não substituindo a avaliação temporal nos testes. A quantificação inferencial da incerteza por reamostragem pareada e as repetições entre sementes permanecem previstas.
+
+\section{Reprodutibilidade e alcance da avaliação experimental}
+\label{sec:metodo-reprodutibilidade}
+
+A identificação de cada experimento inclui o condicionamento, o estágio de treinamento, as sementes, as versões dos componentes computacionais, os parâmetros de configuração, a versão dos dados e as estatísticas de normalização. São preservados os estados armazenados dos modelos, as perdas, as contagens de posições válidas, as atualizações dos parâmetros e os registros de execução. Esses elementos permitem verificar a correspondência entre o treinamento, a geração e as avaliações posteriores.
+
+\subsection{Ambiente computacional}
+
+Os experimentos foram realizados em ambiente Linux, com Python 3.12 e duas GPUs NVIDIA GeForce RTX 2080 Ti, com aproximadamente 11 GiB de memória por dispositivo. As versões utilizadas incluem PyTorch 2.13.0+cu129, PhysicsNeMo 2.3.0a0, cuDNN 9.20.0.48, Warp 1.19.0+cu12, Zarr 3.1.6 e TensorDict 0.15.5. A instalação isolada com dependências fixadas permitiu verificar a integridade dos componentes, as operações em GPU, a leitura dos dados e o cálculo das perdas mascaradas. O conjunto de dados é utilizado sem alteração de seu formato ou reconstrução durante o treinamento.
+
+Embora as duas GPUs tenham sido verificadas, cada treinamento do C00 utilizou uma única GPU por vez, sem combinar a memória dos dispositivos. Não houve treinamento distribuído. As análises complementares dos campos já reconstruídos foram realizadas em CPU. Alterações de precisão numérica ou de paralelização exigirão verificações específicas.
+
+\subsection{Etapas concluídas e avaliações previstas}
+
+Os registros experimentais e os identificadores de integridade permitem confirmar que as duas etapas do C00 utilizaram a mesma versão dos dados e que a regressão empregada no cálculo dos resíduos corresponde àquela utilizada na geração posterior. Ambos os modelos percorreram a partição de treinamento prevista e foram avaliados sobre todos os recortes da validação. A avaliação exploratória abrangeu 64 horários e quatro realizações por horário, sem utilizar os conjuntos reservados para avaliação preditiva final.
+
+A consistência dos campos reconstruídos foi examinada quanto à correspondência dos horários, às dimensões dos tensores, aos códigos do alvo, à validade das máscaras e à finitude das saídas. As métricas globais e individuais foram recalculadas e confrontadas com os resultados originais. Os registros e os produtos das análises estão preservados no repositório da pesquisa. A Tabela~\ref{tab:metodo-status18} resume o alcance das atividades realizadas até a qualificação e as comparações ainda necessárias.
+
+\begingroup
+\small
+\begin{longtable}{@{}p{0.21\linewidth}p{0.34\linewidth}p{0.37\linewidth}@{}}
+\caption{Evidências disponíveis até a qualificação e atividades previstas para a avaliação confirmatória.}
+\label{tab:metodo-status18}\\
+\toprule
+Componente & Evidência disponível & Atividade restante\\
+\midrule
+\endfirsthead
+\toprule
+Componente & Evidência disponível & Atividade restante\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Dados e partições & Conjunto de referência construído e verificado. & Preservar os dados, as máscaras e a separação entre ajuste e teste.\\
+Ambiente e perdas & Ambiente computacional e funções de perda verificados com dados reais. & Verificar eventuais alterações de precisão ou paralelização.\\
+Treinamento C00 & Uma época completa por estágio e avaliação sobre toda a validação. & Investigar convergência, orçamento de treinamento e variabilidade entre sementes.\\
+Retomada do treinamento & Estados armazenados e retomada da difusão registrados. & Investigar equivalência numérica e custo acumulado em novas execuções.\\
+Geração e avaliação & 64 horários, quatro membros e análises complementares. & Ampliar a amostra e investigar a composição espacial e o amostrador.\\
+Referências H1 e H2 & Análises de ocorrência e modelos de referência avaliados em 128 horários. & Executar comparações pareadas calendário/ERA5 e ridge/C00.\\
+Derivados e ablações & Integração funcional de C07 e definição dos casos C00--C10. & Normalizar os derivados no treino completo e executar as comparações.\\
+Avaliação temporal e H5 & Comparação exploratória da regressão e do CorrDiff em validação. & Estabelecer o protocolo final, avaliar regimes, incertezas e conjuntos de teste.\\
+\end{longtable}
+\endgroup
+
+A metodologia estabelecida permite investigar a contribuição do condicionamento meteorológico e da difusão residual de maneira comparável. As verificações computacionais e a conclusão do treinamento inicial não constituem, por si só, evidência de convergência, qualidade meteorológica ou generalização. Os resultados da configuração de referência são examinados no Capítulo~\ref{chap_resultados}, respeitando o alcance exploratório da avaliação e os critérios previstos para as comparações confirmatórias.
