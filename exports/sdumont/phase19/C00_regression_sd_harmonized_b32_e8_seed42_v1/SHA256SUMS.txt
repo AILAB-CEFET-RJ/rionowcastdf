@@ -1,0 +1,7 @@
+22fac2d1c9025ed98cf42eb6cd8a7caa216d3eccf9d24bf22eb6d6f9ac243d47  ./audit/audit.json
+a4cc25aced35479dd73bde324a198ce437cc472e9f4f8e8b9632e15546c2398e  ./audit/metrics_regression_dedup.csv
+0f2b6de8db734e7b72ad0c5a1bccb9c0422eb798f958f7af662508d68e393f5f  ./audit/validation_by_epoch.csv
+22bb819c25a18d203574c0589c692f8dcc399ca3090d0948f9a3dc93f3ad2fc4  ./training/manifest.json
+a4cc25aced35479dd73bde324a198ce437cc472e9f4f8e8b9632e15546c2398e  ./training/metrics.csv
+067f178e8c67d706a758275b3785bb7b228f0a39a9dc3732734b23890a40231a  ./training/slurm.txt
+13ae873202680fef162c67d140790f310ed83ff2dd1038c6ae6e060cb1207c79  ./training/status.json
