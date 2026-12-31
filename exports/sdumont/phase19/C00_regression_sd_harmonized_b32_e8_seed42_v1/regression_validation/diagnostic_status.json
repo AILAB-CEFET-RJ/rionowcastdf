@@ -1,0 +1,9 @@
+{
+  "schema": "c00-science-diagnostics-v1",
+  "status": "COMPLETED",
+  "test_splits_accessed": false,
+  "hours": 14425,
+  "full_validation": true,
+  "summary": "summary.json",
+  "duration_seconds": 2762.56
+}

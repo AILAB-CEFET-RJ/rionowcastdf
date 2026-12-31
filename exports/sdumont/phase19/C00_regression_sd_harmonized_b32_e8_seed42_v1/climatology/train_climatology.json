@@ -1,0 +1,17 @@
+{
+  "schema": "c00-train-only-climatology-v1",
+  "source_split": "train",
+  "test_splits_accessed": false,
+  "training_hours_total": 75319,
+  "training_hours_used": 75319,
+  "full_training_climatology": true,
+  "hour_selection": "all",
+  "valid_unique_spatial_pixels": 441132764,
+  "scalar_mean_code50": 0.006975098848988843,
+  "spatial_zero_count": 0,
+  "data_fingerprint_sha256": "7679769a42d163061106f8368c019e03b11b78f903e739e24fee489a8596bbd9",
+  "source_train_summary_sha256": "5f97defb3dfea8ce7efa86ed5045559df765f6551be039fe4025663dc9fa3ce1",
+  "artifact_sha256": "c1f55310bd526701100d59917f247119a9ad91a6058b3f63a0d5cf24937245c7",
+  "artifact": "/scratch/ufcirj/rionowcast/vinicius.santos4/corrdiff/diagnostics/C00_regression_b32_e8_seed42_v1/climatology/train_climatology.npz",
+  "duration_seconds": 8870.32
+}

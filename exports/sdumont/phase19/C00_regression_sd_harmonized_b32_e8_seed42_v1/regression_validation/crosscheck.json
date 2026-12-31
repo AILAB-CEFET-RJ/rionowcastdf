@@ -1,0 +1,13 @@
+{
+  "stage": "SD-C00-R04",
+  "result": "PASS",
+  "checkpoint_epoch": 7,
+  "checkpoint_sha256": "ee85e2fab7afb3617a4ec4cbdc6234a45c8f078498463df1e06fe6f9ad47dcc1",
+  "expected_mse": 0.0030352254225948757,
+  "recomputed_mse": 0.0030352254237626178,
+  "absolute_difference": 1.1677421182798575e-12,
+  "valid_pixels": 706116268,
+  "echo_pixels": 9268621,
+  "test_splits_accessed": false,
+  "evaluator_sha256": "cd0c2853b9736eb7b9438ce4ac7c70c323ab86390d58532a47399b33083796a2"
+}
