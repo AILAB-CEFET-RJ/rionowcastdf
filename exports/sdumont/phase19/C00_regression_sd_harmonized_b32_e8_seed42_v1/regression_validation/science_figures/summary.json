@@ -1,0 +1,91 @@
+{
+  "schema": "c00-rd04-science-figures-v1",
+  "scope": "validation_only",
+  "test_splits_accessed": false,
+  "checkpoint_sha256": "ee85e2fab7afb3617a4ec4cbdc6234a45c8f078498463df1e06fe6f9ad47dcc1",
+  "validation_hours": 14425,
+  "validation_patches": 692400,
+  "numpy_version": "2.3.5",
+  "matplotlib_version": "3.10.8",
+  "script_sha256": "6a89661245878aacbb8a58ab98e5fb02437e910346bbf1d381e90687abde96de",
+  "verified_source_sha256": {
+    "climatology/train_climatology.json": "b97ae10ed51b0ef50dad9bb3534809e880b02130a3d080f7d758662084bd47c6",
+    "climatology/train_climatology.npz": "c1f55310bd526701100d59917f247119a9ad91a6058b3f63a0d5cf24937245c7",
+    "regression_validation/summary.json": "ebd92693830c1dc1facc93d4a7ace4b8b1a9b3dffeee6712221e47620f88a612",
+    "regression_validation/crosscheck.json": "001b8b529247e2433522fb68956b5491b93c78bbd1e697ff4003242641e82d6a",
+    "regression_validation/diagnostic_status.json": "a4fc443e0fff378695ca76a0a013bfa1f24913bf84e9743ed180cc4e0b352ec6",
+    "regression_validation/classes_unique.csv": "d1a2dab114273aa52c170d6e81ea16668dc10c502acfbab6b322abfa167ca9df",
+    "regression_validation/thresholds_unique.csv": "bf8731e2f997c87892841ff92cf04eb747b0dbfd15d50ae6ea74e9303f599f26",
+    "regression_validation/score_summary.csv": "93430259d3fbef15eb33822bb3a70d5dff340b5771fa5fa4cb3e646f567847b2",
+    "regression_validation/score_sweep_exact.csv": "fd9b9edb2df73ccc1ca43e7898375da0c09aa5a2c2bc306f21ddc0647fbac153",
+    "regression_validation/score_roc_pr_binned.csv": "ef6ffb5ba5d1e57f1f3c356ccec2c1c999f0f3dec976f814adfdde298f54802f",
+    "regression_validation/prediction_histogram.csv": "50e6f2e3a7ce83d3a923c6960f125b46d97ec6d59caca995cb3c2a4391dc2ea2",
+    "regression_validation/maps_data/high_echo.npz": "0e3027179f311e0ee0616de8eb5ae6d391e5edace5ebed66839905c37f28b103",
+    "regression_validation/maps_data/hard_case.npz": "d53b424a6f5b5fb94aa3eedb4dca91a3882909162ccc5c4c5b2d56e3e7d69abe",
+    "regression_validation/maps_data/no_echo.npz": "c9b614671b3fc6ba278acdc059fafc1fce54be6b6b3d4df2e96183569302999a"
+  },
+  "exploratory_max_csi_unique": {
+    "20": {
+      "score_threshold": 0.05,
+      "csi": 0.10420774491114378,
+      "pod_recall": 0.2918681068846957,
+      "precision": 0.1394698075867554,
+      "frequency_bias": 2.0926974227245774
+    },
+    "30": {
+      "score_threshold": 0.075,
+      "csi": 0.03338516877457365,
+      "pod_recall": 0.16586848302269058,
+      "precision": 0.04012108921781156,
+      "frequency_bias": 4.134196908818071
+    },
+    "40": {
+      "score_threshold": 0.15,
+      "csi": 0.005672072684045173,
+      "pod_recall": 0.018837596232480755,
+      "precision": 0.008050423611362184,
+      "frequency_bias": 2.3399509320098137
+    },
+    "45": {
+      "score_threshold": 0.1,
+      "csi": 0.00039271334557357403,
+      "pod_recall": 0.03379202229576729,
+      "precision": 0.00039717311015207226,
+      "frequency_bias": 85.08134471346456
+    }
+  },
+  "note": "Score cutoffs are validation-only, uncalibrated and not physical reflectivity thresholds.",
+  "figures": {
+    "01_mse_baselines.pdf": "ff2e701882449bcf16845745a11af075b1b4460b636a386cfb15515183d71beb",
+    "01_mse_baselines.png": "ddbe8c4169f0be4d41af92562fe984751a91f71b077cfe4cf35635fc13e6b177",
+    "01_mse_baselines.svg": "9495e54be82abfdc31670b9d4cb3376ac34783bb4888a52ce7fef62a53ba634f",
+    "02_classes.pdf": "95020d8818473e4173576af407a7743be046cfaa3ace1dda73c7ddcbe46a43ca",
+    "02_classes.png": "7b4413bb9440ece8fce44346e483d24689a4f0f2fa3c124535d51173a57a3105",
+    "02_classes.svg": "513c89c145632b8e06c25e43f794b6ae7e0173454ba998b24984eec292632626",
+    "03_histograma_condicional.pdf": "ee62d3c12ca20458e0715e346ca6ca2b58ca33e9d493bd7dc982bcf0c780aafc",
+    "03_histograma_condicional.png": "d85e80ad9a54d18ca3fd00fcfecc28ffd3d4a7ee8b6dbf0b1024d15a866bb8e7",
+    "03_histograma_condicional.svg": "2a263518ecedb39dad0a58a5ff53c5dc7eb071933e84a8c2ed7b6160069c3db1",
+    "04_roc.pdf": "fe59d31a6c68fb1d66bfc6a6894247920616455c2940581f88604f06b8b16453",
+    "04_roc.png": "45c239b36672912bbf7e7190808a92faddca022a6ffb0c7804f48e18e8f48a73",
+    "04_roc.svg": "e7ef1703b555da3d598cca4cccc03f3668dbf7122baf42068b6ae03106fd0a69",
+    "05_precision_recall.pdf": "31bba4528bca4d9ba79cdbd985583f0a2965de52921021d74449cc0a40aed68c",
+    "05_precision_recall.png": "1f9b9020e42bb84d8c45ab2a798c3c1c74a547911646fc0c62660a63f5fc38bd",
+    "05_precision_recall.svg": "ff5ada7609256de95f0645be34e580fc8922142a399189235a4b58371b183aa8",
+    "06_csi_limiares_exploratorios.pdf": "dde8fa90948f090b5c19f6469d903a87cddfd15cb1720cf25eef246d063a30ef",
+    "06_csi_limiares_exploratorios.png": "a59c4908ac7808863ee56bf5b4f7634830b1e2d2eefdc4219b06ac62a704e236",
+    "06_csi_limiares_exploratorios.svg": "31cd3b1ab3aeeefc520827b237d41adcb922253f1dc513f315809d7772e8cc86",
+    "07_mapa_hard_case.pdf": "344b4090420fe5ba098318038e4117446ac86e77b9482a738a4dab85b4b23614",
+    "07_mapa_hard_case.png": "4101bccc297a8964cc2d21664205aff42ad827368fc6d35b53f438d710fb3bf9",
+    "07_mapa_hard_case.svg": "123c7ca6a7b77fe4269134ab9f213ef8dbc35a6abcd10bf23f417950aa9b90fb",
+    "07_mapa_high_echo.pdf": "494eb4e3f3f011d19154d10718a4017ff5593154dab31ff172f0655a7f20a7a2",
+    "07_mapa_high_echo.png": "e734c6df3b4910c68005f6961daede7e96207e7de68349e1ff94b8f8d6aa7395",
+    "07_mapa_high_echo.svg": "d2c488f2b292d393ed9ef9d683c2169408355bd5e20d034f27ee110fbe1b3b0e",
+    "07_mapa_no_echo.pdf": "351b7c9cbc90368d76ad35a1712fb7c72897cb233e98b00d77a160ca26b26ff1",
+    "07_mapa_no_echo.png": "15415be0aa733cd441c6b54ae6cf52277391fb0623b69c4c6bdb0dee768af81a",
+    "07_mapa_no_echo.svg": "ac691821fd25fb2860cc9458c146771538a7cdc89681ed199a9a4412d3ca34d9",
+    "08_climatologia.pdf": "df8158d212eb136aaf82b5f733c9325817e4f288cc43b665bb470a59bc8d74fc",
+    "08_climatologia.png": "ff71e2a5596f935411e50b701cbf9f3515407638836f31330817b1f4b5dd21b2",
+    "08_climatologia.svg": "f60efee2227a9e58242eb51f90d422cecf813d57d864a570ef69bcb4ede22149"
+  },
+  "result": "PASS"
+}
